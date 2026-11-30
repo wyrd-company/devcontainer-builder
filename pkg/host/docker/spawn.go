@@ -212,6 +212,10 @@ func buildContainerConfigEntrypointsControls(dc *spec.DevContainer, resolved []f
 	if len(dc.SecurityOpt) > 0 {
 		host.SecurityOpt = append(host.SecurityOpt, dc.SecurityOpt...)
 	}
+	host.SecurityOpt, err = loadSeccompProfiles(host.SecurityOpt)
+	if err != nil {
+		return nil, nil, "", err
+	}
 
 	return cfg, host, name, nil
 }
