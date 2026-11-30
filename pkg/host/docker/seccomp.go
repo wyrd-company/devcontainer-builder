@@ -12,7 +12,9 @@ import (
 // JSON, as the Docker CLI does before it calls the Engine API (docker/cli parseSecurityOpts).
 // The Engine reads a seccomp option's value as the profile itself, so a path sent unchanged
 // fails container start with "Decoding seccomp profile failed". "unconfined" and "builtin"
-// name built-in profiles and pass through. The file is read where dcb runs, as with docker run.
+// name built-in profiles and pass through, as does a value that is already a JSON profile, which
+// earlier dcb releases sent unchanged and the Engine accepts. The file is read where dcb runs, as
+// with docker run.
 func loadSeccompProfiles(opts []string) ([]string, error) {
 	if len(opts) == 0 {
 		return opts, nil
@@ -26,6 +28,9 @@ func loadSeccompProfiles(opts []string) ([]string, error) {
 		}
 		if !ok || k != "seccomp" || v == "" || v == "unconfined" || v == "builtin" {
 			continue
+		}
+		if strings.HasPrefix(strings.TrimSpace(v), "{") {
+			continue // an inline profile, not a path
 		}
 		raw, err := os.ReadFile(v)
 		if err != nil {

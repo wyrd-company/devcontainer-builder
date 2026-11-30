@@ -21,6 +21,8 @@ func TestLoadSeccompProfilesReadsFiles(t *testing.T) {
 		"seccomp:" + profile,
 		"seccomp=unconfined",
 		"seccomp=builtin",
+		`seccomp={"defaultAction":"SCMP_ACT_ALLOW"}`,
+		"seccomp= {\n \"defaultAction\": \"SCMP_ACT_ALLOW\"\n}",
 		"apparmor=unconfined",
 		"no-new-privileges",
 	})
@@ -32,6 +34,8 @@ func TestLoadSeccompProfilesReadsFiles(t *testing.T) {
 		`seccomp={"defaultAction":"SCMP_ACT_ERRNO","syscalls":[]}`,
 		"seccomp=unconfined",
 		"seccomp=builtin",
+		`seccomp={"defaultAction":"SCMP_ACT_ALLOW"}`,
+		"seccomp= {\n \"defaultAction\": \"SCMP_ACT_ALLOW\"\n}",
 		"apparmor=unconfined",
 		"no-new-privileges",
 	}
@@ -56,21 +60,23 @@ func TestLoadSeccompProfilesFailsLoudly(t *testing.T) {
 	}
 }
 
-// Both the securityOpt property and --security-opt in runArgs reach the Engine as profile JSON.
+// Both the securityOpt property and --security-opt in runArgs reach the Engine as profile JSON,
+// whether they name a file or hold the profile inline.
 func TestContainerConfigSendsSeccompProfileJSON(t *testing.T) {
 	profile := filepath.Join(t.TempDir(), "sample-profile.json")
 	if err := os.WriteFile(profile, []byte(`{ "defaultAction": "SCMP_ACT_ALLOW" }`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	dc := &spec.DevContainer{
-		SecurityOpt: []string{"seccomp=" + profile},
+		SecurityOpt: []string{"seccomp=" + profile, `seccomp={"defaultAction":"SCMP_ACT_LOG"}`},
 		RunArgs:     []string{"--security-opt", "seccomp=" + profile},
 	}
 	_, host, _, err := buildContainerConfig(dc, nil, "alpine", "/workspace", "/host/sample", "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{`seccomp={"defaultAction":"SCMP_ACT_ALLOW"}`, `seccomp={"defaultAction":"SCMP_ACT_ALLOW"}`}
+	want := []string{`seccomp={"defaultAction":"SCMP_ACT_ALLOW"}`, `seccomp={"defaultAction":"SCMP_ACT_ALLOW"}`,
+		`seccomp={"defaultAction":"SCMP_ACT_LOG"}`}
 	if !reflect.DeepEqual(host.SecurityOpt, want) {
 		t.Fatalf("security options: %q", host.SecurityOpt)
 	}
