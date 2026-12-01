@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+### Fixes
+
+- Explain the dev container build and startup timeline, including Features, mounts, user accounts, and lifecycle commands.
+
 ## 0.1.2
 
 ### Fixes
