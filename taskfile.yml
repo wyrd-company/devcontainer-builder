@@ -152,7 +152,7 @@ tasks:
   release:tools:
     desc: Install the release builder
     cmds:
-      - go install github.com/goreleaser/goreleaser/v2@v2.17.0
+      - go install github.com/goreleaser/goreleaser/v2@v2.20.4
       - task: release:yaml-tool
   release:check:
     desc: Validate release configuration and packaging contracts without publishing
