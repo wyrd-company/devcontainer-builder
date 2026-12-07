@@ -502,6 +502,23 @@ class IdentityTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "identify one commit"):
                     release_run.verify()
 
+    def test_npm_publication_sets_node_auth_token_explicitly(self):
+        publishers = [
+            ("release", "release", "task release:npm"),
+            ("recover-release", "publish", "task release:recover-npm"),
+        ]
+        for filename, job, command in publishers:
+            with self.subTest(workflow=filename):
+                workflow = yaml_file(ROOT / f".github/workflows/{filename}.yml")
+                step = next(
+                    step for step in workflow["jobs"][job]["steps"]
+                    if step.get("run") == command
+                )
+                self.assertEqual(
+                    step.get("env", {}).get("NODE_AUTH_TOKEN"),
+                    "${{ secrets.NPM_TOKEN }}",
+                )
+
     def test_workflows_share_retained_artifact_and_run_identity(self):
         release = yaml_file(ROOT / ".github/workflows/release.yml")
         build = release["jobs"]["build"]["steps"]

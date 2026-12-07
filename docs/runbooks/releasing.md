@@ -11,6 +11,8 @@ commit and does not start another build.
 
 ## Build and publish
 
+Release, Release checks and Recover release publication use GitHub-hosted `ubuntu-latest` runners. `actions/setup-node` v7 requires a runner at version `2.327.1` or newer. The action installs Node.js 22 for the workflow steps.
+
 The compatibility job proves the package-publisher contract. The build job
 builds, stages and verifies all outputs, then retains all publication-ready
 archives, packages, npm tarballs and metadata for 90 days. It also retains
@@ -20,6 +22,8 @@ The publication job downloads those exact bytes. A failed publication job can
 be rerun with **Re-run failed jobs**. The successful build and compatibility
 jobs do not run again. Publication verifies existing versions and refuses to
 replace different bytes.
+
+The publication steps in Release and Recover release publication pass the `NPM_TOKEN` secret as `NODE_AUTH_TOKEN` for npm's registry requests. Recovery packs local directories with npm's user config disabled before the publication step.
 
 npm publication preflights every package, publishes missing native packages
 and the launcher, then checks registry visibility. Missing metadata is polled
