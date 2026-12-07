@@ -5,11 +5,17 @@ import (
 	"crypto/ed25519"
 	"encoding/base64"
 	"errors"
+	"net"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/moby/buildkit/session"
 	"github.com/moby/buildkit/session/auth"
+	"github.com/moby/buildkit/util/grpcerrors"
 	"golang.org/x/crypto/nacl/sign"
+	"golang.org/x/sync/errgroup"
+	"google.golang.org/grpc/codes"
 
 	"github.com/wyrd-company/devcontainer-builder/pkg/registryauth"
 )
@@ -82,26 +88,58 @@ func TestRegistryAuth_DefaultsToTheDockerConfiguration(t *testing.T) {
 	}
 }
 
-// registryTokenAuth answers every host with a static registry token.
-type registryTokenAuth struct{}
-
-func (registryTokenAuth) Credentials(string) (registryauth.Credentials, error) {
-	return registryauth.Credentials{RegistryToken: "synthetic-registry-token"}, nil
-}
-
-func (registryTokenAuth) EngineAuth(string) (string, error) { return "", nil }
-
 // A static registry token reaches BuildKit: the session is the token
 // authority for that host and FetchToken returns the token.
-func TestSessionAuth_RegistryTokenIsFetched(t *testing.T) {
-	server := newSessionAuth(registryTokenAuth{}).(auth.AuthServer)
-	ctx := context.Background()
-	authority, err := server.GetTokenAuthority(ctx, &auth.GetTokenAuthorityRequest{Host: "registry.example.test", Salt: []byte("salt")})
+func TestSessionAuth_RegistryTokenOverBuildKitSession(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	const tokenHost = "token.example.test"
+	const basicHost = "basic.example.test"
+	credentials := registryauth.Static{
+		tokenHost: {RegistryToken: "synthetic-registry-token"},
+		basicHost: {Username: "test-user", Password: "test-password"},
+	}
+	bkSession, err := session.NewSession(ctx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bkSession.Allow(newSessionAuth(credentials))
+	manager, err := session.NewManager()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Exercise the SDK's real session transport between the CLI and BuildKit.
+	dcbConn, daemonConn := net.Pipe()
+	workers, sessionCtx := errgroup.WithContext(ctx)
+	workers.Go(func() error {
+		return bkSession.Run(sessionCtx, func(_ context.Context, _ string, metadata map[string][]string) (net.Conn, error) {
+			workers.Go(func() error {
+				return manager.HandleConn(sessionCtx, daemonConn, metadata)
+			})
+			return dcbConn, nil
+		})
+	})
+	defer func() {
+		cancel()
+		_ = dcbConn.Close()
+		_ = daemonConn.Close()
+		if err := workers.Wait(); err != nil {
+			t.Errorf("BuildKit session: %v", err)
+		}
+	}()
+
+	caller, err := manager.Get(sessionCtx, bkSession.ID(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	authClient := auth.NewAuthClient(caller.Conn())
+	authority, err := authClient.GetTokenAuthority(sessionCtx, &auth.GetTokenAuthorityRequest{Host: tokenHost, Salt: []byte("salt")})
 	if err != nil || len(authority.PublicKey) != ed25519.PublicKeySize {
 		t.Fatalf("GetTokenAuthority = %v, %v; want an ed25519 public key", authority, err)
 	}
 	payload := []byte("synthetic-payload-0123456789abcdef")
-	verified, err := server.VerifyTokenAuthority(ctx, &auth.VerifyTokenAuthorityRequest{Host: "registry.example.test", Salt: []byte("salt"), Payload: payload})
+	verified, err := authClient.VerifyTokenAuthority(sessionCtx, &auth.VerifyTokenAuthorityRequest{Host: tokenHost, Salt: []byte("salt"), Payload: payload})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,13 +148,22 @@ func TestSessionAuth_RegistryTokenIsFetched(t *testing.T) {
 	if got, ok := sign.Open(nil, verified.Signed, &pub); !ok || string(got) != string(payload) {
 		t.Fatal("VerifyTokenAuthority did not sign the payload with the authority key")
 	}
-	tok, err := server.FetchToken(ctx, &auth.FetchTokenRequest{Host: "registry.example.test", Scopes: []string{"repository:team/app:pull"}})
+	tok, err := authClient.FetchToken(sessionCtx, &auth.FetchTokenRequest{Host: tokenHost, Scopes: []string{"repository:team/app:pull"}})
 	if err != nil || tok.Token != "synthetic-registry-token" {
 		t.Fatalf("FetchToken = %v, %v; want the registry token", tok, err)
 	}
-	creds, err := server.Credentials(ctx, &auth.CredentialsRequest{Host: "registry.example.test"})
+	creds, err := authClient.Credentials(sessionCtx, &auth.CredentialsRequest{Host: tokenHost})
 	if err != nil || creds.Secret != "" {
 		t.Fatalf("Credentials = %v, %v; want no secret for a token-only host", creds, err)
+	}
+
+	// BuildKit falls back to its own token fetch when there is no token authority.
+	if _, err := authClient.GetTokenAuthority(sessionCtx, &auth.GetTokenAuthorityRequest{Host: basicHost}); grpcerrors.Code(err) != codes.Unimplemented {
+		t.Fatalf("GetTokenAuthority for a basic-auth host = %v, want Unimplemented", err)
+	}
+	creds, err = authClient.Credentials(sessionCtx, &auth.CredentialsRequest{Host: basicHost})
+	if err != nil || creds.Username != "test-user" || creds.Secret != "test-password" {
+		t.Fatalf("Credentials after Unimplemented = %v, %v; want configured basic credentials", creds, err)
 	}
 }
 
@@ -138,7 +185,7 @@ func TestWithCredentialError_KeepsTheSourceErrorTyped(t *testing.T) {
 }
 
 func TestWithCredentialError_KeepsOtherErrorsUnchanged(t *testing.T) {
-	session := newSessionAuth(registryTokenAuth{})
+	session := newSessionAuth(anonymous(t))
 	solve := errors.New("failed to solve: synthetic")
 	if err := withCredentialError(solve, session); err != solve {
 		t.Fatalf("withCredentialError = %v, want the solve error itself", err)
