@@ -5,16 +5,20 @@ package builder
 
 import (
 	"context"
+	"crypto/ed25519"
+	"encoding/pem"
 	"net"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/docker/buildx/util/buildflags"
 	"github.com/moby/buildkit/session/secrets"
 	"github.com/moby/buildkit/session/sshforward"
 	"github.com/wyrd-company/devcontainer-builder/pkg/spec"
+	"golang.org/x/crypto/ssh"
 )
 
 func TestBuildSessionsSecrets(t *testing.T) {
@@ -118,6 +122,40 @@ func TestBuildSessionsSSH(t *testing.T) {
 			t.Fatalf("accepted %v", values)
 		}
 	}
+}
+
+func TestBuildSessionsSSHPrivateKeyFiles(t *testing.T) {
+	t.Run("ed25519", func(t *testing.T) {
+		_, key, err := ed25519.GenerateKey(nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		block, err := ssh.MarshalPrivateKey(key, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(t.TempDir(), "id_ed25519")
+		if err := os.WriteFile(path, pem.EncodeToMemory(block), 0600); err != nil {
+			t.Fatal(err)
+		}
+		dc := &spec.DevContainer{Build: &spec.Build{Options: []string{"--ssh=sample=" + path}}}
+		opt, err := solveOptions(Options{}, t.TempDir(), dc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(opt.Session) != 1 {
+			t.Fatalf("SSH providers = %d, want 1", len(opt.Session))
+		}
+	})
+	t.Run("dsa", func(t *testing.T) {
+		// This valid legacy key was generated solely as a parsing fixture.
+		path := filepath.Join("testdata", "legacy-dsa.pem")
+		dc := &spec.DevContainer{Build: &spec.Build{Options: []string{"--ssh=sample=" + path}}}
+		_, err := solveOptions(Options{}, t.TempDir(), dc)
+		if err == nil || !strings.Contains(err.Error(), "DSA") {
+			t.Fatalf("DSA private key error = %v, want DSA rejection", err)
+		}
+	})
 }
 
 func TestBuildSessionsNativeGrammar(t *testing.T) {

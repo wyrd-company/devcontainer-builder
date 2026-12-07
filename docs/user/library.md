@@ -422,6 +422,8 @@ BuildKit sessions supply these sources to Dockerfile builds, including generated
 feature stages. Invalid sources return errors. These build sources are separate
 from lifecycle `--secrets-file` values.
 
+BuildKit rejects DSA key files. Use an Ed25519 key file with `--ssh`.
+
 Kubernetes image-source `runArgs` maps native boolean assignments, combined and
 attached short forms, stdin and TTY. Bare environment keys use `LocalEnv` (nil
 uses the process environment); explicit empty maps disable inheritance. Final unset
