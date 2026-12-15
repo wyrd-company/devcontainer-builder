@@ -33,6 +33,8 @@ Accepted identities and their integrities are saved as a workflow artifact,
 including when verification fails. A job retry restores those receipts and
 verifies accepted packages without another publish request.
 
+When a newer stable version of a package already exists, npm publication uses the `release-<version>` dist-tag for the older version. This keeps the `latest` tag at its current version.
+
 Homebrew runs after npm verification and refuses to replace a newer formula.
 Documentation and package-repository submission follow a successful Release
 workflow. A docs tag on the code release commit defers to that workflow; a

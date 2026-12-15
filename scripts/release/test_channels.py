@@ -66,6 +66,11 @@ elif name == 'npm':
         if state.get('npm_error'):
             print(json.dumps({'error': {'code': 'E403'}}))
             error('forbidden')
+        if args[2] == 'versions':
+            prefix = args[1] + '@'
+            versions = [identity[len(prefix):] for identity in state['npm'] if identity.startswith(prefix)]
+            print(json.dumps(versions[0] if len(versions) == 1 else versions))
+            sys.exit(0)
         if args[1] not in state['npm']:
             print(json.dumps({'error': {'code': 'E404'}}))
             error('not found')
@@ -286,6 +291,25 @@ class ChannelsTests(unittest.TestCase):
             identity = meta["name"] + "@" + meta["version"]
             self.assertEqual(self.state["npm"][identity], "sha512-" + base64.b64encode(hashlib.sha512(archive.read_bytes()).digest()).decode())
 
+    def test_npm_publishes_missing_older_versions_under_a_version_specific_tag(self):
+        first, second, *_, launcher = self.names
+        self.state["npm"] = {
+            f"@wyrd-company/{first}@999.0.0": "sha512-newer-native",
+            f"@wyrd-company/{second}@999.0.0-rc.1": "sha512-prerelease",
+            f"@wyrd-company/{launcher}@999.0.0": "sha512-newer-launcher",
+            f"@wyrd-company/{launcher}@0.1.0": "sha512-older-launcher",
+        }
+        self.save()
+        with patch.dict(os.environ, self.env):
+            channels.publish_npm(self.root / "dist", VERSION, provenance=False)
+        publishes = [c for c in self.calls() if c[:2] == ["npm", "publish"]]
+        self.assertEqual(len(publishes), 5)
+        for name, publish in zip(self.names, publishes):
+            if name in {first, launcher}:
+                self.assertEqual(publish[-2:], ["--tag", f"release-{VERSION}"])
+            else:
+                self.assertNotIn("--tag", publish)
+
     def test_npm_publishes_all_before_waiting_and_retries_only_missing_metadata(self):
         clock = [0]
         accepted = {}
@@ -306,7 +330,7 @@ class ChannelsTests(unittest.TestCase):
         def sleep(seconds):
             self.assertEqual(len(accepted), 5)
             clock[0] += seconds
-        with patch.object(channels, "npm_integrity", side_effect=view), patch.object(channels, "command", side_effect=publish), patch.object(channels.time, "monotonic", side_effect=lambda: clock[0]), patch.object(channels.time, "sleep", side_effect=sleep):
+        with patch.object(channels, "npm_publish_tag", return_value=[]), patch.object(channels, "npm_integrity", side_effect=view), patch.object(channels, "command", side_effect=publish), patch.object(channels.time, "monotonic", side_effect=lambda: clock[0]), patch.object(channels.time, "sleep", side_effect=sleep):
             channels.publish_npm(self.root / "dist", VERSION)
         self.assertEqual(len([e for e in events if e[0] == "publish"]), 5)
         self.assertEqual(clock[0], 10)
@@ -320,7 +344,7 @@ class ChannelsTests(unittest.TestCase):
         clock = [0]
         def sleep(seconds):
             clock[0] += seconds
-        with patch.object(channels, "npm_integrity", return_value=None), patch.object(channels, "command", return_value=subprocess.CompletedProcess([], 0, "accepted", "")), patch.object(channels, "NPM_VISIBILITY_SECONDS", 20), patch.object(channels.time, "monotonic", side_effect=lambda: clock[0]), patch.object(channels.time, "sleep", side_effect=sleep):
+        with patch.object(channels, "npm_publish_tag", return_value=[]), patch.object(channels, "npm_integrity", return_value=None), patch.object(channels, "command", return_value=subprocess.CompletedProcess([], 0, "accepted", "")), patch.object(channels, "NPM_VISIBILITY_SECONDS", 20), patch.object(channels.time, "monotonic", side_effect=lambda: clock[0]), patch.object(channels.time, "sleep", side_effect=sleep):
             with self.assertRaisesRegex(ValueError, "metadata is still unavailable"):
                 channels.publish_npm(self.root / "dist", VERSION)
         self.assertEqual(clock[0], 20)

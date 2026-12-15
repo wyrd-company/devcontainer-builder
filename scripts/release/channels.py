@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 from git_env import git_env
-from manifest import REPOSITORY, TARGETS, assets, sha256, verify_assets, version_value
+from manifest import REPOSITORY, TARGETS, VERSION, assets, sha256, verify_assets, version_value
 
 
 def command(arguments):
@@ -101,13 +101,13 @@ def publish_github(dist, version):
         raise ValueError("GitHub release is still missing expected assets")
 
 
-def npm_integrity(identity):
+def npm_view(identity, field):
     result = command(
         [
             "npm",
             "view",
             identity,
-            "dist.integrity",
+            field,
             "--prefer-online",
             "--json",
             "--registry",
@@ -123,6 +123,25 @@ def npm_integrity(identity):
         if missing:
             return None
     return json.loads(require_success(result))
+
+
+def npm_integrity(identity):
+    return npm_view(identity, "dist.integrity")
+
+
+def npm_publish_tag(name, version):
+    published = npm_view(name, "versions") or []
+    if isinstance(published, str):
+        published = [published]
+    requested = tuple(map(int, version.split(".")))
+    if any(
+        tuple(map(int, candidate.split("."))) > requested
+        for candidate in published
+        if VERSION.fullmatch(candidate)
+    ):
+        return ["--tag", f"release-{version}"]
+    # The implicit latest tag lets npm reject a concurrent newer release.
+    return []
 
 
 NPM_VISIBILITY_SECONDS = 600
@@ -160,6 +179,7 @@ def publish_npm(dist, version, *, provenance=True):
         if receipts.get("version") != version or not isinstance(receipts.get("accepted"), dict):
             raise ValueError("npm publication receipts disagree with release")
     # Preflight every existing version before publishing any native dependency.
+    publish_tags = {}
     names = [f"dcb-{osname}-{nodearch}" for osname, _, _, nodearch in TARGETS] + ["dcb"]
     for name in names:
         archive = dist / "npm/tarballs" / f"wyrd-company-{name}-{version}.tgz"
@@ -184,6 +204,8 @@ def publish_npm(dist, version, *, provenance=True):
         if remote is not None and remote != local:
             raise ValueError(f"existing npm version has different bytes: {identity}")
         packages.append((archive, identity, local, remote is not None))
+        if remote is None and identity not in receipts["accepted"]:
+            publish_tags[identity] = npm_publish_tag(metadata["name"], version)
     if set(receipts["accepted"]) - {p[1] for p in packages}:
         raise ValueError("npm publication receipt has unexpected packages")
     for _, identity, local, exists in packages:
@@ -199,6 +221,7 @@ def publish_npm(dist, version, *, provenance=True):
         require_success(
             command(
                 ["npm", "publish", str(archive), "--@wyrd-company:registry=https://registry.npmjs.org", "--access", "public"]
+                + publish_tags[identity]
                 + (["--provenance"] if provenance else [])
             )
         )
