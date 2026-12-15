@@ -27,6 +27,14 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - name: Verify the Go toolchain from go.mod
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          expected="go$(awk '$1 == "go" { print $2 }' go.mod)"
+          actual="$(go env GOVERSION)"
+          printf 'Expected %s, selected %s\n' "$expected" "$actual"
+          test "$actual" = "$expected"
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2
       - run: task tools:install
       - run: task lint
