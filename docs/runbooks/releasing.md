@@ -11,7 +11,7 @@ commit and does not start another build.
 
 ## Build and publish
 
-Release, Release checks and Recover release publication use GitHub-hosted `ubuntu-latest` runners. `actions/setup-node` v7 requires a runner at version `2.327.1` or newer. The action installs Node.js 22 for the workflow steps.
+Release, Release checks and Recover release publication use GitHub-hosted `ubuntu-latest` runners. `actions/setup-node` v7 requires a runner at version `2.327.1` or newer. The action installs Node.js 26 for the workflow steps.
 
 The compatibility job proves the package-publisher contract. The build job
 builds, stages and verifies all outputs, then retains all publication-ready
