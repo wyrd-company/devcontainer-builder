@@ -4,7 +4,6 @@
 package workspace
 
 import (
-	"encoding/binary"
 	"errors"
 	"fmt"
 	"os"
@@ -26,14 +25,7 @@ import (
 // and reports the number of readers that it served.
 func serveConfigFIFO(t *testing.T, path string, segments ...string) func() int {
 	t.Helper()
-	watch, err := unix.InotifyInit1(unix.IN_CLOEXEC | unix.IN_NONBLOCK)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := unix.InotifyAddWatch(watch, path, unix.IN_CLOSE_NOWRITE); err != nil {
-		unix.Close(watch)
-		t.Fatal(err)
-	}
+	next := path + ".next"
 	stop, done := make(chan struct{}), make(chan struct{})
 	wait := func() bool {
 		select {
@@ -62,6 +54,19 @@ func serveConfigFIFO(t *testing.T, path string, segments ...string) func() int {
 				return
 			}
 			writer := os.NewFile(uintptr(fd), path)
+			// Before this reader can finish, direct the next open to a new
+			// pipe. IN_CLOSE_NOWRITE can arrive while the old reader still
+			// holds the pipe open, so reopening that pipe can lose a stream.
+			if err := unix.Mkfifo(next, 0o600); err != nil {
+				writer.Close()
+				failure = err
+				return
+			}
+			if err := os.Rename(next, path); err != nil {
+				writer.Close()
+				failure = err
+				return
+			}
 			if served < len(segments) {
 				// A reader that stops at a syntax error closes the FIFO
 				// before it takes the rest.
@@ -71,23 +76,6 @@ func serveConfigFIFO(t *testing.T, path string, segments ...string) func() int {
 			}
 			writer.Close()
 			served++
-			// The next open must find the next reader, so wait until this
-			// reader closes the FIFO.
-			for closed := false; !closed; {
-				event := make([]byte, unix.SizeofInotifyEvent)
-				n, err := unix.Read(watch, event)
-				switch {
-				case err == nil && n == len(event):
-					closed = binary.NativeEndian.Uint32(event[4:8])&unix.IN_CLOSE_NOWRITE != 0
-				case errors.Is(err, unix.EAGAIN):
-					if !wait() {
-						return
-					}
-				default:
-					failure = err
-					return
-				}
-			}
 		}
 	}()
 	var once sync.Once
@@ -95,7 +83,6 @@ func serveConfigFIFO(t *testing.T, path string, segments ...string) func() int {
 		once.Do(func() {
 			close(stop)
 			<-done
-			unix.Close(watch)
 			if failure != nil {
 				t.Errorf("FIFO producer: %v", failure)
 			}
