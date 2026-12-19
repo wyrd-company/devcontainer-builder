@@ -20,16 +20,10 @@ jobs:
           persist-credentials: false
       - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2
       - name: Audit repository
-        uses: wyrd-company/airlock@1cc8ec7b1fab3209e82f55bcd900d4895b2d4617 # 0.1.0 (unreleased)
-        env:
-          AIRLOCK_TOKEN: ${{ secrets.AIRLOCK_TOKEN }}
+        uses: wyrd-company/airlock@1cc8ec7b1fab3209e82f55bcd900d4895b2d4617 # 0.1.0
         with:
+          token: ${{ github.token }}
+          policy: wyrd-company/.github:airlock/policy.yml
           format: json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always() && env.AIRLOCK_FINDINGS != ''
-        with:
-          name: airlock-findings
-          path: ${{ env.AIRLOCK_FINDINGS }}
-          if-no-files-found: error
       - if: always() && env.AIRLOCK_OUTCOME != ''
         run: task audit:summary
