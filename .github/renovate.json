@@ -1,4 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>wyrd-company/.github:renovate-config"]
+  "extends": ["github>wyrd-company/.github:renovate-config"],
+  "packageRules": [
+    {
+      "description": "Hold Airlock until it can use the organization audit policy. See https://github.com/wyrd-company/airlock/issues/30",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["wyrd-company/airlock"],
+      "allowedVersions": "<0.1.0"
+    }
+  ]
 }
