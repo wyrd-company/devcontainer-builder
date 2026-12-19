@@ -55,6 +55,15 @@ and an existing `docker-compose.override.yml` file. File lists in `COMPOSE_FILE`
 use the host path delimiter. Values from `.env` are trimmed and otherwise literal.
 Explicit file strings and nonempty arrays resolve from `devcontainer.json`.
 
+- An `include` resolves `env_file` and `project_directory` from its own file.
+- Inherited bind paths resolve from the Compose file named in `extends.file`.
+- `deploy.restart_policy` takes precedence over `restart`, including retries.
+- Bind mounts need a source. `~user/path` resolves as a regular relative path.
+- Memory sizes accept non-negative whole bytes or sizes with units, like `1.5g`.
+- Config and secret modes must be non-negative and fit in 32 bits.
+- Inline YAML comments need preceding whitespace.
+- Each YAML document must define the anchors it references.
+
 `containerEnv` values must be strings. `remoteEnv` values must be strings or
 null. Both properties must be objects. Remote null is retained in configuration
 and becomes the literal string `"null"` in runtime commands, as in the pinned
