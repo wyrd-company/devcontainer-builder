@@ -103,6 +103,8 @@ This mode extends the upstream CLI. Ordinary `up` behavior stays the same.
 `dcb --help` lists the commands with examples. `dcb <command> --help` lists
 the flags of one command. Help is plain text.
 
+Help shows booleans with optional values, such as `--prebuild[=true|false]`.
+
 Boolean flags accept a bare flag, an equals value, or a separated value:
 `--prebuild`, `--prebuild=true`, `--prebuild=false`, `--prebuild true`, and
 `--prebuild false`. Separated values must be lowercase `true` or `false`;
