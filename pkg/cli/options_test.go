@@ -226,7 +226,7 @@ func TestComposeUpRequestMetadataMapping(t *testing.T) {
 
 func TestUpProjectConflictFlagHelp(t *testing.T) {
 	help, logs := invokeHelp(t, "up", "--help")
-	if !strings.Contains(help, "--allow-project-conflict") || !strings.Contains(help, "another workspace's project containers") || logs != "" {
+	if !strings.Contains(help, "--allow-project-conflict[=true|false]") || !strings.Contains(help, "another workspace's project containers") || logs != "" {
 		t.Fatalf("project conflict help = %q, logs %q", help, logs)
 	}
 	flag := (&application{}).upCommand().Flags().Lookup("allow-project-conflict")

@@ -67,3 +67,11 @@ func TestBuildOptionsNetworkRejectsBeforeStaging(t *testing.T) {
 		t.Fatalf("err=%v", err)
 	}
 }
+
+func TestBuildOptionsInvalidBooleanDiagnostic(t *testing.T) {
+	dc := &spec.DevContainer{Build: &spec.Build{Options: []string{"--no-cache=bad"}}}
+	_, err := parseBuildOptions(dc)
+	if err == nil || !strings.Contains(err.Error(), `build.options is not supported: invalid argument "bad" for "--no-cache" flag: must be true or false`) {
+		t.Fatalf("expected a build.options diagnostic with the flag, value and accepted values, got %v", err)
+	}
+}
