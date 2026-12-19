@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/compose-spec/compose-go/v2/types"
+	dockeropts "github.com/docker/cli/opts"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/api/types/network"
@@ -92,6 +93,10 @@ func translateService(
 		cfg.ExposedPorts = exposed
 	}
 
+	restart, err := dockeropts.ParseRestartPolicy(svc.Restart)
+	if err != nil {
+		return nil, fmt.Errorf("service %q restart policy: %w", svc.Name, err)
+	}
 	host := &container.HostConfig{
 		AutoRemove:     false,
 		Privileged:     svc.Privileged,
@@ -112,11 +117,12 @@ func translateService(
 		GroupAdd:       svc.GroupAdd,
 		Sysctls:        svc.Sysctls,
 		Tmpfs:          tmpfsList(svc.Tmpfs),
+		RestartPolicy: container.RestartPolicy{
+			Name:              container.RestartPolicyMode(restart.Name),
+			MaximumRetryCount: restart.MaximumRetryCount,
+		},
 	}
 	host.DeviceRequests = composeDeviceRequests(svc)
-	if svc.Restart != "" {
-		host.RestartPolicy = container.RestartPolicy{Name: container.RestartPolicyMode(svc.Restart)}
-	}
 
 	binds, mounts, err := translateVolumes(svc.Volumes, volumeNames)
 	if err != nil {

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/docker/docker/api/types/container"
+
 	"github.com/wyrd-company/devcontainer-builder/pkg/spec"
 )
 
@@ -118,6 +120,46 @@ func TestLoadProject_RejectsSingleMode(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "not in compose mode") {
 		t.Errorf("LoadProject error = %q, want substring %q", err.Error(), "not in compose mode")
+	}
+}
+
+func TestLoadProjectTranslatesRestartPolicyRetries(t *testing.T) {
+	dir := t.TempDir()
+	compose := `services:
+  app:
+    image: alpine
+    restart: unless-stopped
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+  sidecar:
+    image: alpine
+    restart: on-failure:2
+`
+	if err := os.WriteFile(filepath.Join(dir, "docker-compose.yml"), []byte(compose), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	proj, err := LoadProject(context.Background(), LoadInputs{
+		Spec:      &spec.DevContainer{DockerComposeFile: spec.StringOrSlice{}, Service: "app"},
+		Workspace: dir,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for service, retries := range map[string]int{"app": 3, "sidecar": 2} {
+		svc, err := proj.GetService(service)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tr, err := translateService(proj, svc, service, nil, nil, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := container.RestartPolicy{Name: container.RestartPolicyOnFailure, MaximumRetryCount: retries}
+		if got := tr.HostConfig.RestartPolicy; got != want {
+			t.Errorf("%s restart policy = %+v, want %+v", service, got, want)
+		}
 	}
 }
 
