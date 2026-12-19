@@ -200,3 +200,57 @@ func TestLoadProjectResolvesPathsFromComposeFileDirectory(t *testing.T) {
 		t.Fatalf("env_file not read from the Compose file directory: %v", app.Environment)
 	}
 }
+
+func TestLoadProjectResolvesNestedIncludeAndExtendsPaths(t *testing.T) {
+	dir := t.TempDir()
+	for name, body := range map[string]string{
+		"docker-compose.yml": "include: [outer/compose.yml]\nservices:\n  app: {image: alpine}\n",
+		"outer/compose.yml": `include:
+  - path: nested/compose.yml
+    project_directory: nested
+    env_file: nested/settings.env
+`,
+		"outer/nested/settings.env": "NESTED_TAG=3.20\n",
+		"outer/nested/compose.yml": `services:
+  sidecar:
+    image: alpine:${NESTED_TAG:?missing nested env}
+    extends: {file: shared/base.yml, service: base}
+    volumes: ["./data:/data"]
+`,
+		"outer/nested/shared/base.yml": `services:
+  base:
+    image: alpine
+    volumes: ["./inherited:/inherited"]
+`,
+	} {
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	proj, err := LoadProject(context.Background(), LoadInputs{
+		Spec:      &spec.DevContainer{DockerComposeFile: spec.StringOrSlice{}, Service: "app"},
+		Workspace: dir,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc, err := proj.GetService("sidecar")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if svc.Image != "alpine:3.20" {
+		t.Errorf("sidecar image = %q, want alpine:3.20 from the included env file", svc.Image)
+	}
+	sources := map[string]string{}
+	for _, volume := range svc.Volumes {
+		sources[volume.Target] = volume.Source
+	}
+	if sources["/data"] != filepath.Join(dir, "outer", "nested", "data") ||
+		sources["/inherited"] != filepath.Join(dir, "outer", "nested", "shared", "inherited") {
+		t.Errorf("sidecar bind sources resolve to %v, want paths relative to the declaring Compose files", sources)
+	}
+}
