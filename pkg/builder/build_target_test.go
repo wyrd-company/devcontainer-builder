@@ -6,6 +6,7 @@ package builder
 import (
 	"context"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/wyrd-company/devcontainer-builder/pkg/buildkit"
@@ -74,6 +75,44 @@ func TestBuildOptionsTargetAutoStage(t *testing.T) {
 		if got.Target != want || got.Stage != buildkit.AuthoredStage {
 			t.Fatalf("target=%q stage=%v", got.Target, got.Stage)
 		}
+	}
+}
+
+func TestDockerfileRejectsUnknownInstructionFlags(t *testing.T) {
+	for _, tc := range []struct{ name, source string }{
+		{"global ARG", "ARG --bogus NAME=dev\nFROM scratch\n"},
+		{"stage ARG", "FROM scratch\nARG --bogus NAME=dev\n"},
+		{"STOPSIGNAL", "FROM scratch\nSTOPSIGNAL --bogus SIGTERM\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			writeFile(t, filepath.Join(dir, "Dockerfile"), tc.source)
+			dc := &spec.DevContainer{
+				Path: filepath.Join(dir, "devcontainer.json"),
+				Build: &spec.Build{
+					Dockerfile: "Dockerfile",
+					Options:    []string{"--target=dev_container_auto_added_stage_label"},
+				},
+			}
+			b := offlineMetadataBuilder()
+			ctx := context.Background()
+			opts := Options{SkipImageMetaResolve: true}
+			_, userErr := b.imageUser(ctx, dc, opts)
+			_, metadataErr := b.BaseMetadata(ctx, dc, opts)
+			_, _, targetErr := prepareBaseImage(dc, opts)
+			for _, check := range []struct {
+				name string
+				err  error
+			}{
+				{"user inference", userErr},
+				{"metadata inference", metadataErr},
+				{"automatic target selection", targetErr},
+			} {
+				if check.err == nil || !strings.Contains(check.err.Error(), "unknown flag: --bogus") {
+					t.Errorf("%s error = %v, want unknown flag --bogus", check.name, check.err)
+				}
+			}
+		})
 	}
 }
 
