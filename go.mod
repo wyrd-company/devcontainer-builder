@@ -14,7 +14,7 @@ require (
 	github.com/docker/docker-credential-helpers v0.9.14
 	github.com/docker/go-connections v0.8.2
 	github.com/docker/go-units v0.5.0
-	github.com/moby/buildkit v0.35.1
+	github.com/moby/buildkit v0.35.2
 	github.com/moby/docker-image-spec v1.3.1
 	github.com/moby/moby/api v1.57.1
 	github.com/moby/moby/client v0.6.4
@@ -29,7 +29,7 @@ require (
 	golang.org/x/sys v0.50.0
 	golang.org/x/term v0.48.0
 	golang.org/x/text v0.44.0
-	google.golang.org/grpc v1.85.0
+	google.golang.org/grpc v1.85.1
 	gopkg.in/yaml.v3 v3.0.1
 	k8s.io/api v0.38.0
 	k8s.io/apimachinery v0.38.0
