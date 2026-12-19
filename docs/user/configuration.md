@@ -31,6 +31,9 @@ can use `build.args`, `build.target`, and `build.cacheFrom`. `dockerComposeFile`
 and `build.cacheFrom` accept a string or an array of strings. Lifecycle command
 objects accept string or string-array values. Nested command objects are invalid.
 
+<!-- rumdl-disable-next-line MD013 -->
+`dcb` rejects Dockerfiles with unknown flags on `ARG` or `STOPSIGNAL` during user inference, image metadata inference, and automatic target selection. If you see an `unknown flag` error, remove the flag and keep the instruction's argument, as in `ARG NAME=value` or `STOPSIGNAL SIGTERM`.
+
 `build.options` supports `--network default`, `--network none`, and
 `--network host`, including `--network=value`. The last value wins; an empty
 value uses the default network. These options control Dockerfile `RUN`
