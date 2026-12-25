@@ -145,7 +145,7 @@ output folder. The result contains Feature metadata; archives and
 `<registry>/<namespace>/<id>` with major, minor, full and `latest` tags. It
 changes the registry, so run it only when asked. Published versions are
 skipped. Stdout is one JSON object keyed by Feature ID instead of the normal
-result; failures leave stdout empty and exit 1.
+result; publishing failures leave stdout empty and exit 1.
 
 `features generate-docs` writes README.md in visible Feature child folders of
 `--project-folder` (`-p`, default `.`). `--namespace` (`-n`) is required;

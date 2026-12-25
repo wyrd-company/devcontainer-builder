@@ -286,7 +286,7 @@ dockercompose.BuildPrimaryImage(ctx, dockercompose.BuildPrimaryInputs{
 | --- | --- | --- |
 | `registryauth.FromEnvironment()`, `registryauth.New(dir)` | `DOCKER_AUTH_CONFIG`, then `config.json`, as the `docker` command does | Yes, for `credsStore` and `credHelpers` |
 | `registryauth.NewWithoutHelpers(dir)` | The same, in the same order | No |
-| `registryauth.Collections{Store: store}` | `DEVCONTAINERS_OCI_AUTH`, then `store`, then `GITHUB_TOKEN` for `ghcr.io` | As `store` does |
+| `registryauth.Collections{Store: store}` | `DEVCONTAINERS_OCI_AUTH`, then `store`, then `GITHUB_TOKEN` for `ghcr.io` unless `GITHUB_HOST` names another host | As `store` does |
 | `registryauth.Static{"ghcr.io": {...}}` | Nothing: the credentials that the caller gives | No |
 
 `NewWithoutHelpers` reads `DOCKER_AUTH_CONFIG` first, then the `auths` of

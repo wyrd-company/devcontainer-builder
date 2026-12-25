@@ -299,9 +299,10 @@ and collection metadata with upstream.
 does not have and replaces the collection metadata at `<namespace>:latest`. The
 config, layers, annotations and semantic tags follow containerCollectionsOCIPush.ts
 and publishCommandImpl.ts; `legacyIds` publish the same artifact again. Success
-writes upstream's JSON object keyed by Feature ID to stdout. Failures write no
-stdout and exit 1. Credentials come from `DEVCONTAINERS_OCI_AUTH`, the Docker
-client configuration, then `GITHUB_TOKEN` for ghcr.io, as upstream; the platform
+writes upstream's JSON object keyed by Feature ID to stdout. Operation failures
+write no stdout and exit 1; an invalid invocation writes a JSON error and exits 2. Credentials come from `DEVCONTAINERS_OCI_AUTH`, the Docker
+client configuration, then `GITHUB_TOKEN` for ghcr.io unless
+`GITHUB_HOST` names another host, as upstream; the platform
 default credential helper is not tried without a Docker configuration that names
 one. Unlike upstream, credentials are not sent to an upload location on another
 origin, an HTTPS registry's plain-HTTP location and any plain-HTTP token realm are
@@ -345,8 +346,11 @@ come from the `up` and `exec` commands with upstream's `devcontainer.is_test_run
 label, and cleanup removes every container with that label, as upstream, including
 one of another run on the same daemon. The test library script is upstream's. The
 report and script output go to stdout without a `dcb` result, and any failure exits 1.
-Unlike upstream, cleanup also removes anonymous volumes and the generated folders,
-`scenarios.json` can have trailing commas, and scripts get no terminal. An invalid
+Unlike upstream, cleanup also removes the generated folders and, for containers of
+this run, anonymous volumes and the rest of a Compose project. Feature IDs and
+scenario names cannot leave the `src` and test folders, and writes to a workspace
+folder do not follow links out of it.
+A `scenarios.json` can have trailing commas, and scripts get no terminal. An invalid
 flag combination exits 2. `TestRunRefusals` and the Docker test `TestRun` in
 `test/parity/authoring` compare the whole of stdout and the exit status with upstream.
 

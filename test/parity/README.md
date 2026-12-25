@@ -40,15 +40,17 @@ no unavailable `DOCKER_HOST` or explicit test skips are needed.
 `test/parity/authoring` compares the `dcb features` authoring commands with
 upstream through golden files. `go test ./test/parity/authoring` runs `dcb` and needs
 no Node, Docker or submodule, so `task test` covers it. `task parity:authoring`
-runs the upstream CLI against the same files through npx;
+runs the upstream CLI against the same files through npx, and needs the submodule
+for its version (`task reference:init`);
 `task parity:authoring -- -update` rewrites them after a reference update.
-Both use an in-process registry on localhost, and no command reaches another
-registry. The files keep upstream's bytes except for values that
+Both use an in-process registry on localhost, and without Docker no command reaches
+another registry. The files keep upstream's bytes except for values that
 differ on every run or depend on the tar writer: registry ports, temporary folders,
 the short hashes of a dependency graph, and the digest and size of a Feature archive,
 whose entries are compared instead.
 `TestRun` runs `features test` with containers and needs Docker and the
 `docker_integration` tag: `task parity:authoring -- -tags docker_integration`.
+Docker pulls its `debian:12-slim` image when it is absent.
 
 ## Option coverage
 
