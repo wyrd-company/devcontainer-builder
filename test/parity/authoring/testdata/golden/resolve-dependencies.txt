@@ -1,0 +1,40 @@
+exit 0
+flowchart
+node1[localhost:<port>/example/collection/scene:0.1.0<br/><0><br>aliases: scene]
+node1[localhost:<port>/example/collection/scene:0.1.0<br/><0><br>aliases: scene] --> node2[localhost:<port>/example/collection/shape:2<br/><0><br>aliases: shape]
+node2[localhost:<port>/example/collection/shape:2<br/><0><br>aliases: shape] --> node3[localhost:<port>/example/collection/color:1<br/><0><br>aliases: color, old-color]
+node1[localhost:<port>/example/collection/scene:0.1.0<br/><0><br>aliases: scene] -.-> node4[localhost:<port>/example/collection/color:1<br/><0><br>aliases: color, old-color]
+node1[localhost:<port>/example/collection/scene:0.1.0<br/><0><br>aliases: scene] -.-> node3[localhost:<port>/example/collection/color:1<br/><0><br>aliases: color, old-color]
+node5[./greet<br/><1><br>aliases: greet]
+node5[./greet<br/><1><br>aliases: greet] -.-> node4[localhost:<port>/example/collection/color:1<br/><0><br>aliases: color, old-color]
+node5[./greet<br/><1><br>aliases: greet] -.-> node3[localhost:<port>/example/collection/color:1<br/><0><br>aliases: color, old-color]
+node4[localhost:<port>/example/collection/color:1<br/><0><br>aliases: color, old-color]
+
+{
+  "installOrder": [
+    {
+      "id": "localhost:<port>/example/collection/color@sha256:<color manifest>",
+      "options": {
+        "favorite": "gold"
+      }
+    },
+    {
+      "id": "localhost:<port>/example/collection/color@sha256:<color manifest>",
+      "options": "red"
+    },
+    {
+      "id": "./greet",
+      "options": {
+        "greeting": "hello"
+      }
+    },
+    {
+      "id": "localhost:<port>/example/collection/shape@sha256:<shape manifest>",
+      "options": {}
+    },
+    {
+      "id": "localhost:<port>/example/collection/scene@sha256:<scene manifest>",
+      "options": {}
+    }
+  ]
+}

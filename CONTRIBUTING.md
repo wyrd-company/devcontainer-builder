@@ -21,6 +21,7 @@ The Git account-lookup test builds a C fixture and runs when a C compiler is ins
 uses the macOS lookup of relative Git config file names on Linux.
 `task parity` compares `dcb` with the upstream CLI; see the
 [parity harness](test/parity/README.md). Report a parity change in the pull request.
+`task parity:authoring` does so for the Feature authoring commands.
 `task docs:check` checks the public Markdown in `docs/user/`, and `DESIGN.md`,
 which describes the logo, favicon and social image. `task docs:social` renders
 the social image.

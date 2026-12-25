@@ -94,6 +94,7 @@ This mode extends the upstream CLI. Ordinary `up` behavior stays the same.
 | `dcb features info <mode> <feature>` | Reports a published Feature manifest, tags, or dependency graph. |
 | `dcb features generate-docs` | Generates README files from local Feature metadata and notes. |
 | `dcb features package <target>` | Packages a local Feature or collection as archives with collection metadata. |
+| `dcb features publish <target>` | Packages local Features and publishes them to an OCI registry. |
 | `dcb templates generate-docs` | Generates README files from local Template metadata and notes. |
 | `dcb templates metadata <templateId>` | Fetches a published Template's metadata as JSON. |
 | `dcb server` | Downloads a VS Code server archive. |
@@ -115,7 +116,7 @@ boolean flags, as upstream. Arguments after `--` pass through unchanged.
 
 These upstream command families are not yet supported:
 
-- [Feature authoring commands other than `features package`, `features generate-docs`, `features info`, and `features resolve-dependencies`](https://github.com/wyrd-company/devcontainer-builder/issues/22)
+- [The Feature test runner, upstream's `features test`](https://github.com/wyrd-company/devcontainer-builder/issues/22)
 - [Template commands other than `templates metadata` and `templates generate-docs`](https://github.com/wyrd-company/devcontainer-builder/issues/23)
 
 ### Workspace flags
@@ -559,6 +560,40 @@ preserved. `dcb` returns its usual JSON result with a `features` metadata array;
 upstream logs progress without a stdout result. Packaging uses local files and
 does not need Docker or a registry. See `TestPackageSingle`,
 `TestPackageCollection`, and `TestFeaturesPackageCommand` for the contract checks.
+
+### Publish local Features
+
+```sh
+dcb features publish ./src --namespace example/collection
+dcb features publish ./src/sample -r registry.example.com -n example/collection
+```
+
+The command packages the target as [`features package`](#package-local-features)
+does, in a temporary folder, and publishes each Feature to
+`<registry>/<namespace>/<id>`. `--namespace` (`-n`) is required and `--registry`
+(`-r`) defaults to `ghcr.io`. The folder of a Feature in a collection must have
+the name of its `id`. A registry on `localhost` is reached over plain HTTP.
+
+Each version gets the tags of its major and minor versions and `latest`, unless
+the registry already has a newer version in that range: `1.2.3` is published as
+`1`, `1.2`, `1.2.3` and `latest`. A version that the registry already has is
+skipped, so raise `version` in the metadata to publish a change. Each ID in
+`legacyIds` is published with the same tags. The command then replaces the
+collection metadata at `<registry>/<namespace>:latest`.
+
+Success writes one JSON object keyed by Feature ID, as upstream, in place of the
+usual `dcb` result. A skipped Feature has an empty object:
+
+```json
+{"sample":{"publishedTags":["1","1.2","1.2.3","latest"],"digest":"sha256:0f1e","version":"1.2.3"},"other":{}}
+```
+
+Progress and errors go to stderr. A failure exits `1` with no output on stdout and
+can leave earlier Features published; run the command again to continue.
+
+Credentials come from `DEVCONTAINERS_OCI_AUTH` (`registry|user|token` entries
+separated by commas), then the Docker client configuration, then, for `ghcr.io`,
+`GITHUB_TOKEN`. The account needs permission to write packages.
 
 ### Generate Feature documentation
 

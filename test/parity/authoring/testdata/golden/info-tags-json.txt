@@ -1,0 +1,7 @@
+exit 0
+{
+    "publishedTags": [
+        "0.1.0",
+        "latest"
+    ]
+}

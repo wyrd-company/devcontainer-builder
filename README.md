@@ -92,7 +92,7 @@ matched. [Overview](https://wyrd.foo/docs/dcb/overview) lists the differences.
 
 These upstream command families are not yet supported:
 
-- [Feature authoring commands other than `features package`, `features generate-docs`, and `features info`](https://github.com/wyrd-company/devcontainer-builder/issues/22)
+- [The Feature test runner, upstream's `features test`](https://github.com/wyrd-company/devcontainer-builder/issues/22)
 - [Template commands other than `templates metadata` and `templates generate-docs`](https://github.com/wyrd-company/devcontainer-builder/issues/23)
 
 `dcb outdated` reports current, wanted, and latest OCI Feature versions as a text

@@ -1,0 +1,53 @@
+exit 0
+== devcontainer-collection.json
+{
+    "sourceInformation": {
+        "source": "devcontainer-cli"
+    },
+    "features": [
+        {
+            "id": "color",
+            "version": "1.2.3",
+            "name": "Sample <color> & \"tone\" – été",
+            "documentationURL": "https://example.com/color?a=1&b=2",
+            "options": {
+                "favorite": {
+                    "type": "string",
+                    "enum": [
+                        "red",
+                        "gold",
+                        "green"
+                    ],
+                    "default": "red",
+                    "description": "Choose a color | tone."
+                },
+                "bright": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Use a bright tone."
+                }
+            },
+            "customizations": {
+                "vscode": {
+                    "extensions": [
+                        "example.color"
+                    ],
+                    "settings": {
+                        "2": "a",
+                        "10": "b",
+                        "scale": 1.5
+                    }
+                }
+            },
+            "legacyIds": [
+                "old-color"
+            ],
+            "currentId": "color"
+        }
+    ]
+}
+== devcontainer-feature-color.tgz
+0644 0 ./NOTES.md "" "Notes about **color** with $& and $1.\n"
+0644 0 ./devcontainer-feature.json "" "{\n    \"id\": \"color\",\n    \"version\": \"1.2.3\",\n    \"name\": \"Sample <color> & \\\"tone\\\" – été\",\n    \"documentationURL\": \"https://example.com/color?a=1&b=2\",\n    \"options\": {\n        \"favorite\": {\n            \"type\": \"string\",\n            \"enum\": [\n                \"red\",\n                \"gold\",\n                \"green\"\n            ],\n            \"default\": \"red\",\n            \"description\": \"Choose a color | tone.\"\n        },\n        \"bright\": {\n            \"type\": \"boolean\",\n            \"default\": false,\n            \"description\": \"Use a bright tone.\"\n        }\n    },\n    \"customizations\": {\n        \"vscode\": {\n            \"extensions\": [\n                \"example.color\"\n            ],\n            \"settings\": {\n                \"2\": \"a\",\n                \"10\": \"b\",\n                \"scale\": 1.5\n            }\n        }\n    },\n    \"legacyIds\": [\n        \"old-color\"\n    ],\n    \"currentId\": \"color\"\n}"
+0755 0 ./install.sh "" "#!/bin/sh\nset -e\nprintf '#!/bin/sh\\necho \"color is %s, bright is %s\"\\n' \"$FAVORITE\" \"$BRIGHT\" > \"/usr/local/bin/color-$FAVORITE\"\nchmod 755 \"/usr/local/bin/color-$FAVORITE\"\n"
+0755 5 ./ "" ""

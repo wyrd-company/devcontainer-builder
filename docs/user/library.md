@@ -25,7 +25,7 @@ credentials that the calling process has at the time of the call; see
 | `pkg/host/runner` | Runs a lifecycle plan with marker files through any exec transport. |
 | `pkg/spec` | Reads `devcontainer.json`. |
 | `pkg/templates` | Reads metadata annotations from published Template manifests. |
-| `pkg/features` | Resolves Features and their install order, packages local Features, generates their documentation, and reports dependency graphs. |
+| `pkg/features` | Resolves Features and their install order, packages and publishes local Features, generates their documentation, and reports dependency graphs. |
 | `pkg/substitute` | Substitutes configuration variables. |
 | `pkg/workspace` | Places a workspace folder in a container: its Git root, a worktree's common Git folder, and the workspace folder. |
 | `pkg/registryauth` | Reads registry credentials from the Docker client configuration, or holds credentials that the caller supplies. |
@@ -206,6 +206,26 @@ before returning. Cancellation uses the supplied context. See
 `TestPackageArchiveCanBeResolved` for packaging followed by archive resolution,
 and [Usage](/docs/dcb/usage#package-local-features) for archive naming and flags.
 
+## Publish local Features
+
+```go
+result, err := features.Publish(ctx, client, features.PublishOptions{
+    Target:    "./src",
+    Registry:  "registry.example.com",
+    Namespace: "example/collection",
+})
+```
+
+`Publish` packages the target in a temporary folder and pushes the versions
+that the registry does not have. `result.Features` holds the tags and digest of
+each Feature by ID, in the order of `result.Order`; a version that already
+exists has the zero value. A nil client reads the Docker client configuration. For the environment
+credentials that `dcb features publish` accepts, set the client's `Auth` to
+`registryauth.Collections{Store: registryauth.FromEnvironment()}`.
+An error can leave earlier Features published. See
+[Usage](usage.md#publish-local-features) for tags and legacy IDs.
+`oci.Client.PushArtifact` pushes one manifest with its blobs and tags.
+
 ## Report Feature versions
 
 `features.ReadVersionConfig(workspace, configPath)` discovers or reads a JSONC
@@ -249,6 +269,7 @@ dockercompose.BuildPrimaryImage(ctx, dockercompose.BuildPrimaryInputs{
 | --- | --- | --- |
 | `registryauth.FromEnvironment()`, `registryauth.New(dir)` | `DOCKER_AUTH_CONFIG`, then `config.json`, as the `docker` command does | Yes, for `credsStore` and `credHelpers` |
 | `registryauth.NewWithoutHelpers(dir)` | The same, in the same order | No |
+| `registryauth.Collections{Store: store}` | `DEVCONTAINERS_OCI_AUTH`, then `store`, then `GITHUB_TOKEN` for `ghcr.io` | As `store` does |
 | `registryauth.Static{"ghcr.io": {...}}` | Nothing: the credentials that the caller gives | No |
 
 `NewWithoutHelpers` reads `DOCKER_AUTH_CONFIG` first, then the `auths` of

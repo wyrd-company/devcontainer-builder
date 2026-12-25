@@ -119,6 +119,7 @@ dcb build --workspace-folder . --image-name example:dev
 dcb generate --workspace-folder . --work-dir ./generated
 dcb features --workspace-folder . --out ./staged-features
 dcb features package ./src --output-folder ./packaged
+dcb features publish ./src -r registry.example.com -n example/collection
 dcb features generate-docs -p ./src -n example/collection
 dcb features resolve-dependencies --workspace-folder .
 dcb features info verbose ghcr.io/example/collection/sample:1
@@ -131,6 +132,12 @@ is required, and output defaults to `./output`. An existing
 output directory is refused unless `-f` removes it first. Use `-o` to choose the
 output folder. The result contains Feature metadata; archives and
 `devcontainer-collection.json` stay in the output folder.
+
+`features publish <target>` packages local Features and pushes them to
+`<registry>/<namespace>/<id>` with major, minor, full and `latest` tags. It
+changes the registry, so run it only when asked. Published versions are
+skipped. Stdout is one JSON object keyed by Feature ID instead of the normal
+result; failures leave stdout empty and exit 1.
 
 `features generate-docs` writes README.md in visible Feature child folders of
 `--project-folder` (`-p`, default `.`). `--namespace` (`-n`) is required;

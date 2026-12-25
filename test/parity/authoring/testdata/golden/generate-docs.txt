@@ -1,0 +1,68 @@
+exit 0
+== color
+### **IMPORTANT NOTE**
+- **Ids used to publish this Feature in the past - 'old-color'**
+
+# Sample <color> & "tone" – été (color)
+
+
+
+## Example Usage
+
+```json
+"features": {
+    "registry.example/example/collection/color:1": {}
+}
+```
+
+## Options
+
+| Options Id | Description | Type | Default Value |
+|-----|-----|-----|-----|
+| favorite | Choose a color | tone. | string | red |
+| bright | Use a bright tone. | boolean | false |
+
+## Customizations
+
+### VS Code Extensions
+
+- `example.color`
+
+Notes about **color** with #{Notes} and $1.
+
+
+---
+
+_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/example/collection/blob/main/src/color/devcontainer-feature.json).  Add additional notes to a `NOTES.md`._
+
+== greet
+
+# Greeting (greet)
+
+
+
+## Example Usage
+
+```json
+"features": {
+    "registry.example/example/collection/greet:0": {}
+}
+```
+
+## Options
+
+| Options Id | Description | Type | Default Value |
+|-----|-----|-----|-----|
+| greeting | Greeting to print | string | hey |
+
+
+
+---
+
+_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/example/collection/blob/main/src/greet/devcontainer-feature.json).  Add additional notes to a `NOTES.md`._
+
+== not-a-feature
+not a feature
+
+== .hidden
+none

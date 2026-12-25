@@ -25,13 +25,13 @@ including inherited help/version on each command. It records short aliases but
 scores each canonical long option once. It never subtracts omissions. Registration
 coverage is distinct from behavior parity and does not use these dispositions.
 The pinned `up` table has **44 explicit options**, plus inherited help/version.
-Registered option coverage is **204/253 (80.63%)**;
+Registered option coverage is **209/253 (82.61%)**;
 registration includes the three implemented session-folder pairs.
 
 ## Dispositions
 
-- implemented: **196**.
-- implement: **41**.
+- implemented: **209**.
+- implement: **28**.
 - not applicable by design: **15**.
 - needs Bob's decision: **1**.
 
@@ -134,8 +134,7 @@ containerCollectionsOCI.ts:562.
 
 All 18 upstream leaf commands are included below, with the root and two command
 groups. `dcb features` resolves/stages a configuration; it does not cover upstream's
-feature authoring commands other than `features package`,
-`features generate-docs`, `features info`, and `features resolve-dependencies`.
+`features test` command.
 The `templates` group
 supports metadata and generate-docs. `outdated` reports Feature versions.
 `upgrade` generates Feature lockfiles. The other upstream `features` children are absent.
@@ -145,7 +144,6 @@ Positional arguments are part of each command unit but do not add flag score uni
 `exec <cmd> [args..]` (an explicit `--` also works). Missing units must also
 implement `features test [target]`
 (deprecated target; project-folder preferred),
-`features publish <target>`,
 `templates publish <target>`.
 Mode choices for feature info are manifest, tags, dependencies and verbose.
 Command-shape differences alone are not an omission under the epic contract.
@@ -252,6 +250,7 @@ no stdout result and invocation-error exit 1. Tests: `TestGenerateDocumentationP
 `TestFeaturesDocumentationCommand`, `TestFeaturesDocumentationOptionalStringValues`,
 `TestGenerateDocumentationStringOptions`, `TestFeaturesDocumentationGroupedAndCamelFlags`,
 `TestGenerateDocumentationDeferredValues`, `TestFeaturesDocumentationDeferredValues`.
+`TestGenerateDocs` in `test/parity/authoring` compares the READMEs with upstream.
 
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
@@ -265,6 +264,8 @@ no stdout result and invocation-error exit 1. Tests: `TestGenerateDocumentationP
 | --version | --version | implemented | sibling-unit | Prints the version in place of the command. Source: devContainersSpecCLI.ts (.version). |
 
 ### features info
+
+`TestInfo` in `test/parity/authoring` compares every mode and format with upstream.
 
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
@@ -283,7 +284,8 @@ An ID cannot place an archive outside the output directory.
 Nonempty `legacyIds` adds `currentId` in packaged metadata without source edits.
 The CLI retains dcb's JSON-result contract. `TestPackageSingle`,
 `TestPackageCollection`, `TestPackageOutput`, and `TestFeaturesPackageCommand`
-cover the behavior; the external pinned-CLI workflow comparison checks artifacts.
+cover the behavior; `TestPackage` in `test/parity/authoring` compares the archives
+and collection metadata with upstream.
 
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
@@ -295,13 +297,26 @@ cover the behavior; the external pinned-CLI workflow comparison checks artifacts
 
 ### features publish
 
+`features.Publish` packages the target, pushes each version that the registry
+does not have and replaces the collection metadata at `<namespace>:latest`. The
+config, layers, annotations and semantic tags follow containerCollectionsOCIPush.ts
+and publishCommandImpl.ts; `legacyIds` publish the same artifact again. Success
+writes upstream's JSON object keyed by Feature ID to stdout. Failures write no
+stdout and exit 1. Credentials come from `DEVCONTAINERS_OCI_AUTH`, the Docker
+client configuration, then `GITHUB_TOKEN` for ghcr.io, as upstream; the platform
+default credential helper is not tried without a Docker configuration that names
+one. Unlike upstream, credentials are not sent to an upload location on another
+origin, and an HTTPS registry's plain-HTTP location is refused. `TestPublish` and
+`TestPublishFailures` in `test/parity/authoring` compare exit status, stdout, tags
+and manifests with upstream on local registries.
+
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
-| --registry (-r) | none | implement | feature-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:12. |
-| --namespace (-n) | none | implement | feature-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:13. |
-| --log-level | none | implement | feature-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:14. |
-| --help | none | implement | feature-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: yargs built-in help. |
-| --version | version command | implement | sibling-unit | dcb registers --version on every command; this command is not implemented yet. Source: devContainersSpecCLI.ts (.version). |
+| --registry (-r) | --registry (-r) | implemented | feature-publish | Defaults to ghcr.io. Source: collectionCommonUtils/publish.ts:12. |
+| --namespace (-n) | --namespace (-n) | implemented | feature-publish | Required. Source: collectionCommonUtils/publish.ts:13. |
+| --log-level | --log-level | implemented | feature-publish | Uses the shared diagnostic levels. Source: collectionCommonUtils/publish.ts:14. |
+| --help | --help | implemented | feature-publish | Describes the target and publication flags. Source: yargs built-in help. |
+| --version | --version | implemented | sibling-unit | The inherited version flag runs in place of publication. Source: devContainersSpecCLI.ts (.version). |
 
 ### features resolve-dependencies
 
@@ -311,7 +326,8 @@ The graph shares the `features info` node serialization and hashes. Installation
 rounds preserve hard and soft dependencies, aliases, duplicates, scalar options,
 lockfile integrity and override priorities. Cycles print the graph before failure.
 `TestResolveDependencies*` and `TestFeatureDependenciesCommand` cover the workflow;
-the fresh external differential harness compares exact stdout and exit status.
+`TestResolveDependencies` in `test/parity/authoring` compares stdout and exit status
+with upstream.
 
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |

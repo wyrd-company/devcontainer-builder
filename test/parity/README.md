@@ -35,6 +35,19 @@ the `docker_integration` build tag. Run them with
 20-minute integration budget. `task test` excludes them by build selection;
 no unavailable `DOCKER_HOST` or explicit test skips are needed.
 
+## Feature authoring commands
+
+`test/parity/authoring` compares the `dcb features` authoring commands with
+upstream through golden files. `go test ./test/parity/authoring` runs `dcb` and needs
+no Node, Docker or submodule, so `task test` covers it. `task parity:authoring`
+runs the upstream CLI against the same files through npx;
+`task parity:authoring -- -update` rewrites them after a reference update.
+Both use an in-process registry on localhost, and no command reaches another
+registry. The files keep upstream's bytes except for values that
+differ on every run or depend on the tar writer: registry ports, temporary folders,
+the short hashes of a dependency graph, and the digest and size of a Feature archive,
+whose entries are compared instead.
+
 ## Option coverage
 
 `task parity` also prints registered-option coverage. Run

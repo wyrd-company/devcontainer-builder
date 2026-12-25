@@ -1,0 +1,33 @@
+exit 0
+== devcontainer-collection.json
+{
+    "sourceInformation": {
+        "source": "devcontainer-cli"
+    },
+    "features": [
+        {
+            "id": "greet",
+            "version": "0.4.0",
+            "name": "Greeting",
+            "options": {
+                "greeting": {
+                    "type": "string",
+                    "proposals": [
+                        "hey",
+                        "hello"
+                    ],
+                    "default": "hey",
+                    "description": "Greeting to print"
+                }
+            },
+            "installsAfter": [
+                "ghcr.io/example/collection/color"
+            ]
+        }
+    ]
+}
+== devcontainer-feature-greet.tgz
+0644 0 ./devcontainer-feature.json "" "{\n    \"id\": \"greet\",\n    \"version\": \"0.4.0\",\n    \"name\": \"Greeting\",\n    \"options\": {\n        \"greeting\": {\n            \"type\": \"string\",\n            \"proposals\": [\"hey\", \"hello\"],\n            \"default\": \"hey\",\n            \"description\": \"Greeting to print\"\n        }\n    },\n    \"installsAfter\": [\"ghcr.io/example/collection/color\"]\n}\n"
+0644 0 ./install.sh "" "#!/bin/sh\nset -e\nprintf '#!/bin/sh\\necho \"%s, $(whoami)\"\\n' \"$GREETING\" > /usr/local/bin/greet\nchmod 755 /usr/local/bin/greet\n"
+0755 5 ./ "" ""
+link 2 ./install-link.sh "install.sh" ""

@@ -1,0 +1,23 @@
+exit 0
+{
+    "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "config": {
+            "mediaType": "application/vnd.devcontainers",
+            "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "size": 2
+        },
+        "layers": [
+            {
+                "mediaType": "application/vnd.devcontainers.layer.v1+tar",
+                "digest": "sha256:d9e6305ba8543667a8c97c9e0183a12fb8328bb00ce9d931805f1d56fb5d0420",
+                "size": 14
+            }
+        ],
+        "annotations": {
+            "dev.containers.metadata": "{\"id\":\"scene\",\"version\":\"0.1.0\",\"name\":\"Scene\",\"dependsOn\":{\"localhost:<port>/example/collection/shape:2\":{}},\"installsAfter\":[\"localhost:<port>/example/collection/color\"]}"
+        }
+    },
+    "canonicalId": "localhost:<port>/example/collection/scene@sha256:<scene manifest>"
+}
