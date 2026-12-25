@@ -29,7 +29,7 @@ Wait+Line /^\$$/
 
 Type "dcb exec --workspace-folder . -- sh -c 'whoami && pwd && cat /tmp/dcb-ready'"
 Enter
-Wait+Screen /ready/
+Wait+Screen /(?m)^ready$/
 Wait+Line /^\$$/
 
 Type "dcb down --workspace-folder ."

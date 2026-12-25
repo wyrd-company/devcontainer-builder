@@ -34,7 +34,7 @@ In the capture above, `dcb up` clones the dotfiles repository and runs `install.
 Check that your dotfiles target directory and installed files exist inside the container, then remove the container:
 
 ```sh
-dcb exec --workspace-folder . -- ls -la ~/dotfiles
+dcb exec --workspace-folder . -- sh -c 'ls -la ~/dotfiles'
 dcb down --workspace-folder .
 ```
 

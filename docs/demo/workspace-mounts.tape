@@ -34,7 +34,7 @@ Wait+Line /^\$$/
 
 Type "dcb exec --id-label demo.slot=alpha -- pwd"
 Enter
-Wait+Screen /\/workspaces\/dcb-mounts/
+Wait+Screen /(?m)^\/home\/vscode$/
 Wait+Line /^\$$/
 
 Type "dcb down --id-label demo.slot=alpha"

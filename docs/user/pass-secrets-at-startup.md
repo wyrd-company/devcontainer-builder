@@ -10,11 +10,20 @@ Use these steps to inject ephemeral environment variables and secrets into lifec
 
 In this recording we create a local `secrets.json` file, run `dcb up` with `--secrets-file` and `--remote-env`, verify that the secret value is masked in stderr logs while still reaching the lifecycle hook, and remove the container with `dcb down`.
 
-## Create a secrets file
+## Create a configuration and secrets file
 
-Write a JSON or JSONC file mapping environment variable names to strings, numbers, or booleans (or pass a pipe such as `/dev/stdin`):
+Configure a lifecycle hook in `.devcontainer/devcontainer.json` that reads the ephemeral variable and secret, then write a JSON or JSONC secrets file mapping environment variable names to strings, numbers, or booleans (or pass a pipe such as `/dev/stdin`):
 
 ```sh
+mkdir -p .devcontainer
+cat <<'EOF' > .devcontainer/devcontainer.json
+{
+  "name": "dcb-secrets",
+  "image": "mcr.microsoft.com/devcontainers/base:alpine",
+  "remoteUser": "vscode",
+  "postCreateCommand": "sh -c 'echo mode=$SAMPLE_MODE token=$DEMO_TOKEN'"
+}
+EOF
 cat <<'EOF' > secrets.json
 {
   "DEMO_TOKEN": "super-secret-value"

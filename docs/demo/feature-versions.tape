@@ -40,9 +40,9 @@ Type "dcb upgrade --workspace-folder ."
 Enter
 Wait+Line /^\$$/
 
-Type "cat .devcontainer/devcontainer-lock.json"
+Type "ls -1 .devcontainer/devcontainer-lock.json && cat .devcontainer/devcontainer-lock.json"
 Enter
-Wait+Screen /"features":/
+Wait+Screen /(?m)^\.devcontainer\/devcontainer-lock\.json$/
 Wait+Line /^\$$/
 Sleep 400ms
 

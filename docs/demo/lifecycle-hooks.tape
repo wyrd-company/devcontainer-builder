@@ -34,7 +34,7 @@ Wait+Line /^\$$/
 
 Type "dcb exec --workspace-folder . -- cat /tmp/dcb-ready"
 Enter
-Wait+Screen /ready/
+Wait+Screen /(?m)^ready$/
 Wait+Line /^\$$/
 Sleep 400ms
 

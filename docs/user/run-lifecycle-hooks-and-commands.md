@@ -14,7 +14,7 @@ In this recording we start a container with lifecycle hooks skipped, run the lif
 
 By default `dcb up` runs `initializeCommand` on the host, then `onCreateCommand`, `updateContentCommand`, `postCreateCommand`, dotfiles installation, `postStartCommand`, and `postAttachCommand` inside the container, writing marker files so reused containers skip creation hooks. See [Dev container build and startup timeline](devcontainer-timeline.md) for the exact order.
 
-Start the container without running in-container hooks, then run hooks explicitly up to the personalization boundary:
+Start from a workspace using `.devcontainer/devcontainer.json` from [Getting started](getting-started.md) ([minimal-devcontainer.json](examples/minimal-devcontainer.json)), whose `postCreateCommand` writes `ready` to `/tmp/dcb-ready`. Start the container without running in-container hooks, then run hooks explicitly up to the personalization boundary:
 
 ```sh
 dcb up --workspace-folder . --skip-post-create
@@ -37,7 +37,7 @@ Key lifecycle control flags (all booleans, defaulting to `false`):
 When multiple stop flags combine, the earliest stop point wins (`waitFor` at `postCreateCommand` precedes dotfiles; `--stop-for-personalization` follows dotfiles; `waitFor` at `initializeCommand` skips all container hooks). Verify which hooks ran and where execution stopped from `phasesRun` and `result` (`skipNonBlocking`, `prebuild`, `stopForPersonalization`, or `done`) in `dcb run-user-commands`'s JSON result:
 
 ```json
-{"containerId":"3f1c...","outcome":"success","phasesRun":["postCreateCommand"],"remoteUser":"vscode","remoteWorkspaceFolder":"/workspaces/dcb-life","result":"stopForPersonalization"}
+{"containerId":"3f1c...","outcome":"success","phasesRun":[{"hook":"postCreateCommand","origin":"devcontainer.json"}],"remoteUser":"vscode","remoteWorkspaceFolder":"/workspaces/dcb-life","result":"stopForPersonalization"}
 ```
 
 ![Terminal screenshot showing dcb up --skip-post-create, dcb run-user-commands with --remote-env and --stop-for-personalization returning phasesRun and result stopForPersonalization, and dcb exec verifying /tmp/dcb-ready.](assets/lifecycle-hooks.png)

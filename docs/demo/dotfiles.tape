@@ -31,9 +31,9 @@ Enter
 Wait+Screen /"outcome":"success"/
 Wait+Line /^\$$/
 
-Type "dcb exec --workspace-folder . -- cat ~/.dotfiles-installed"
+Type "dcb exec --workspace-folder . -- sh -c 'cat ~/.dotfiles-installed'"
 Enter
-Wait+Screen /dotfiles installed/
+Wait+Screen /(?m)^dotfiles installed$/
 Wait+Line /^\$$/
 
 Type "dcb down --workspace-folder ."
