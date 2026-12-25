@@ -99,6 +99,9 @@ func Test(ctx context.Context, opts TestOptions) error {
 	fmt.Fprintf(opts.Stdout, "\n┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐\n|    Dev Container Features   |   \n│           v%s           │\n└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘\n\n", opts.Version)
 	if err := run.all(ctx); err != nil {
 		run.log(logError, "[-]", "%s", err)
+		if !run.launched {
+			_ = os.RemoveAll(run.folder)
+		}
 		return err
 	}
 	if !opts.PreserveTestContainers {
@@ -109,8 +112,11 @@ func Test(ctx context.Context, opts TestOptions) error {
 
 type testRun struct {
 	TestOptions
-	workspaces []string
-	results    []testResult
+	// folder holds the workspace folders. Only its owner can enter it, so that
+	// their files can be open to a container user of any ID.
+	folder   string
+	launched bool
+	results  []testResult
 }
 
 type testResult struct {
@@ -237,6 +243,9 @@ func (r *testRun) scenarios(ctx context.Context, folder, target string) error {
 			continue
 		}
 		r.log(logPlain, "> ", "Running scenario:  %s", name)
+		if !filepath.IsLocal(name) {
+			return fmt.Errorf("Scenario '%s' is not in the test folder '%s'.", name, folder)
+		}
 		if script := filepath.Join(folder, name+".sh"); !packageIsFile(script) {
 			return fmt.Errorf("No scenario test script found at path '%s'.  Either add a script to the test folder, or remove from scenarios.json.", script)
 		}
@@ -376,23 +385,27 @@ func testObject(data []byte) (spec.OrderedMap, error) {
 }
 
 func (r *testRun) newWorkspace() (string, error) {
-	parent := filepath.Join(os.TempDir(), "devcontainercli", "container-features-test")
-	if err := os.MkdirAll(parent, 0o755); err != nil {
-		return "", err
+	if r.folder == "" {
+		var err error
+		if r.folder, err = os.MkdirTemp("", "dcb-features-test-"); err != nil {
+			return "", err
+		}
 	}
 	// Upstream names the folder after the time; the name is also the workspace
 	// folder's name in the container.
-	workspace, err := os.MkdirTemp(parent, "")
+	workspace, err := os.MkdirTemp(r.folder, "")
 	if err != nil {
 		return "", err
 	}
-	r.workspaces = append(r.workspaces, workspace)
 	// The container user need not be the owner.
 	return workspace, errors.Join(os.Chmod(workspace, 0o755), os.Mkdir(filepath.Join(workspace, ".devcontainer"), 0o755))
 }
 
 func (r *testRun) copyFeature(ctx context.Context, name, dest string) error {
 	source := filepath.Join(r.ProjectFolder, "src", name)
+	if !filepath.IsLocal(name) || filepath.Clean(name) == "." {
+		return fmt.Errorf("Feature '%s' is not a folder of '%s'.", name, filepath.Dir(source))
+	}
 	if !packageIsDir(source) {
 		return fmt.Errorf("Folder '%s' does not exist for the '%s' Feature.", source, name)
 	}
@@ -408,7 +421,6 @@ func (r *testRun) defaultProject(ctx context.Context, names []string) (string, e
 	var features, fields []infoField
 	for _, name := range names {
 		if err := r.copyFeature(ctx, name, filepath.Join(config, name)); err != nil {
-			_ = os.RemoveAll(workspace)
 			return "", err
 		}
 		features = append(features, infoField{"./" + name, json.RawMessage(`{}`)})
@@ -477,6 +489,7 @@ func (r *testRun) scenarioProject(ctx context.Context, name string, config spec.
 func (r *testRun) up(ctx context.Context, workspace string) error {
 	r.log(logPlain, "> ", "workspaceFolder:   %s", workspace)
 	r.log(logInfo, "\n⏳", "Building test container...\n")
+	r.launched = true
 	id, err := r.Host.Up(ctx, workspace)
 	if err != nil {
 		return fmt.Errorf("Failed to launch container:\n\n%w", err)
@@ -492,7 +505,7 @@ func (r *testRun) exec(ctx context.Context, name, folder, workspace, script stri
 	if err := packageCopy(ctx, folder, workspace); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(workspace, testLibraryName), testLibrary, 0o644); err != nil {
+	if err := writeTestLibrary(workspace); err != nil {
 		return err
 	}
 	openPermissions(workspace)
@@ -504,12 +517,30 @@ func (r *testRun) exec(ctx context.Context, name, folder, workspace, script stri
 	return nil
 }
 
+func writeTestLibrary(workspace string) error {
+	root, err := os.OpenRoot(workspace)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	if err := packageReplace(root, testLibraryName); err != nil {
+		return err
+	}
+	return root.WriteFile(testLibraryName, testLibrary, 0o644)
+}
+
 // openPermissions is chmod -R 777, for a container user of any ID. It skips
-// what it cannot change, such as files that the container's root created.
+// what it cannot change, such as files that the container's root created, and
+// like the other writes it stays in the folder.
 func openPermissions(folder string) {
-	_ = filepath.WalkDir(folder, func(path string, entry fs.DirEntry, err error) error {
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		return
+	}
+	defer root.Close()
+	_ = fs.WalkDir(root.FS(), ".", func(path string, entry fs.DirEntry, err error) error {
 		if err == nil && entry.Type()&fs.ModeSymlink == 0 {
-			_ = os.Chmod(path, 0o777)
+			_ = root.Chmod(path, 0o777)
 		}
 		return nil
 	})
@@ -530,10 +561,8 @@ func (r *testRun) cleanup(ctx context.Context) {
 			r.log(logError, "[-]", "Failed to remove container %s: %s", id, err)
 		}
 	}
-	for _, workspace := range r.workspaces {
-		// Files that the container's root created there can remain.
-		_ = os.RemoveAll(workspace)
-	}
+	// Files that a container's root created there can remain.
+	_ = os.RemoveAll(r.folder)
 }
 
 func (r *testRun) report() error {

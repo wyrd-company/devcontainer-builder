@@ -7,6 +7,7 @@ import (
 	"archive/tar"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -213,12 +214,23 @@ func orderedJSON(object spec.OrderedMap) json.RawMessage {
 	return infoObject(fields...)
 }
 
+// packageCopy copies a folder's content into dest, replacing files and links
+// there. It writes through an os.Root, so that a link in dest, which a container
+// can create in a mounted folder, does not lead the copy out of it.
 func packageCopy(ctx context.Context, source, dest string) error {
 	// Follow the selected root, but preserve symlinks inside the Feature.
 	source, err := filepath.EvalSymlinks(source)
 	if err != nil {
 		return err
 	}
+	if err := os.MkdirAll(dest, 0o755); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(dest)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
 	return filepath.WalkDir(source, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -230,51 +242,50 @@ func packageCopy(ctx context.Context, source, dest string) error {
 		if err != nil {
 			return err
 		}
-		target := filepath.Join(dest, rel)
 		info, err := d.Info()
 		if err != nil {
 			return err
 		}
 		switch {
 		case d.IsDir():
-			if err := os.MkdirAll(target, info.Mode().Perm()); err != nil {
+			if err := root.MkdirAll(rel, info.Mode().Perm()); err != nil {
 				return err
 			}
-			return os.Chmod(target, info.Mode())
+			return root.Chmod(rel, info.Mode())
 		case d.Type()&fs.ModeSymlink != 0:
 			link, err := os.Readlink(path)
 			if err != nil {
 				return err
 			}
-			if err := packageReplace(target); err != nil {
+			if err := packageReplace(root, rel); err != nil {
 				return err
 			}
-			return os.Symlink(link, target)
+			return root.Symlink(link, rel)
 		case info.Mode().IsRegular():
-			if err := packageReplace(target); err != nil {
+			if err := packageReplace(root, rel); err != nil {
 				return err
 			}
-			return packageCopyFile(path, target, info.Mode().Perm())
+			return packageCopyFile(path, root, rel, info.Mode().Perm())
 		}
 		return nil // ncp also ignores sockets, devices and FIFOs.
 	})
 }
 
 // packageReplace removes an existing file or link at a copy's destination.
-func packageReplace(path string) error {
-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+func packageReplace(root *os.Root, name string) error {
+	if err := root.Remove(name); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	return nil
 }
 
-func packageCopyFile(source, dest string, mode fs.FileMode) error {
+func packageCopyFile(source string, root *os.Root, name string, mode fs.FileMode) error {
 	in, err := os.Open(source)
 	if err != nil {
 		return err
 	}
 	defer in.Close()
-	out, err := os.OpenFile(dest, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
+	out, err := root.OpenFile(name, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
 	if err != nil {
 		return err
 	}

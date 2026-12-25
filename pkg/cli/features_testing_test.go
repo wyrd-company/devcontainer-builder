@@ -10,7 +10,7 @@ func TestFeaturesTestInvocation(t *testing.T) {
 	invoke(t, 2, "features", "test", "--global-scenarios-only", "--features", "a")
 	invoke(t, 2, "features", "test", "--global-scenarios-only", "--skip-scenarios")
 	invoke(t, 2, "features", "test", "one", "two")
-	invoke(t, 2, "features", "test", "--features")
+	invoke(t, 2, "features", "test", "--features", "--global-scenarios-only")
 	if version, _ := invoke(t, 0, "features", "test", "--version"); version["version"] != "test-version" {
 		t.Fatal(version)
 	}
@@ -26,7 +26,8 @@ func TestFeaturesTestListOption(t *testing.T) {
 		"features test -f a b --quiet .":         "features test --features=a --features=b --quiet .",
 		"features test . --features=a b -q":      "features test . --features=a --features=b -q",
 		"features test -f a -f b":                "features test --features=a --features=b",
-		"features test --features --quiet":       "features test --features --quiet",
+		"features test --features --quiet":       "features test --features= --quiet",
+		"features test -f":                       "features test --features=",
 		"features test --features a -- rest --x": "features test --features=a -- rest --x",
 	} {
 		if got := strings.Join(booleanOptionArgs(root, strings.Fields(args)), " "); got != want {

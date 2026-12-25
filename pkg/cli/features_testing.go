@@ -18,6 +18,7 @@ import (
 	dockerclient "github.com/docker/docker/client"
 	"github.com/spf13/cobra"
 	"github.com/wyrd-company/devcontainer-builder/pkg/features"
+	"github.com/wyrd-company/devcontainer-builder/pkg/host/dockercompose"
 	"golang.org/x/term"
 )
 
@@ -36,7 +37,7 @@ func (a *application) featuresTestCommand() *cobra.Command {
 	}
 	flags := cmd.Flags()
 	flags.StringVarP(&opts.ProjectFolder, "project-folder", "p", ".", "Folder containing the src and test folders")
-	flags.StringArrayVarP(&opts.Features, "features", "f", nil, "Features to test, separated by spaces (default: all, and the global scenarios)")
+	flags.VarP(listFlagValue{&opts.Features}, "features", "f", "Features to test, separated by spaces (default: all, and the global scenarios)")
 	flags.Lookup("features").Annotations = map[string][]string{listOption: {}}
 	flags.StringVar(&opts.Filter, "filter", "", "Run only scenarios whose name contains this text")
 	flags.BoolVar(&opts.GlobalScenariosOnly, "global-scenarios-only", false, "Run only the test/_global scenarios")
@@ -59,7 +60,7 @@ func (a *application) featuresTestCommand() *cobra.Command {
 			opts.ProjectFolder = args[0]
 		}
 		a.exportStdout = true
-		opts.Host, opts.Version, opts.Stdout = &featureTestHost{app: a, quiet: quiet}, a.version, a.stdout
+		opts.Host, opts.Version, opts.Stdout = &featureTestHost{app: a, quiet: quiet, started: map[string]string{}}, a.version, a.stdout
 		if file, ok := a.stdout.(*os.File); ok {
 			opts.Color = term.IsTerminal(int(file.Fd())) && os.Getenv("NO_COLOR") == ""
 		}
@@ -73,6 +74,9 @@ func (a *application) featuresTestCommand() *cobra.Command {
 type featureTestHost struct {
 	app   *application
 	quiet bool
+	// started maps the short IDs of this run's containers to their workspace
+	// folders.
+	started map[string]string
 }
 
 func (h *featureTestHost) args(command, workspace string) []string {
@@ -94,6 +98,7 @@ func (h *featureTestHost) Up(ctx context.Context, workspace string) (string, err
 	if code != 0 {
 		return "", errors.New(result.Message)
 	}
+	h.started[result.ContainerID[:12]] = workspace
 	return result.ContainerID, nil
 }
 
@@ -144,13 +149,23 @@ func (h *featureTestHost) Containers(ctx context.Context) ([]string, error) {
 	return ids, nil
 }
 
+// Remove removes a container as upstream does. For one that this run started it
+// also removes its anonymous volumes and, with Compose, the rest of the project,
+// whose workspace folder goes too.
 func (h *featureTestHost) Remove(ctx context.Context, id string) error {
 	cli, err := newDockerClient()
 	if err != nil {
 		return err
 	}
 	defer cli.Close()
-	err = cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: true, RemoveVolumes: true})
+	workspace, own := h.started[id]
+	if own {
+		info, err := cli.ContainerInspect(ctx, id)
+		if err == nil && info.Config != nil && info.Config.Labels[dockercompose.LabelProject] != "" {
+			return h.app.composeHost(cli).RemoveProject(ctx, info.Config.Labels[dockercompose.LabelProject], workspace)
+		}
+	}
+	err = cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: true, RemoveVolumes: own})
 	if dockerclient.IsErrNotFound(err) {
 		return nil // Another run's cleanup removed it.
 	}

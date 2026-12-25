@@ -133,6 +133,35 @@ func collection(t *testing.T) string {
 	return dir
 }
 
+// files lists a folder's entries with the digests of its files.
+func files(t *testing.T, dir string) string {
+	t.Helper()
+	var out strings.Builder
+	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		sum := ""
+		if info.Mode().IsRegular() {
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			sum = digest(data)
+		}
+		fmt.Fprintf(&out, "%v %s %s\n", info.Mode(), strings.TrimPrefix(path, dir), sum)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out.String()
+}
+
 func startRegistry(t *testing.T) string {
 	t.Helper()
 	srv := httptest.NewServer(registry.New(registry.Logger(log.New(io.Discard, "", 0))))
@@ -208,15 +237,19 @@ func TestPackage(t *testing.T) {
 			); err != nil {
 				t.Fatal(err)
 			}
+			sources := files(t, filepath.Join(dir, "src"))
 			_, _, code := run(t, dir, append([]string{"features", "package"}, tc.args...)...)
+			if got := files(t, filepath.Join(dir, "src")); got != sources {
+				t.Errorf("the source folder changed\n--- got\n%s\n--- want\n%s", got, sources)
+			}
 			var got strings.Builder
 			fmt.Fprintf(&got, "exit %d\n", code)
 			output := "output"
 			if tc.name == "package-forced" {
 				output = "previous"
 			}
-			files, _ := os.ReadDir(filepath.Join(dir, output))
-			for _, file := range files {
+			entries, _ := os.ReadDir(filepath.Join(dir, output))
+			for _, file := range entries {
 				data, err := os.ReadFile(filepath.Join(dir, output, file.Name()))
 				if err != nil {
 					t.Fatal(err)
@@ -264,6 +297,9 @@ func contents(t *testing.T, host string, seen map[string]string) (string, func(s
 				}
 				text, layer := string(data), manifest.Layers[0]
 				listing := string(get(t, base+"/blobs/"+layer.Digest))
+				if layer.Size != int64(len(listing)) {
+					t.Errorf("%s:%s declares a layer of %d bytes; it has %d", repo, tag, layer.Size, len(listing))
+				}
 				if strings.HasSuffix(layer.MediaType, "+tar") {
 					seen[key] = fmt.Sprintf("sha256:<manifest %d>", len(seen))
 					listing = archive(t, []byte(listing))
