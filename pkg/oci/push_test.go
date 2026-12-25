@@ -205,6 +205,42 @@ func TestPushArtifactKeepsCredentialsFromOtherOrigins(t *testing.T) {
 	}
 }
 
+// A signed upload location stays between the client and the origin that issued
+// it, and a relative one starts at the URL that answered.
+func TestPushArtifactRedirectedUploads(t *testing.T) {
+	uploads := 0
+	elsewhere := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if referer := r.Header.Get("Referer"); referer != "" {
+			t.Errorf("another origin received Referer %q", referer)
+		}
+		uploads++
+		w.WriteHeader(http.StatusCreated)
+	}))
+	t.Cleanup(elsewhere.Close)
+	client, ref, requests := pushTarget(t, func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch {
+			case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/v2/"):
+				http.Redirect(w, r, "/moved/start", http.StatusTemporaryRedirect)
+			case r.Method == http.MethodPost:
+				w.Header().Set("Location", "session?signature=secret")
+				w.WriteHeader(http.StatusAccepted)
+			case r.URL.Path == "/moved/session":
+				http.Redirect(w, r, elsewhere.URL+"/store", http.StatusTemporaryRedirect)
+			default:
+				next.ServeHTTP(w, r)
+			}
+		})
+	})
+	client.HTTP.Transport.(*http.Transport).TLSClientConfig.InsecureSkipVerify = true
+	if err := client.pushBlob(context.Background(), ref, []byte("layer")); err != nil {
+		t.Fatalf("%v; requests %v", err, *requests)
+	}
+	if uploads != 1 {
+		t.Fatalf("%d uploads, want 1", uploads)
+	}
+}
+
 func TestUploadURL(t *testing.T) {
 	const base = "https://registry.example/v2/a/b/blobs/uploads/"
 	for location, want := range map[string]string{

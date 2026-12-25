@@ -39,7 +39,7 @@ func (c *Client) PublishedTagsContext(ctx context.Context, ref Reference) ([]str
 		return nil, nil
 	}
 	if resp.StatusCode > 299 {
-		return nil, c.refused(ref, fmt.Errorf("published tags: %s", resp.Status))
+		return nil, c.refused(ref, fmt.Errorf("published tags: %s", statusText(resp.StatusCode)))
 	}
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -83,7 +83,7 @@ func (c *Client) PublishedTagValue(ref Reference) (json.RawMessage, error) {
 		return json.RawMessage(`[]`), nil
 	}
 	if resp.StatusCode > 299 {
-		return nil, c.refused(ref, fmt.Errorf("published tags: %s", resp.Status))
+		return nil, c.refused(ref, fmt.Errorf("published tags: %s", statusText(resp.StatusCode)))
 	}
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {

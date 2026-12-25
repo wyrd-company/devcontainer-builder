@@ -59,8 +59,7 @@ func (c *Client) pushBlob(ctx context.Context, ref Reference, blob []byte) error
 		return nil
 	}
 
-	uploads := registryURL(ref, "blobs/uploads/")
-	resp, err = c.push(ctx, ref, http.MethodPost, uploads, "", nil)
+	resp, err = c.push(ctx, ref, http.MethodPost, registryURL(ref, "blobs/uploads/"), "", nil)
 	if err != nil {
 		return fmt.Errorf("starting an upload to %s: %w", name, err)
 	}
@@ -68,7 +67,7 @@ func (c *Client) pushBlob(ctx context.Context, ref Reference, blob []byte) error
 	if resp.StatusCode != http.StatusAccepted {
 		return c.refused(ref, fmt.Errorf("starting an upload to %s: %s", name, statusText(resp.StatusCode)))
 	}
-	target, err := uploadURL(uploads, resp.Header.Get("Location"), digest)
+	target, err := uploadURL(resp.Request.URL.String(), resp.Header.Get("Location"), digest)
 	if err != nil {
 		return fmt.Errorf("starting an upload to %s: %w", name, err)
 	}

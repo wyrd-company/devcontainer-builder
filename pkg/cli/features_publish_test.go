@@ -3,8 +3,10 @@ package cli
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"log"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -13,9 +15,25 @@ import (
 	"github.com/google/go-containerregistry/pkg/registry"
 )
 
+type localTransport struct{ http.RoundTripper }
+
+func (l localTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	if r.URL.Hostname() != "localhost" {
+		return nil, errors.New("request to " + r.URL.Host)
+	}
+	return l.RoundTripper.RoundTrip(r)
+}
+
 func TestFeaturesPublishCommand(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("DOCKER_CONFIG", t.TempDir())
+	for _, name := range []string{"DOCKER_AUTH_CONFIG", "DEVCONTAINERS_OCI_AUTH", "GITHUB_TOKEN"} {
+		t.Setenv(name, "")
+	}
+	// A regression must not reach a public registry.
+	network := http.DefaultTransport
+	http.DefaultTransport = localTransport{network}
+	t.Cleanup(func() { http.DefaultTransport = network })
 	if err := os.WriteFile("devcontainer-feature.json", []byte(`{"id":"sample","version":"1.2.3","name":"Sample"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}

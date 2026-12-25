@@ -35,7 +35,9 @@ func TestPublishAnnotatesGitHubPackages(t *testing.T) {
 		}
 		answer := httptest.NewRecorder()
 		store.ServeHTTP(answer, r)
-		return answer.Result(), nil
+		response := answer.Result()
+		response.Request = r
+		return response, nil
 	})}
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "devcontainer-feature.json"), []byte(`{"id":"sample","version":"1.0.0","name":"Sample"}`), 0o644); err != nil {

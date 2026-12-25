@@ -34,7 +34,7 @@ func (c *Client) readArtifact(ctx context.Context, ref Reference) ([]byte, strin
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode > 299 {
-		return nil, "", c.refused(ref, fmt.Errorf("manifest: %s", resp.Status))
+		return nil, "", c.refused(ref, fmt.Errorf("manifest: %s", statusText(resp.StatusCode)))
 	}
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {

@@ -238,6 +238,8 @@ func (c *Client) send(req *http.Request, bound bool, registry string) (*http.Res
 				return redirectError("registry " + registry + ": redirect of a credentialed request to another origin refused")
 			}
 			next.Header.Del("Authorization")
+			// An upload location can carry its credentials in the query.
+			next.Header.Del("Referer")
 		}
 		return nil
 	}
