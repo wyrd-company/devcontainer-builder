@@ -82,6 +82,45 @@ func removeImages(t *testing.T, stdout string) {
 	})
 }
 
+// TestRunOtherContainers checks which containers of another run dcb removes.
+func TestRunOtherContainers(t *testing.T) {
+	if *upstream {
+		t.Skip("upstream has no --preserve-other-test-containers")
+	}
+	for name, tc := range map[string]struct {
+		args []string
+		kept bool
+	}{
+		"default":  {nil, false},
+		"preserve": {[]string{"--preserve-other-test-containers"}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if ids := testContainers(t); ids != "" {
+				t.Fatalf("another Feature test run has containers: %s", ids)
+			}
+			out, err := exec.Command("docker", "run", "-d", "--label", "devcontainer.is_test_run=true", "debian:12-slim", "sleep", "infinity").Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			other := strings.TrimSpace(string(out))
+			t.Cleanup(func() { _ = exec.Command("docker", "rm", "-f", other).Run() })
+			args := append([]string{"features", "test", "-p", ".", "-f", "color", "-i", "debian:12-slim", "--skip-scenarios", "--skip-duplicated"}, tc.args...)
+			stdout, stderr, code := run(t, collection(t), args...)
+			removeImages(t, stdout)
+			if code != 0 {
+				t.Fatalf("exit %d\n%s\n%s", code, stdout, stderr)
+			}
+			want := ""
+			if tc.kept {
+				want = other[:12]
+			}
+			if left := testContainers(t); left != want {
+				t.Fatalf("containers %q remain, want %q", left, want)
+			}
+		})
+	}
+}
+
 // TestRun compares whole test runs: containers, scripts, report and exit status.
 // Both CLIs remove every labelled container at the end of a run, so it does
 // not start while another run has one.

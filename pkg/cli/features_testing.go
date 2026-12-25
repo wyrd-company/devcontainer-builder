@@ -29,7 +29,7 @@ const (
 
 func (a *application) featuresTestCommand() *cobra.Command {
 	var opts features.TestOptions
-	var quiet bool
+	var quiet, preserveOthers bool
 	cmd := &cobra.Command{
 		Use: "test [target]", Short: "Test a Feature collection in containers",
 		Long: "Run the tests of a collection folder with src and test subfolders: test.sh of each Feature, its scenarios and duplicate.sh, then the test/_global scenarios.\nThe report goes to stdout and build logs go to stderr. Exits 1 when a test fails.\nThe target argument is deprecated; use --project-folder.",
@@ -48,6 +48,7 @@ func (a *application) featuresTestCommand() *cobra.Command {
 	flags.StringVarP(&opts.BaseImage, "base-image", "i", "ubuntu:focal", "Image to install Features on, except in scenarios")
 	flags.StringVarP(&opts.RemoteUser, "remote-user", "u", "", "Remote user, except in scenarios")
 	flags.BoolVar(&opts.PreserveTestContainers, "preserve-test-containers", false, "Keep the test containers and their workspace folders")
+	flags.BoolVar(&preserveOthers, "preserve-other-test-containers", false, "Remove only the containers of this run, not those of other test runs")
 	flags.BoolVarP(&quiet, "quiet", "q", false, "Hide the container build and startup logs")
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		if opts.GlobalScenariosOnly && opts.Features != nil {
@@ -60,7 +61,7 @@ func (a *application) featuresTestCommand() *cobra.Command {
 			opts.ProjectFolder = args[0]
 		}
 		a.exportStdout = true
-		opts.Host, opts.Version, opts.Stdout = &featureTestHost{app: a, quiet: quiet, started: map[string]string{}}, a.version, a.stdout
+		opts.Host, opts.Version, opts.Stdout = &featureTestHost{app: a, quiet: quiet, preserveOthers: preserveOthers, started: map[string]string{}}, a.version, a.stdout
 		if file, ok := a.stdout.(*os.File); ok {
 			opts.Color = term.IsTerminal(int(file.Fd())) && os.Getenv("NO_COLOR") == ""
 		}
@@ -74,6 +75,8 @@ func (a *application) featuresTestCommand() *cobra.Command {
 type featureTestHost struct {
 	app   *application
 	quiet bool
+	// preserveOthers limits cleanup to the containers in started.
+	preserveOthers bool
 	// started maps the short IDs of this run's containers to their workspace
 	// folders.
 	started map[string]string
@@ -131,7 +134,7 @@ func (h *featureTestHost) Exec(ctx context.Context, workspace string, env []stri
 }
 
 // Containers lists every container of a test run, as upstream: those of an
-// earlier or concurrent run on the same daemon too.
+// earlier or concurrent run on the same daemon too, unless preserveOthers is set.
 func (h *featureTestHost) Containers(ctx context.Context) ([]string, error) {
 	cli, err := newDockerClient()
 	if err != nil {
@@ -142,9 +145,12 @@ func (h *featureTestHost) Containers(ctx context.Context) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	ids := make([]string, len(list))
-	for i, item := range list {
-		ids[i] = item.ID[:12]
+	var ids []string
+	for _, item := range list {
+		id := item.ID[:12]
+		if _, own := h.started[id]; own || !h.preserveOthers {
+			ids = append(ids, id)
+		}
 	}
 	return ids, nil
 }

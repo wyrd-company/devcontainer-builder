@@ -133,7 +133,8 @@ dcb server --out ./server --platform linux/amd64
 Select with `--features a b`, `--filter`, `--global-scenarios-only` and the
 `--skip-*` flags. Stdout is the report, not a JSON result; exit 1 means a test
 failed or a container did not start. It removes every container labelled
-`devcontainer.is_test_run=true`, so do not run two at once.
+`devcontainer.is_test_run=true`, including those of other runs. When runs share a
+Docker daemon, pass `--preserve-other-test-containers` to each.
 
 `features package <target>` packages local Features without Docker. The target
 is required, and output defaults to `./output`. An existing

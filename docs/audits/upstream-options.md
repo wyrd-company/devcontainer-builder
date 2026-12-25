@@ -344,7 +344,10 @@ with upstream.
 container, each Feature's scenarios and duplicate.sh, then `test/_global`. Containers
 come from the `up` and `exec` commands with upstream's `devcontainer.is_test_run=true`
 label, and cleanup removes every container with that label, as upstream, including
-one of another run on the same daemon. The test library script is upstream's. The
+one of another run on the same daemon. `dcb` adds `--preserve-other-test-containers`,
+which limits cleanup to the containers of this run, so that runs can share a daemon.
+Bob approved the extension and upstream's default; it removes no option and is not
+counted in the dispositions above. The test library script is upstream's. The
 report and script output go to stdout without a `dcb` result, and any failure exits 1.
 Unlike upstream, cleanup also removes the generated folders and, for containers of
 this run, anonymous volumes and the rest of a Compose project. Feature IDs and

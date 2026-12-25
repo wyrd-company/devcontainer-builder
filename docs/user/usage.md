@@ -565,6 +565,7 @@ upstream functions `check`, `checkMultiple` and `reportResults`.
 | `--permit-randomization` | Picks the option values of duplicate tests at random. |
 | `--base-image` (`-i`), `--remote-user` (`-u`) | The image (default `ubuntu:focal`) and remote user, except in scenarios. |
 | `--preserve-test-containers` | Keeps the containers and their workspace folders. |
+| `--preserve-other-test-containers` | Removes only the containers that this run started. |
 | `--quiet` (`-q`) | Hides the build and startup logs. |
 
 Stdout has the progress and the test report in place of the usual `dcb` result,
@@ -574,9 +575,11 @@ containers.
 
 At the end the command removes every container with the label
 `devcontainer.is_test_run=true`, as upstream does. That includes the containers
-of another test run on the same Docker daemon, also preserved ones, so do not run
-two at once. For its own scenarios it also removes the other containers of a
-Compose project. The built images remain.
+of another test run on the same Docker daemon, also preserved ones. To run several
+at once, or to keep preserved containers, pass `--preserve-other-test-containers`
+to every run; it is not an option of the Dev Container CLI. For its own scenarios
+the command also removes the other containers of a Compose project. The built
+images remain.
 
 ### Package local Features
 
