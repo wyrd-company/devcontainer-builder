@@ -19,7 +19,7 @@ var ErrTagListShape = errors.New("published tags must be an array")
 // authentication. A missing repository has no tags. Pagination is intentionally
 // not followed, matching upstream collection discovery.
 func (c *Client) PublishedTags(ref Reference) ([]string, error) {
-	req, err := http.NewRequest(http.MethodGet, "https://"+ref.Registry+"/v2/"+ref.Repository+"/tags/list", nil)
+	req, err := http.NewRequest(http.MethodGet, registryURL(ref, "tags/list"), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,7 @@ func (c *Client) PublishedTags(ref Reference) ([]string, error) {
 // PublishedTagValue reads the registry tag value without dropping non-string
 // members. Reporting commands preserve the upstream JSON value.
 func (c *Client) PublishedTagValue(ref Reference) (json.RawMessage, error) {
-	req, err := http.NewRequest(http.MethodGet, "https://"+ref.Registry+"/v2/"+ref.Repository+"/tags/list", nil)
+	req, err := http.NewRequest(http.MethodGet, registryURL(ref, "tags/list"), nil)
 	if err != nil {
 		return nil, err
 	}

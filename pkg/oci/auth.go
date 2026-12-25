@@ -49,6 +49,11 @@ func (c *Client) do(req *http.Request, ref Reference) (*http.Response, error) {
 		}
 		c.authorization[ref.Registry] = h
 		newReq := req.Clone(req.Context())
+		if req.GetBody != nil {
+			if newReq.Body, err = req.GetBody(); err != nil {
+				return nil, err
+			}
+		}
 		newReq.Header.Set("Authorization", h)
 		resp, err = c.send(newReq, false, ref.Registry)
 		if err == nil && credErr != nil && resp.StatusCode == http.StatusUnauthorized {
