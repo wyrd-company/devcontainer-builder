@@ -1,0 +1,13 @@
+{
+    // Scenarios use their own image.
+    "green": {
+        "image": "debian:12-slim",
+        "features": {"color": {"favorite": "green", "bright": true}}
+    },
+    "with_files": {
+        "build": {"dockerfile": "Dockerfile"},
+        "remoteUser": "sample",
+        "features": {"greet": {"greeting": "hello"}, "color": {}},
+        "postCreateCommand": "echo created > created.txt"
+    }
+}

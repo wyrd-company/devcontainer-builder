@@ -118,6 +118,7 @@ Build or inspect build artifacts:
 dcb build --workspace-folder . --image-name example:dev
 dcb generate --workspace-folder . --work-dir ./generated
 dcb features --workspace-folder . --out ./staged-features
+dcb features test --project-folder . --base-image debian:12
 dcb features package ./src --output-folder ./packaged
 dcb features publish ./src -r registry.example.com -n example/collection
 dcb features generate-docs -p ./src -n example/collection
@@ -126,6 +127,13 @@ dcb features info verbose ghcr.io/example/collection/sample:1
 dcb templates generate-docs -p ./templates
 dcb server --out ./server --platform linux/amd64
 ```
+
+`features test` runs `test/<id>/test.sh`, `scenarios.json` scenarios,
+`duplicate.sh` and the `test/_global` scenarios of a collection in containers.
+Select with `--features a b`, `--filter`, `--global-scenarios-only` and the
+`--skip-*` flags. Stdout is the report, not a JSON result; exit 1 means a test
+failed or a container did not start. It removes every container labelled
+`devcontainer.is_test_run=true`, so do not run two at once.
 
 `features package <target>` packages local Features without Docker. The target
 is required, and output defaults to `./output`. An existing

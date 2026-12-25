@@ -1,0 +1,6 @@
+{
+    "together": {
+        "image": "debian:12-slim",
+        "features": {"color": {"favorite": "gold"}, "greet": {}}
+    }
+}

@@ -1,0 +1,95 @@
+exit 0
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+>  baseImage:         debian:12-slim
+>  Target Folder:     <collection>
+>  features:          greet, color
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+
+🚀 Launched container.
+>  containerId:          <container>
+
+🏃 Starting test(s)...
+
+🧪 Starting 'greet' tests...
+
+
+🔄 Testing 'greeting'
+[37m
+hey, backup
+
+
+✅  Passed 'greeting'!
+
+
+Test Passed!
+🧪 Executing scenarios for feature 'greet'...
+⚠️ No scenario file found at '<collection>/test/greet/scenarios.json'. Skipping...
+🧪 Starting 'color' tests...
+
+
+🔄 Testing 'default color'
+[37m
+color is red, bright is false
+
+
+✅  Passed 'default color'!
+
+
+🔄 Testing 'user'
+[37m
+backup
+
+
+✅  Passed 'user'!
+
+
+Test Passed!
+🧪 Executing scenarios for feature 'color'...
+>  Running scenario:  green
+
+📝 Scenario generated: {
+  "image": "debian:12-slim",
+  "features": {
+    "./color": {
+      "favorite": "green",
+      "bright": true
+    }
+  }
+}
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+
+🚀 Launched container.
+>  containerId:          <container>
+
+
+🔄 Testing 'green'
+[37m
+color is green, bright is true
+
+
+✅  Passed 'green'!
+
+
+Test Passed!
+🧹 Cleaning up 2 test containers...
+🧹 Removing container <container>...
+🧹 Removing container <container>...
+
+
+
+  ================== TEST REPORT ==================
+✅ Passed:      'greet'
+✅ Passed:      'color'
+✅ Passed:      'green'
+

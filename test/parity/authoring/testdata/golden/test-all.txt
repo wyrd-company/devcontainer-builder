@@ -1,0 +1,238 @@
+exit 0
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+>  baseImage:         debian:12-slim
+>  Target Folder:     <collection>
+>  features:          color, greet
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+
+🚀 Launched container.
+>  containerId:          <container>
+
+🏃 Starting test(s)...
+
+🧪 Starting 'color' tests...
+
+
+🔄 Testing 'default color'
+[37m
+color is red, bright is false
+
+
+✅  Passed 'default color'!
+
+
+🔄 Testing 'user'
+[37m
+root
+
+
+✅  Passed 'user'!
+
+
+Test Passed!
+🧪 Executing scenarios for feature 'color'...
+>  Running scenario:  green
+
+📝 Scenario generated: {
+  "image": "debian:12-slim",
+  "features": {
+    "./color": {
+      "favorite": "green",
+      "bright": true
+    }
+  }
+}
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+
+🚀 Launched container.
+>  containerId:          <container>
+
+
+🔄 Testing 'green'
+[37m
+color is green, bright is true
+
+
+✅  Passed 'green'!
+
+
+Test Passed!
+>  Running scenario:  with_files
+
+📝 Scenario generated: {
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "sample",
+  "features": {
+    "./greet": {
+      "greeting": "hello"
+    },
+    "./color": {}
+  },
+  "postCreateCommand": "echo created > created.txt"
+}
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+
+🚀 Launched container.
+>  containerId:          <container>
+
+
+🔄 Testing 'image file'
+[37m
+copied from the scenario folder
+
+
+✅  Passed 'image file'!
+
+
+🔄 Testing 'both Features'
+[37m
+color is red, bright is false
+hello, sample
+
+
+✅  Passed 'both Features'!
+
+
+🔄 Testing 'lifecycle command'
+[37m
+created
+
+
+✅  Passed 'lifecycle command'!
+
+
+🔄 Testing 'two of three'.
+
+
+✅ Passed!
+
+
+Test Passed!
+🧪 Executing duplicate test for feature 'color'...
+
+📝 Scenario generated: {
+  "image": "debian:12-slim",
+  "features": {
+    "./color": {
+      "favorite": "gold",
+      "bright": true
+    },
+    "./color-0": {}
+  }
+}
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+
+🚀 Launched container.
+>  containerId:          <container>
+
+
+🔄 Testing 'options'
+[37m
+gold true, default red false
+
+
+✅  Passed 'options'!
+
+
+🔄 Testing 'other values'
+[37m
+color is gold, bright is true
+
+
+✅  Passed 'other values'!
+
+
+🔄 Testing 'default values'
+[37m
+color is red, bright is false
+
+
+✅  Passed 'default values'!
+
+
+Test Passed!
+🧪 Starting 'greet' tests...
+
+
+🔄 Testing 'greeting'
+[37m
+hey, root
+
+
+✅  Passed 'greeting'!
+
+
+Test Passed!
+🧪 Executing scenarios for feature 'greet'...
+⚠️ No scenario file found at '<collection>/test/greet/scenarios.json'. Skipping...
+🧪 Executing duplicate test for feature 'greet'...
+⚠️ Skipping duplicate test for greet because '<collection>/test/greet/duplicate.sh' does not exist.
+
+📊 Scenarios:         <collection>/test/_global
+
+>  Running scenario:  together
+
+📝 Scenario generated: {
+  "image": "debian:12-slim",
+  "features": {
+    "./color": {
+      "favorite": "gold"
+    },
+    "./greet": {}
+  }
+}
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+
+🚀 Launched container.
+>  containerId:          <container>
+
+
+🔄 Testing 'together'
+[37m
+color is gold, bright is false
+hey, root
+
+
+✅  Passed 'together'!
+
+
+Test Passed!
+🧹 Cleaning up 5 test containers...
+🧹 Removing container <container>...
+🧹 Removing container <container>...
+🧹 Removing container <container>...
+🧹 Removing container <container>...
+🧹 Removing container <container>...
+
+
+
+  ================== TEST REPORT ==================
+✅ Passed:      'color'
+✅ Passed:      'green'
+✅ Passed:      'with_files'
+✅ Passed:      'color executed twice with randomized options'
+✅ Passed:      'greet'
+✅ Passed:      'together'
+

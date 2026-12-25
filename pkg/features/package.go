@@ -246,12 +246,26 @@ func packageCopy(ctx context.Context, source, dest string) error {
 			if err != nil {
 				return err
 			}
+			if err := packageReplace(target); err != nil {
+				return err
+			}
 			return os.Symlink(link, target)
 		case info.Mode().IsRegular():
+			if err := packageReplace(target); err != nil {
+				return err
+			}
 			return packageCopyFile(path, target, info.Mode().Perm())
 		}
 		return nil // ncp also ignores sockets, devices and FIFOs.
 	})
+}
+
+// packageReplace removes an existing file or link at a copy's destination.
+func packageReplace(path string) error {
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return nil
 }
 
 func packageCopyFile(source, dest string, mode fs.FileMode) error {

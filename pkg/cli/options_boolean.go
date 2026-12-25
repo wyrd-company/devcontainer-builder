@@ -10,6 +10,10 @@ import (
 	"github.com/spf13/pflag"
 )
 
+// listOption annotates a flag that takes space-separated values, as yargs's
+// array options do.
+const listOption = "list-option"
+
 // booleanOptionArgs adapts yargs-parser's separated boolean values to pflag's
 // equals form before Cobra selects a command. Only lowercase true and false
 // are consumed (yargs-parser 21.1.1, build/lib/yargs-parser.js:232-246).
@@ -71,6 +75,19 @@ func booleanOptionArgs(root *cobra.Command, args []string) []string {
 			}
 			if value, handled := documentationOptionArg(flag, arg, args[i+1:]); handled {
 				out = append(out, value)
+				continue
+			}
+		}
+		if flag != nil && flag.Annotations[listOption] != nil {
+			// Each value up to the next option is another list element.
+			if equals || i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+				if equals {
+					out = append(out, arg)
+				}
+				for i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+					i++
+					out = append(out, "--"+flag.Name+"="+args[i])
+				}
 				continue
 			}
 		}

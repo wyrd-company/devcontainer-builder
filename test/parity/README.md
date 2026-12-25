@@ -47,6 +47,8 @@ registry. The files keep upstream's bytes except for values that
 differ on every run or depend on the tar writer: registry ports, temporary folders,
 the short hashes of a dependency graph, and the digest and size of a Feature archive,
 whose entries are compared instead.
+`TestRun` runs `features test` with containers and needs Docker and the
+`docker_integration` tag: `task parity:authoring -- -tags docker_integration`.
 
 ## Option coverage
 

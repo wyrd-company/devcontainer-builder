@@ -1,0 +1,17 @@
+exit 1
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+>  baseImage:         ubuntu:focal
+>  Target Folder:     <collection>
+>  features:          color
+
+🏃 Starting test(s)...
+
+🧪 Starting 'color' tests...
+🧪 Executing scenarios for feature 'color'...
+>  Running scenario:  bare
+[-] Scenario 'bare' is missing Features!
