@@ -14,19 +14,26 @@ import (
 // ProjectConflict identifies a project container owned by another workspace.
 // ID is the full Docker ID; LocalFolder is devcontainer.local_folder.
 type ProjectConflict struct {
-	Name        string `json:"name"`
-	ID          string `json:"id"`
+	// Name is the conflicting container's name.
+	Name string `json:"name"`
+	// ID is the conflicting container's full Docker ID.
+	ID string `json:"id"`
+	// LocalFolder is the container's devcontainer.local_folder label value.
 	LocalFolder string `json:"localFolder"`
 }
 
 // ProjectConflictError carries all conflicting containers so callers can offer
 // both text diagnostics and structured error results.
 type ProjectConflictError struct {
-	Project   string
+	// Project is the Compose project name.
+	Project string
+	// Workspace is the requested local workspace folder.
 	Workspace string
+	// Conflicts lists the containers owned by other workspaces.
 	Conflicts []ProjectConflict
 }
 
+// Error formats the project conflict details as an error message.
 func (e *ProjectConflictError) Error() string {
 	parts := make([]string, 0, len(e.Conflicts))
 	for _, c := range e.Conflicts {

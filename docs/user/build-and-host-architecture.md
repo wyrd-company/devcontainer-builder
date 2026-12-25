@@ -4,11 +4,20 @@ product: dcb
 order: 13
 ---
 
-`dcb` separates image building, workspace discovery, metadata merging, container hosting, and Kubernetes projection into composable Go packages under `pkg/`. Understanding these boundaries explains why host calls require explicit inputs and how `dcb` keeps single-container Docker, Docker Compose, and Kubernetes behavior aligned.
+`dcb` separates image building, workspace discovery, metadata merging, container hosting, and Kubernetes projection into composable Go packages under `pkg/`. Understanding these boundaries explains which inputs embedders must supply explicitly, which helpers fall back to process environment variables, and how `dcb` keeps single-container Docker, Docker Compose, and Kubernetes behavior aligned.
 
-## Why host packages avoid implicit global state
+## Explicit inputs and process-environment fallbacks
 
-Every host package (`pkg/host/docker`, `pkg/host/dockercompose`, `pkg/host/kubernetes`) and `pkg/builder` accepts its Docker or Kubernetes client, `LocalEnv` map, `RegistryAuth`, and `Stdout`/`Stderr` writers through request or option structs instead of reading `os.Environ()`, `DOCKER_HOST`, or `KUBECONFIG` directly. Keeping process-global state in `pkg/cli` makes the library packages safe to embed in multi-tenant services, HTTP handlers, and Kubernetes controller reconcile loops without cross-request leakage.
+Core host constructors (`pkg/host/docker.New`, `pkg/host/dockercompose.New`, `pkg/host/kubernetes.New`) take their Docker or Kubernetes client, `RegistryAuth`, and `Stdout`/`Stderr` writers from the caller and do not write to process stdout or stderr unless given writers. Several packages still read process environment variables by default or as fallbacks when optional fields are omitted:
+
+| Package | What reads the process environment | How an embedder controls or isolates it |
+| --- | --- | --- |
+| `pkg/builder` & `pkg/buildkit` | `buildkit.Connect` and `builder.BaseMetadata` fall back to `BUILDKIT_HOST` when `Options.BuildKitAddress` is empty and to `dockerclient.FromEnv` (`DOCKER_*`) when `Options.Docker` is `nil`. When `Options.RegistryAuth` is `nil`, BuildKit reads Docker client config (`DOCKER_AUTH_CONFIG`, `DOCKER_CONFIG`, `~/.docker`). `Options.LocalEnv` is never populated from `os.Environ()` (`nil` means empty). | Pass explicit `Options.Docker`, `Options.BuildKitAddress` (when targeting remote BuildKit), `Options.RegistryAuth` (for example `registryauth.Static{}`), and `Options.LocalEnv`. |
+| `pkg/host/docker` | Never reads `DOCKER_HOST` or `os.Environ()` (`UpRequest.LocalEnv` defaults to empty; pulls are anonymous when `Options.RegistryAuth` is `nil`). | Supply `dockerclient.Client`, `Options.RegistryAuth`, `UpRequest.LocalEnv`, and `UpRequest.RemoteUserUIDUpdate`. |
+| `pkg/host/dockercompose` | `Up` uses `UpRequest.LocalEnv` and `Options.RegistryAuth`. However, `Host.Stop` and `Host.Remove` fall back to `os.Environ()` via `projectForWorkspace` when no labeled container exists and they re-read `devcontainer.json` to discover `COMPOSE_FILE` / `COMPOSE_PROJECT_NAME`. | Use `RemoveProject` / `StopByName` when you already know the project name, or isolate process environment before workspace-based fallback teardown. |
+| `pkg/projection/kubernetes` | In `Project` (`runArgs -e KEY` with no `=VALUE`), a `nil` `ProjectRequest.LocalEnv` falls back to `os.LookupEnv(KEY)`. | Pass a non-nil empty map (`LocalEnv: map[string]string{}`) to disable host environment inheritance for bare `runArgs` keys. |
+| `pkg/workspace` | Reads host `GIT_*` (`GIT_CONFIG_SYSTEM`, `GIT_CONFIG_GLOBAL`, `GIT_CEILING_DIRECTORIES`, `GIT_DIR`, `GIT_WORK_TREE`, etc.), `XDG_CONFIG_HOME`, and `HOME` from the process environment during native Git discovery. | Disable Git-root discovery with `Options.MountGitRoot: false`, or control the process environment when calling `workspace.Resolve`. |
+| `pkg/features` (`ResolveDependencies`, `Upgrade`) | Reads `os.Environ()` for `${localEnv:...}` substitution and falls back to Docker client registry config when passed a `nil` `*oci.Client`. | Pass an explicit `*oci.Client` with your own `oci.CredentialSource` when isolating registry credentials. |
 
 ## How `pkg/builder` builds a BuildKit LLB graph
 

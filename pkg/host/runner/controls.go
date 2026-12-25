@@ -10,19 +10,27 @@ import "github.com/wyrd-company/devcontainer-builder/pkg/lifecycle"
 type StopReason string
 
 const (
-	SkipNonBlocking        StopReason = "skipNonBlocking"
-	Prebuild               StopReason = "prebuild"
+	// SkipNonBlocking indicates execution stopped at the configured WaitFor hook.
+	SkipNonBlocking StopReason = "skipNonBlocking"
+	// Prebuild indicates execution stopped after the updateContentCommand phase.
+	Prebuild StopReason = "prebuild"
+	// StopForPersonalization indicates execution stopped after the postCreateCommand phase and dotfiles.
 	StopForPersonalization StopReason = "stopForPersonalization"
-	Done                   StopReason = "done"
+	// Done indicates all planned lifecycle phases ran to completion.
+	Done StopReason = "done"
 )
 
 // LifecycleControls select upstream lifecycle stop points. Later commands are
 // omitted, not started in the background. WaitFor comes from merged metadata.
 type LifecycleControls struct {
-	SkipNonBlocking        bool
-	Prebuild               bool
+	// SkipNonBlocking stops lifecycle execution after the hook named by WaitFor.
+	SkipNonBlocking bool
+	// Prebuild stops lifecycle execution after updateContentCommand.
+	Prebuild bool
+	// StopForPersonalization stops lifecycle execution after postCreateCommand and dotfiles installation.
 	StopForPersonalization bool
-	WaitFor                string
+	// WaitFor names the lifecycle hook boundary used when SkipNonBlocking is true, defaulting to updateContentCommand.
+	WaitFor string
 }
 
 // selectPlan applies boundaries even when the boundary hook has no commands.

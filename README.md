@@ -8,8 +8,9 @@
 and runs host initialization on up. It creates, starts, and runs lifecycle
 commands in containers through the
 Docker Engine API. Commands other than `outdated`, `upgrade`, `features info`,
-`features resolve-dependencies`, `features test`, and `features publish` write
-one JSON result line to stdout, except
+`features resolve-dependencies`, `features test`, `features publish`,
+`templates metadata`, and `templates generate-docs` write one JSON result line
+to stdout, except
 help, a valid `exec` invocation, and archive exports to stdout.
 
 Dockerfile build network and extra host options map to native BuildKit controls.
@@ -178,4 +179,4 @@ Pod has no equivalent deletion behavior; a final `--rm=false` is accepted.
 
 Create containers before their first start with `dcb up --no-start`, then bind
 external resources and run ordinary `dcb up`. The Go hosts expose the same mode
-through `UpRequest.NoStart`. See [Manage containers and lifecycle](docs/user/manage-containers-and-lifecycle.md#create-a-container-before-first-start).
+through `UpRequest.NoStart`. See [Create a container before first start](docs/user/create-before-first-start.md).

@@ -60,11 +60,9 @@ type Options struct {
 	// Stdin supplies input for runArgs -i or -a stdin. Nil sends no input.
 	// A blocking reader must be released by its owner when ctx is canceled.
 	Stdin io.Reader
-	// Stdout / Stderr default to nil (silent). Lifecycle command output
-	// is written to these unless the per-call request overrides. New container
-	// output is also written here until stream EOF or Up context cancellation.
-	// Writers must support concurrent container and lifecycle output.
+	// Stdout receives container and lifecycle standard output unless overridden per call (nil discards).
 	Stdout io.Writer
+	// Stderr receives container and lifecycle standard error unless overridden per call (nil discards).
 	Stderr io.Writer
 	// StopTimeout bounds how long Stop waits for graceful shutdown
 	// before SIGKILL. Defaults to 10s.
@@ -78,6 +76,7 @@ type Options struct {
 // RegistryAuth returns the Engine API X-Registry-Auth value for an image
 // reference, or "" for an anonymous request.
 type RegistryAuth interface {
+	// EngineAuth returns the encoded X-Registry-Auth header value for ref, or "" for anonymous access.
 	EngineAuth(ref string) (string, error)
 }
 

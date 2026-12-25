@@ -40,8 +40,10 @@ import (
 // Inputs collects everything the generator needs.
 type Inputs struct {
 	// BaseMetadata is the metadata of the FROM image, before features and config.
-	BaseMetadata        []metadata.Entry
-	Metadata            metadata.CollectOptions
+	BaseMetadata []metadata.Entry
+	// Metadata controls how feature and config metadata are collected.
+	Metadata metadata.CollectOptions
+	// OmitSyntaxDirective omits the generated # syntax directive from the Dockerfile output.
 	OmitSyntaxDirective bool
 	// Spec is the loaded devcontainer.json.
 	Spec *spec.DevContainer

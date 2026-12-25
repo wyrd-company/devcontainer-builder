@@ -18,8 +18,11 @@ import (
 // OutputSpec describes one buildx --output value. Attrs are exporter options;
 // Destination is the client-side file or directory receiving the result.
 type OutputSpec struct {
-	Type        string
-	Attrs       map[string]string
+	// Type is the BuildKit exporter type (for example, "local", "tar", "oci", or "docker").
+	Type string
+	// Attrs holds exporter-specific key-value options.
+	Attrs map[string]string
+	// Destination is the client-side file path, directory path, or "-" for stdout.
 	Destination string
 }
 

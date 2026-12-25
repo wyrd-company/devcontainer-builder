@@ -29,11 +29,16 @@ import (
 // A nil Env inherits the process environment. Output combines both child streams.
 // Parallel commands buffer their output until each command completes.
 type InitializeOptions struct {
-	Workspace    string
-	Env          []string
+	// Workspace is the host working directory in which initialize commands execute.
+	Workspace string
+	// Env supplies the host environment variables in KEY=VALUE form, inheriting the process environment when nil.
+	Env []string
+	// Substitution provides pre-container variable values expanded in commands before execution.
 	Substitution substitute.Context
-	Stdin        io.Reader
-	Output       io.Writer
+	// Stdin supplies standard input to the executed initialize commands.
+	Stdin io.Reader
+	// Output receives combined standard output and standard error from the executed commands.
+	Output io.Writer
 }
 
 // Initialize runs each time its caller opens a workspace, before container work.

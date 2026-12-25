@@ -46,6 +46,12 @@ func TestUserDocsExamples(t *testing.T) {
 	}
 }
 
+func TestUserDocsResultFields(t *testing.T) {
+	if err := userdocs.CheckResultFields(repoRootDir(t)); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestUserDocsGoTutorialCompiles(t *testing.T) {
 	root := repoRootDir(t)
 	src, err := userdocs.ExtractGoTutorialCode(root)

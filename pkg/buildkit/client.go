@@ -59,8 +59,9 @@ type SolveOptions struct {
 	// OutputDir, when non-empty, requests a "local" exporter writing
 	// the image filesystem to this directory.
 	OutputDir string
-	// CacheImports / CacheExports map directly to BuildKit's options.
+	// CacheImports configures BuildKit cache import sources.
 	CacheImports []CacheRef
+	// CacheExports configures BuildKit cache export destinations.
 	CacheExports []CacheRef
 	// Platforms is the list of target platforms. SolveDevcontainer and
 	// SolveDockerfile honor all entries (producing a manifest-list image
@@ -82,15 +83,18 @@ type SolveOptions struct {
 	RegistryAuth RegistryAuth
 	// Progress controls the display: "auto", "tty", "plain".
 	Progress string
-	// Stdout / Stderr default to os.Stdout / os.Stderr.
+	// Stdout defaults to os.Stdout.
 	Stdout io.Writer
+	// Stderr defaults to os.Stderr.
 	Stderr io.Writer
 }
 
 // CacheRef is a small mirror of client.CacheOptionsEntry that's easier
 // for CLI flag parsing.
 type CacheRef struct {
-	Type  string
+	// Type is the cache backend type (for example, "registry" or "local").
+	Type string
+	// Attrs holds backend-specific key-value cache attributes.
 	Attrs map[string]string
 }
 

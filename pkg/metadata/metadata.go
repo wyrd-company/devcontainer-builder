@@ -20,32 +20,58 @@ const Label = "devcontainer.metadata"
 // Entry is one base-image, feature, or devcontainer.json contribution.
 // Feature IDs identify the original user feature reference, not its short ID.
 type Entry struct {
-	ID                   string         `json:"id,omitempty"`
-	Init                 *bool          `json:"init,omitempty"`
-	Privileged           *bool          `json:"privileged,omitempty"`
-	CapAdd               []string       `json:"capAdd,omitempty"`
-	SecurityOpt          []string       `json:"securityOpt,omitempty"`
-	Entrypoint           string         `json:"entrypoint,omitempty"`
-	Mounts               []any          `json:"mounts,omitempty"`
-	Customizations       map[string]any `json:"customizations,omitempty"`
-	OnCreate             spec.Command   `json:"onCreateCommand,omitzero"`
-	UpdateContent        spec.Command   `json:"updateContentCommand,omitzero"`
-	PostCreate           spec.Command   `json:"postCreateCommand,omitzero"`
-	PostStart            spec.Command   `json:"postStartCommand,omitzero"`
-	PostAttach           spec.Command   `json:"postAttachCommand,omitzero"`
-	WaitFor              string         `json:"waitFor,omitempty"`
-	RemoteUser           string         `json:"remoteUser,omitempty"`
-	ContainerUser        string         `json:"containerUser,omitempty"`
-	UserEnvProbe         string         `json:"userEnvProbe,omitempty"`
-	RemoteEnv            map[string]any `json:"remoteEnv,omitempty"`
-	ContainerEnv         map[string]any `json:"containerEnv,omitempty"`
-	OverrideCommand      *bool          `json:"overrideCommand,omitempty"`
-	PortsAttributes      map[string]any `json:"portsAttributes,omitempty"`
+	// ID identifies the contributing feature reference or is empty for devcontainer.json.
+	ID string `json:"id,omitempty"`
+	// Init enables an init process inside the container when true.
+	Init *bool `json:"init,omitempty"`
+	// Privileged runs the container in privileged mode when true.
+	Privileged *bool `json:"privileged,omitempty"`
+	// CapAdd lists Linux capabilities to add to the container.
+	CapAdd []string `json:"capAdd,omitempty"`
+	// SecurityOpt lists container security options such as seccomp or apparmor profiles.
+	SecurityOpt []string `json:"securityOpt,omitempty"`
+	// Entrypoint names a script or command added by a feature to run at container startup.
+	Entrypoint string `json:"entrypoint,omitempty"`
+	// Mounts lists additional mounts contributed by the entry.
+	Mounts []any `json:"mounts,omitempty"`
+	// Customizations holds tool-specific configuration contributed by the entry.
+	Customizations map[string]any `json:"customizations,omitempty"`
+	// OnCreate is the entry's onCreateCommand lifecycle hook.
+	OnCreate spec.Command `json:"onCreateCommand,omitzero"`
+	// UpdateContent is the entry's updateContentCommand lifecycle hook.
+	UpdateContent spec.Command `json:"updateContentCommand,omitzero"`
+	// PostCreate is the entry's postCreateCommand lifecycle hook.
+	PostCreate spec.Command `json:"postCreateCommand,omitzero"`
+	// PostStart is the entry's postStartCommand lifecycle hook.
+	PostStart spec.Command `json:"postStartCommand,omitzero"`
+	// PostAttach is the entry's postAttachCommand lifecycle hook.
+	PostAttach spec.Command `json:"postAttachCommand,omitzero"`
+	// WaitFor names the lifecycle hook to wait for when skipping non-blocking commands.
+	WaitFor string `json:"waitFor,omitempty"`
+	// RemoteUser selects the user for lifecycle commands and container exec sessions.
+	RemoteUser string `json:"remoteUser,omitempty"`
+	// ContainerUser selects the user for the container's primary process.
+	ContainerUser string `json:"containerUser,omitempty"`
+	// UserEnvProbe sets the shell mode used to probe the container user's environment.
+	UserEnvProbe string `json:"userEnvProbe,omitempty"`
+	// RemoteEnv sets environment variables for lifecycle commands and remote sessions.
+	RemoteEnv map[string]any `json:"remoteEnv,omitempty"`
+	// ContainerEnv sets environment variables on the container itself.
+	ContainerEnv map[string]any `json:"containerEnv,omitempty"`
+	// OverrideCommand controls whether the image or service command is replaced with a keepalive loop.
+	OverrideCommand *bool `json:"overrideCommand,omitempty"`
+	// PortsAttributes defines per-port metadata attributes keyed by port or port range.
+	PortsAttributes map[string]any `json:"portsAttributes,omitempty"`
+	// OtherPortsAttributes defines fallback metadata attributes for unlisted ports.
 	OtherPortsAttributes map[string]any `json:"otherPortsAttributes,omitempty"`
-	ForwardPorts         []any          `json:"forwardPorts,omitempty"`
-	ShutdownAction       string         `json:"shutdownAction,omitempty"`
-	UpdateRemoteUserUID  *bool          `json:"updateRemoteUserUID,omitempty"`
-	HostRequirements     map[string]any `json:"hostRequirements,omitempty"`
+	// ForwardPorts lists ports intended for editor port forwarding.
+	ForwardPorts []any `json:"forwardPorts,omitempty"`
+	// ShutdownAction records the intended container shutdown action.
+	ShutdownAction string `json:"shutdownAction,omitempty"`
+	// UpdateRemoteUserUID controls whether a non-root remoteUser's UID and GID are remapped to match the host.
+	UpdateRemoteUserUID *bool `json:"updateRemoteUserUID,omitempty"`
+	// HostRequirements declares minimum host CPU, memory, storage, and GPU requirements.
+	HostRequirements map[string]any `json:"hostRequirements,omitempty"`
 }
 
 // Parse accepts the array and legacy single-object forms. Invalid labels return

@@ -119,8 +119,11 @@ type UpRequest struct {
 // state changes attributable to *this* Up invocation, so a caller can
 // log "created+started" vs "reused+lifecycle-only" cleanly.
 type UpResult struct {
-	ContainerID     string
+	// ContainerID is the ID of the created or reused container.
+	ContainerID string
+	// CreatedThisCall reports whether this Up invocation created the container.
 	CreatedThisCall bool
+	// StartedThisCall reports whether this Up invocation started the container.
 	StartedThisCall bool
 	// Phases lists the lifecycle phases that actually ran (markers may
 	// have skipped some).

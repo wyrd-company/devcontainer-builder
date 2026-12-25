@@ -32,19 +32,23 @@ import (
 // GraphInputs collects every piece of information the LLB authoring
 // routine needs.
 type GraphInputs struct {
+	// Spec is the devcontainer configuration used to author the LLB graph.
 	Spec *spec.DevContainer
 	// MetadataSpec retains authored runtime contributions when Spec is a resolved
 	// build view. Nil uses Spec for metadata as well.
 	MetadataSpec *spec.DevContainer
-	Metadata     metadata.CollectOptions
+	// Metadata controls how feature and config metadata are collected.
+	Metadata metadata.CollectOptions
 	// BaseImage names the FROM image. Ignored when BaseState is set.
 	BaseImage string
 	// BaseState, when non-nil, is used as the starting llb.State instead
 	// of llb.Image(BaseImage). This is how we chain on top of a Dockerfile
 	// frontend solve in the gateway path: the upstream solve produces a
 	// Reference whose ToState() becomes the base for our overlays.
-	BaseState    *llb.State
-	Features     []features.Resolved
+	BaseState *llb.State
+	// Features is the list of resolved features to install in order.
+	Features []features.Resolved
+	// VSCodeServer optionally specifies the staged VS Code server to extract.
 	VSCodeServer *vscode.Result
 	// LocalContextName names the llb.Local mount that the resolved
 	// feature directories will be exposed under (each feature lives at

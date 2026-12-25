@@ -13,11 +13,13 @@ import (
 	"time"
 )
 
+// DefaultUserEnvProbe is the fallback shell probe mode used when none is configured.
 const DefaultUserEnvProbe = "loginInteractiveShell"
 
 // ProbeOptions identifies whether root execution and system configuration
 // changes are available. Docker and Compose provide both, as upstream's CLI.
 type ProbeOptions struct {
+	// CanPatchSystemConfig reports whether the runner may rely on patched system config instead of merging containerEnv PATH entries.
 	CanPatchSystemConfig bool
 	// ContainerSessionDataFolder stores mode-specific probe results; empty disables caching.
 	ContainerSessionDataFolder string
@@ -25,6 +27,7 @@ type ProbeOptions struct {
 	timeout                    time.Duration
 }
 
+// ValidUserEnvProbe reports whether mode is a supported userEnvProbe value.
 func ValidUserEnvProbe(mode string) bool {
 	switch mode {
 	case "none", "loginInteractiveShell", "interactiveShell", "loginShell":

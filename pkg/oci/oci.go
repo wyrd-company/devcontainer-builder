@@ -39,12 +39,17 @@ const (
 // Reference is a parsed image reference of the form
 // registry/repository:tag (or @digest).
 type Reference struct {
-	Registry   string
+	// Registry is the registry host name and optional port.
+	Registry string
+	// Repository is the image or artifact repository path within the registry.
 	Repository string
-	Tag        string
-	Digest     string
+	// Tag is the image tag, defaulting to "latest" when parsed without a tag.
+	Tag string
+	// Digest is the optional content digest overriding Tag when present.
+	Digest string
 }
 
+// String formats r as registry/repository:tag or registry/repository@digest.
 func (r Reference) String() string {
 	suffix := ":" + r.Tag
 	if r.Digest != "" {
@@ -90,6 +95,7 @@ func ParseReference(ref string) (Reference, error) {
 // Client performs read and artifact push operations against an OCI
 // distribution registry.
 type Client struct {
+	// HTTP is the client used to issue HTTP requests to registries.
 	HTTP *http.Client
 	// Auth supplies registry credentials. When nil, every registry is
 	// accessed anonymously.
@@ -127,35 +133,52 @@ func (c *Client) WithAuth(auth CredentialSource) *Client {
 
 // Manifest is a thin model of an OCI image manifest.
 type Manifest struct {
-	SchemaVersion int           `json:"schemaVersion"`
-	MediaType     string        `json:"mediaType"`
-	ArtifactType  string        `json:"artifactType,omitempty"`
-	Config        Descriptor    `json:"config"`
-	Layers        []Descriptor  `json:"layers"`
-	Annotations   ManifestAnnot `json:"annotations,omitempty"`
+	// SchemaVersion is the OCI or Docker manifest schema version.
+	SchemaVersion int `json:"schemaVersion"`
+	// MediaType is the MIME media type of the manifest.
+	MediaType string `json:"mediaType"`
+	// ArtifactType is the optional OCI artifact media type.
+	ArtifactType string `json:"artifactType,omitempty"`
+	// Config is the content descriptor for the image or artifact config blob.
+	Config Descriptor `json:"config"`
+	// Layers lists the content descriptors for the manifest's layer blobs.
+	Layers []Descriptor `json:"layers"`
+	// Annotations holds optional manifest-level key-value metadata.
+	Annotations ManifestAnnot `json:"annotations,omitempty"`
 }
 
 // Index is a thin model of an OCI index / Docker manifest list.
 type Index struct {
-	SchemaVersion int          `json:"schemaVersion"`
-	MediaType     string       `json:"mediaType"`
-	Manifests     []Descriptor `json:"manifests"`
+	// SchemaVersion is the OCI index or Docker manifest list schema version.
+	SchemaVersion int `json:"schemaVersion"`
+	// MediaType is the MIME media type of the index.
+	MediaType string `json:"mediaType"`
+	// Manifests lists the child manifest descriptors in the index.
+	Manifests []Descriptor `json:"manifests"`
 }
 
 // Descriptor is the OCI content descriptor used by manifests.
 type Descriptor struct {
-	MediaType   string            `json:"mediaType"`
-	Digest      string            `json:"digest"`
-	Size        int64             `json:"size"`
+	// MediaType is the MIME media type of the referenced content.
+	MediaType string `json:"mediaType"`
+	// Digest is the content-addressable digest of the referenced blob or manifest.
+	Digest string `json:"digest"`
+	// Size is the byte length of the referenced content.
+	Size int64 `json:"size"`
+	// Annotations holds optional descriptor-level key-value metadata.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	Platform    *Platform         `json:"platform,omitempty"`
+	// Platform identifies the target operating system and architecture for index entries.
+	Platform *Platform `json:"platform,omitempty"`
 }
 
 // Platform is the OCI platform object found on index descriptors.
 type Platform struct {
-	OS           string `json:"os,omitempty"`
+	// OS is the target operating system name.
+	OS string `json:"os,omitempty"`
+	// Architecture is the target CPU architecture.
 	Architecture string `json:"architecture,omitempty"`
-	Variant      string `json:"variant,omitempty"`
+	// Variant specifies the optional CPU architecture variant.
+	Variant string `json:"variant,omitempty"`
 }
 
 // ManifestAnnot is the typed map for manifest-level annotations.
@@ -200,6 +223,7 @@ func platformManifest(p Platform) childSelector {
 // ImageConfig is the subset of an OCI image configuration this package
 // reads.
 type ImageConfig struct {
+	// Config holds the runtime container configuration parsed from the OCI config blob.
 	Config struct {
 		Labels     map[string]string `json:"Labels,omitempty"`
 		Entrypoint []string          `json:"Entrypoint,omitempty"`

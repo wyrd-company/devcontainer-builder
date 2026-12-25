@@ -80,13 +80,16 @@ type Options struct {
 	// configuration (registryauth.FromEnvironment), and feature downloads
 	// and image configuration reads use the Builder's Resolver.OCI client.
 	RegistryAuth buildkit.RegistryAuth
-	// BuildArgs / Labels.
+	// BuildArgs supplies Dockerfile build arguments.
 	BuildArgs map[string]string
-	Labels    map[string]string
-	// CacheFrom / CacheTo cache specs in `docker build` form, e.g.
+	// Labels sets image labels on the built image.
+	Labels map[string]string
+	// CacheFrom specifies cache import sources in `docker build` form, e.g.
 	// "type=registry,ref=...".
 	CacheFrom []string
-	CacheTo   []string
+	// CacheTo specifies cache export destinations in `docker build` form, e.g.
+	// "type=registry,ref=...".
+	CacheTo []string
 
 	// Push uploads the result to the registry described by Tags.
 	Push bool
@@ -139,8 +142,9 @@ type Options struct {
 
 	// Logger receives informational messages.
 	Logger func(format string, args ...any)
-	// Stdout / Stderr are forwarded to the build engine.
+	// Stdout is forwarded to the build engine.
 	Stdout io.Writer
+	// Stderr is forwarded to the build engine.
 	Stderr io.Writer
 }
 
@@ -160,7 +164,9 @@ type Result struct {
 
 // Builder is reusable across builds.
 type Builder struct {
-	Resolver   *features.Resolver
+	// Resolver resolves and stages devcontainer features.
+	Resolver *features.Resolver
+	// Downloader fetches and stages the VS Code server.
 	Downloader *vscode.Downloader
 }
 

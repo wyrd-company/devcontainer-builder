@@ -98,7 +98,9 @@ dcb inspect --workspace-folder .
 ## Where to go next
 
 - Build, push, and export custom images in [Build and export images](build-and-export-images.md).
-- Control lifecycle hooks, dotfiles, secrets, and workspace mounts in [Manage containers and lifecycle](manage-containers-and-lifecycle.md).
-- Work with Feature lockfiles, upgrades, and packaging in [Manage Features and Templates](manage-features-and-templates.md).
+- Stage a container before first start in [Create a container before first start](create-before-first-start.md).
+- Control lifecycle hooks, dotfiles, and secrets in [Control lifecycle hooks, dotfiles, and secrets](control-lifecycle-and-secrets.md).
+- Configure workspace mounts, Compose project naming, and `--id-label` selection in [Configure workspace mounts, Compose projects, and ID labels](configure-workspace-mounts-and-labels.md).
+- Pin, inspect, upgrade, package, and document Features in [Pin, inspect, and upgrade Feature versions](manage-feature-lockfiles.md) and [Package and document local Features and Templates](package-and-document-features.md).
 - Look up every command and flag in [Command line](command-line.md) and every `devcontainer.json` property in [Configuration](configuration.md).
 - Embed `dcb` from Go in [Go library tutorial](go-library-tutorial.md).

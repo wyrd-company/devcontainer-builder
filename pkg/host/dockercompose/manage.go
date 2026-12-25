@@ -21,21 +21,32 @@ import (
 // ProjectInfo is a small projection of a compose project's runtime
 // state.
 type ProjectInfo struct {
-	Name       string
-	Workspace  string
+	// Name is the Compose project name.
+	Name string
+	// Workspace is the local workspace path associated with the project.
+	Workspace string
+	// Containers lists the inspected containers belonging to the project.
 	Containers []ContainerInfo
 }
 
 // ContainerInfo is a per-container projection.
 type ContainerInfo struct {
-	ID        string
-	Service   string
-	Image     string
-	Running   bool
+	// ID is the full Docker container ID.
+	ID string
+	// Service is the Compose service name from the container labels.
+	Service string
+	// Image is the image reference configured on the container.
+	Image string
+	// Running reports whether the container is currently running.
+	Running bool
+	// StartedAt is the RFC3339 timestamp of the container's last start.
 	StartedAt string
+	// CreatedAt is the RFC3339 timestamp when the container was created.
 	CreatedAt string
-	Primary   bool
-	Labels    map[string]string
+	// Primary reports whether the container is marked as the primary devcontainer service.
+	Primary bool
+	// Labels holds the container's configured labels.
+	Labels map[string]string
 }
 
 // Inspect returns the state of every container belonging to the

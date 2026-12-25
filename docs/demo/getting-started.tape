@@ -3,6 +3,7 @@ Output docs/user/assets/getting-started.gif
 Require dcb
 
 Set Shell "bash"
+Set Framerate 15
 Set FontSize 15
 Set Width 1100
 Set Height 560

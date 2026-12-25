@@ -18,14 +18,22 @@ import (
 // Merged keeps the ordinary config shape for Go callers and exposes upstream's
 // collected lifecycle/customization fields in JSON.
 type Merged struct {
+	// DevContainer holds the merged single-value and combined devcontainer.json fields.
 	*spec.DevContainer
-	Customizations        map[string][]any
-	Entrypoints           []string
-	OnCreateCommands      []spec.Command
+	// Customizations collects tool-specific customization entries grouped by tool key across metadata entries.
+	Customizations map[string][]any
+	// Entrypoints lists container entrypoint commands collected in metadata entry order.
+	Entrypoints []string
+	// OnCreateCommands lists non-empty onCreateCommand hooks collected across metadata entries.
+	OnCreateCommands []spec.Command
+	// UpdateContentCommands lists non-empty updateContentCommand hooks collected across metadata entries.
 	UpdateContentCommands []spec.Command
-	PostCreateCommands    []spec.Command
-	PostStartCommands     []spec.Command
-	PostAttachCommands    []spec.Command
+	// PostCreateCommands lists non-empty postCreateCommand hooks collected across metadata entries.
+	PostCreateCommands []spec.Command
+	// PostStartCommands lists non-empty postStartCommand hooks collected across metadata entries.
+	PostStartCommands []spec.Command
+	// PostAttachCommands lists non-empty postAttachCommand hooks collected across metadata entries.
+	PostAttachCommands []spec.Command
 }
 
 // MarshalJSON uses the merged configuration names from the upstream CLI.

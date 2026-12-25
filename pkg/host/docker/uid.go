@@ -32,10 +32,9 @@ import (
 // The rewrite is idempotent. It runs on every Up call so a host that
 // later moves to a different UID still converges.
 type RemoteUserUIDUpdate struct {
-	// HostUID / HostGID are the IDs the in-image remoteUser should be
-	// remapped to. Typically the embedder calls os.Getuid / os.Getgid
-	// on linux/macOS; the package never does so itself.
+	// HostUID is the host user ID the in-image remoteUser is remapped to.
 	HostUID int
+	// HostGID is the host group ID the in-image remoteUser is remapped to.
 	HostGID int
 	// DefaultOff requires an explicit updateRemoteUserUID: true in the spec.
 	DefaultOff bool

@@ -13,6 +13,7 @@ import (
 
 // InfoClient reads the Engine's registered runtime records.
 type InfoClient interface {
+	// Info returns the Docker Engine's system and runtime information.
 	Info(context.Context) (system.Info, error)
 }
 

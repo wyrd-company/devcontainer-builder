@@ -24,19 +24,27 @@ import (
 
 // FeatureVersionInfo omits unavailable values, as upstream JSON.stringify does.
 type FeatureVersionInfo struct {
-	Current     any    `json:"current,omitempty"`
-	Wanted      string `json:"wanted,omitempty"`
+	// Current is the currently locked or resolved version of the feature.
+	Current any `json:"current,omitempty"`
+	// Wanted is the highest version matching the configured constraint or digest.
+	Wanted string `json:"wanted,omitempty"`
+	// WantedMajor is the major version component of Wanted.
 	WantedMajor string `json:"wantedMajor,omitempty"`
-	Latest      string `json:"latest,omitempty"`
+	// Latest is the newest semver version published in the registry.
+	Latest string `json:"latest,omitempty"`
+	// LatestMajor is the major version component of Latest.
 	LatestMajor string `json:"latestMajor,omitempty"`
 }
 
 // VersionReport preserves configuration order in both JSON and text consumers.
 type VersionReport struct {
+	// Features maps each configured OCI feature identifier to its version report.
 	Features map[string]FeatureVersionInfo
-	Order    []string
+	// Order preserves the declaration order of features from the configuration.
+	Order []string
 }
 
+// MarshalJSON encodes the report's features map in configuration order.
 func (r VersionReport) MarshalJSON() ([]byte, error) {
 	var b bytes.Buffer
 	b.WriteString(`{"features":{`)

@@ -40,30 +40,54 @@ import (
 // Metadata is the parsed devcontainer-feature.json bundled inside each
 // feature artifact.
 type Metadata struct {
-	Customizations    map[string]any    `json:"customizations,omitempty"`
-	ID                string            `json:"id"`
-	Version           string            `json:"version"`
-	Name              string            `json:"name,omitempty"`
-	Description       string            `json:"description,omitempty"`
-	DocumentationURL  string            `json:"documentationURL,omitempty"`
-	Options           map[string]Option `json:"options,omitempty"`
-	ContainerEnv      map[string]string `json:"containerEnv,omitempty"`
-	Mounts            []any             `json:"mounts,omitempty"`
-	Init              *bool             `json:"init,omitempty"`
-	Privileged        *bool             `json:"privileged,omitempty"`
-	CapAdd            []string          `json:"capAdd,omitempty"`
-	SecurityOpt       []string          `json:"securityOpt,omitempty"`
-	Entrypoint        string            `json:"entrypoint,omitempty"`
-	InstallsAfter     []string          `json:"installsAfter,omitempty"`
-	CurrentID         string            `json:"currentId,omitempty"`
-	DependsOn         spec.OrderedMap   `json:"dependsOn,omitempty"`
-	LegacyIDs         []string          `json:"legacyIds,omitempty"`
-	Deprecated        bool              `json:"deprecated,omitempty"`
-	OnCreateCommand   spec.Command      `json:"onCreateCommand,omitempty"`
-	UpdateContent     spec.Command      `json:"updateContentCommand,omitempty"`
-	PostCreateCommand spec.Command      `json:"postCreateCommand,omitempty"`
-	PostStartCommand  spec.Command      `json:"postStartCommand,omitempty"`
-	PostAttachCommand spec.Command      `json:"postAttachCommand,omitempty"`
+	// Customizations holds tool-specific configuration metadata contributed by the feature.
+	Customizations map[string]any `json:"customizations,omitempty"`
+	// ID is the feature identifier.
+	ID string `json:"id"`
+	// Version is the semantic version string of the feature.
+	Version string `json:"version"`
+	// Name is the human-readable display name of the feature.
+	Name string `json:"name,omitempty"`
+	// Description summarizes what the feature provides.
+	Description string `json:"description,omitempty"`
+	// DocumentationURL points to external documentation for the feature.
+	DocumentationURL string `json:"documentationURL,omitempty"`
+	// Options defines the configurable options accepted by the feature.
+	Options map[string]Option `json:"options,omitempty"`
+	// ContainerEnv sets environment variables injected into the container and install environment.
+	ContainerEnv map[string]string `json:"containerEnv,omitempty"`
+	// Mounts declares container mount specifications contributed by the feature.
+	Mounts []any `json:"mounts,omitempty"`
+	// Init requests running an init process inside the container.
+	Init *bool `json:"init,omitempty"`
+	// Privileged requests running the container in privileged mode.
+	Privileged *bool `json:"privileged,omitempty"`
+	// CapAdd lists Linux capabilities requested by the feature.
+	CapAdd []string `json:"capAdd,omitempty"`
+	// SecurityOpt lists container security options requested by the feature.
+	SecurityOpt []string `json:"securityOpt,omitempty"`
+	// Entrypoint specifies a container entrypoint script contributed by the feature.
+	Entrypoint string `json:"entrypoint,omitempty"`
+	// InstallsAfter lists feature IDs that should be installed before this feature.
+	InstallsAfter []string `json:"installsAfter,omitempty"`
+	// CurrentID is the canonical identifier replacing legacy IDs when specified.
+	CurrentID string `json:"currentId,omitempty"`
+	// DependsOn maps prerequisite feature references to option values that must be installed first.
+	DependsOn spec.OrderedMap `json:"dependsOn,omitempty"`
+	// LegacyIDs lists older identifiers that also refer to this feature.
+	LegacyIDs []string `json:"legacyIds,omitempty"`
+	// Deprecated indicates whether the feature is deprecated.
+	Deprecated bool `json:"deprecated,omitempty"`
+	// OnCreateCommand runs during container creation.
+	OnCreateCommand spec.Command `json:"onCreateCommand,omitempty"`
+	// UpdateContent runs when updating workspace content in the container.
+	UpdateContent spec.Command `json:"updateContentCommand,omitempty"`
+	// PostCreateCommand runs after container creation completes.
+	PostCreateCommand spec.Command `json:"postCreateCommand,omitempty"`
+	// PostStartCommand runs each time the container starts.
+	PostStartCommand spec.Command `json:"postStartCommand,omitempty"`
+	// PostAttachCommand runs when a client attaches to the container.
+	PostAttachCommand spec.Command `json:"postAttachCommand,omitempty"`
 
 	// containerEnvOrder is the declaration order of the ContainerEnv keys,
 	// which a JSON object decoded into a map does not keep.
@@ -72,11 +96,16 @@ type Metadata struct {
 
 // Option models a single configurable feature option.
 type Option struct {
-	Type        string   `json:"type,omitempty"`
-	Default     any      `json:"default,omitempty"`
-	Description string   `json:"description,omitempty"`
-	Enum        []string `json:"enum,omitempty"`
-	Proposals   []string `json:"proposals,omitempty"`
+	// Type is the expected option value type (such as "string" or "boolean").
+	Type string `json:"type,omitempty"`
+	// Default is the fallback option value used when none is configured.
+	Default any `json:"default,omitempty"`
+	// Description explains the purpose of the option.
+	Description string `json:"description,omitempty"`
+	// Enum restricts string option values to a fixed set of choices.
+	Enum []string `json:"enum,omitempty"`
+	// Proposals suggests recommended values for the option without restricting input.
+	Proposals []string `json:"proposals,omitempty"`
 }
 
 // Resolved is a single feature ready for inclusion in a build.

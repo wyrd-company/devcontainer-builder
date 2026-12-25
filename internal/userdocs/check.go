@@ -2,11 +2,15 @@ package userdocs
 
 import (
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -115,12 +119,12 @@ func CheckLinks(repoRoot string) error {
 			errs = append(errs, fmt.Sprintf("%s: unresolved reference link label [%s]", relPage, u))
 		}
 		for _, target := range links.AllTargets {
-			if isDesignDocumentURL(target) {
-				errs = append(errs, fmt.Sprintf("%s: forbidden link to design/builder document: %s", relPage, target))
-				continue
-			}
 			if strings.HasPrefix(target, "/docs/") || target == "/docs" {
 				errs = append(errs, fmt.Sprintf("%s: root-relative docs link must be a relative file link: %s", relPage, target))
+				continue
+			}
+			if isDesignDocumentURL(target) {
+				errs = append(errs, fmt.Sprintf("%s: forbidden link to design/builder document: %s", relPage, target))
 				continue
 			}
 			if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "mailto:") {
@@ -448,6 +452,16 @@ func CheckExamples(repoRoot string) error {
 		if err := dc.ValidateSource(); err != nil {
 			return fmt.Errorf("example %s failed ValidateSource: %w", e.Name(), err)
 		}
+		if df := dc.DockerfileFile(); df != "" {
+			if info, err := os.Stat(df); err != nil || info.IsDir() {
+				return fmt.Errorf("example %s references missing Dockerfile %q", e.Name(), dc.DockerfilePath())
+			}
+		}
+		for _, cf := range dc.ComposeFiles() {
+			if info, err := os.Stat(cf); err != nil || info.IsDir() {
+				return fmt.Errorf("example %s references missing Compose file %q", e.Name(), cf)
+			}
+		}
 	}
 	if jsonCount == 0 {
 		return fmt.Errorf("no downloadable .json examples found in docs/user/examples/")
@@ -479,6 +493,63 @@ func CheckExamples(repoRoot string) error {
 	}
 	if !matched {
 		return fmt.Errorf("getting-started.md embedded JSON drifted from examples/minimal-devcontainer.json")
+	}
+	return nil
+}
+
+// CheckResultFields scans pkg/cli/*.go for every `a.result["<key>"]` assignment
+// and verifies that docs/user/command-line.md documents each emitted JSON result key.
+func CheckResultFields(repoRoot string) error {
+	cliDir := filepath.Join(repoRoot, "pkg", "cli")
+	fset := token.NewFileSet()
+	pkgs, err := parser.ParseDir(fset, cliDir, func(fi fs.FileInfo) bool {
+		return !strings.HasSuffix(fi.Name(), "_test.go")
+	}, 0)
+	if err != nil {
+		return fmt.Errorf("parse pkg/cli: %w", err)
+	}
+	keys := map[string]bool{}
+	for name, pkgAST := range pkgs {
+		if strings.HasSuffix(name, "_test") {
+			continue
+		}
+		for _, file := range pkgAST.Files {
+			ast.Inspect(file, func(n ast.Node) bool {
+				idx, ok := n.(*ast.IndexExpr)
+				if !ok {
+					return true
+				}
+				sel, ok := idx.X.(*ast.SelectorExpr)
+				if !ok || sel.Sel.Name != "result" {
+					return true
+				}
+				lit, ok := idx.Index.(*ast.BasicLit)
+				if !ok || lit.Kind != token.STRING {
+					return true
+				}
+				if key, err := strconv.Unquote(lit.Value); err == nil && key != "" {
+					keys[key] = true
+				}
+				return true
+			})
+		}
+	}
+	if len(keys) == 0 {
+		return fmt.Errorf("no a.result keys extracted from pkg/cli")
+	}
+	cliDoc, err := readLF(filepath.Join(repoRoot, "docs", "user", "command-line.md"))
+	if err != nil {
+		return fmt.Errorf("read docs/user/command-line.md: %w", err)
+	}
+	var missing []string
+	for key := range keys {
+		if !strings.Contains(cliDoc, "`"+key+"`") {
+			missing = append(missing, key)
+		}
+	}
+	sort.Strings(missing)
+	if len(missing) > 0 {
+		return fmt.Errorf("docs/user/command-line.md is missing CLI result keys: %s", strings.Join(missing, ", "))
 	}
 	return nil
 }
@@ -520,10 +591,10 @@ type markdownLinks struct {
 }
 
 var (
-	refDefRe     = regexp.MustCompile(`^[ ]{0,3}\[([^\]]+)\]:[ \t]*(.+)$`)
-	bareURLRe    = regexp.MustCompile(`https?://[^\s<>()"\x60]+`)
-	htmlTagRe    = regexp.MustCompile(`(?i)<([a-z][a-z0-9-]*)(\s[^>]*?)?>`)
-	htmlAttrRe   = regexp.MustCompile(`(?i)\b(href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>` + "`" + `]+))`)
+	refDefRe    = regexp.MustCompile(`^[ ]{0,3}\[([^\]]+)\]:[ \t]*(.+)$`)
+	bareURLRe   = regexp.MustCompile(`https?://[^\s<>()"\x60]+`)
+	htmlTagRe   = regexp.MustCompile(`(?i)<([a-z][a-z0-9-]*)(\s[^>]*?)?>`)
+	htmlAttrRe  = regexp.MustCompile(`(?i)\b(href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>` + "`" + `]+))`)
 	headingRe   = regexp.MustCompile(`^(#{1,6})\s+(.+?)\s*#*\s*$`)
 	slugStripRe = regexp.MustCompile(`[^\p{L}\p{N}\s-]`)
 )

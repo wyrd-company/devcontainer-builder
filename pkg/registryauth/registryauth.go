@@ -34,7 +34,9 @@ const dockerHubKey = "https://index.docker.io/v1/"
 
 // Credentials authenticate to one registry. The zero value is anonymous.
 type Credentials struct {
+	// Username is the registry account username for Basic or token authentication.
 	Username string
+	// Password is the registry account password or secret for Basic or token authentication.
 	Password string
 	// IdentityToken is an OAuth2 refresh token, used instead of
 	// Username and Password to obtain registry tokens.

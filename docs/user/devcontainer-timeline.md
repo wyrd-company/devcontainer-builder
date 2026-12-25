@@ -71,4 +71,4 @@ On reuse, lifecycle markers skip creation hooks and any start hook already recor
 
 Replacing the container gives it a fresh lifecycle. `dcb up --no-start` ends after container creation, before startup and the in-container hooks. A later `dcb up` can start and set up the same container.
 
-See [Lifecycle controls](manage-containers-and-lifecycle.md#control-lifecycle-hooks), [Install dotfiles](manage-containers-and-lifecycle.md#install-dotfiles), and [Create a container before first start](manage-containers-and-lifecycle.md#create-a-container-before-first-start).
+See [Control lifecycle hooks, dotfiles, and secrets](control-lifecycle-and-secrets.md) and [Create a container before first start](create-before-first-start.md).

@@ -5,14 +5,26 @@
 # ---
 schemaVersion: 1
 assets:
+  - assets/build-and-export.gif
+  - assets/build-and-export.png
+  - assets/create-before-start.gif
+  - assets/create-before-start.png
   - assets/favicon.svg
+  - assets/feature-versions.png
   - assets/getting-started.gif
   - assets/install.png
+  - assets/lifecycle-and-secrets.gif
+  - assets/lifecycle-and-secrets.png
   - assets/logo-dark.svg
   - assets/logo.svg
+  - assets/package-features.gif
+  - assets/package-features.png
   - assets/social.png
   - assets/up-exec-down.png
+  - assets/workspace-mounts.png
+  - examples/Dockerfile
   - examples/compose-devcontainer.json
+  - examples/compose.yaml
   - examples/dockerfile-devcontainer.json
   - examples/minimal-devcontainer.json
 products:
@@ -26,7 +38,7 @@ products:
     social-image: assets/social.png
     tagline: Build and run development containers from devcontainer.json.
     blurb: >-
-      A single Go binary that builds devcontainer images on Docker's built-in BuildKit and creates, starts, and runs lifecycle commands in development containers through the Docker Engine API. Commands other than outdated write one JSON result line, except help, a valid exec and archive exports to stdout, so scripts and agents can read the outcome.
+      A single Go binary that builds devcontainer images on Docker's built-in BuildKit and creates, starts, and runs lifecycle commands in development containers through the Docker Engine API. Commands other than outdated, features info, features resolve-dependencies, upgrade, templates metadata, and templates generate-docs write one JSON result line, except help, a valid exec and archive exports to stdout, so scripts and agents can read the outcome.
     status: preview
     category: Dev Containers
     order: 9
@@ -35,7 +47,7 @@ products:
       - Reads the same devcontainer.json as the Dev Container CLI and installs the same OCI features.
       - "One static binary: no Node.js and no docker command, only a reachable Docker Engine."
       - Builds on the daemon's built-in BuildKit, with each feature as a separate cached step.
-      - Commands other than outdated write one JSON result line, except help, a valid exec and archive exports to stdout, so scripts and agents read the outcome without parsing logs.
+      - Commands other than outdated, features info, features resolve-dependencies, upgrade, templates metadata, and templates generate-docs write one JSON result line, except help, a valid exec and archive exports to stdout, so scripts and agents read the outcome without parsing logs.
       - Creates containers that carry the upstream labels, so upstream tools and editors find them.
     media:
       - src: assets/getting-started.gif
@@ -50,7 +62,7 @@ products:
           - group: Tutorials
             pages: [getting-started]
           - group: How-to guides
-            pages: [install, build-and-export-images, manage-containers-and-lifecycle, manage-features-and-templates]
+            pages: [install, build-and-export-images, create-before-first-start, control-lifecycle-and-secrets, configure-workspace-mounts-and-labels, manage-feature-lockfiles, package-and-document-features]
           - group: Explanation
             pages: [overview, devcontainer-timeline, git-workspace-discovery]
           - group: References

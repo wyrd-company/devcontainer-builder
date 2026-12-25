@@ -84,20 +84,21 @@ func TestDocumentedCommandsExist(t *testing.T) {
 	}
 }
 
-// TestResultLineRuleAgrees holds the exceptions to "one JSON result line" the
-// same in every public statement of the rule: help, a valid exec invocation and
-// archive exports to stdout.
+// TestResultLineRuleAgrees holds the exceptions to "one JSON result line" and
+// the exempt command list the same in every public statement of the rule.
 func TestResultLineRuleAgrees(t *testing.T) {
 	const prose = "except help, a valid `exec` invocation, and archive exports to stdout"
+	const proseExempt = "other than `outdated`, `features info`, `features resolve-dependencies`, `upgrade`, `templates metadata`, and `templates generate-docs`"
 	const manifest = "except help, a valid exec and archive exports to stdout,"
+	const manifestExempt = "other than outdated, features info, features resolve-dependencies, upgrade, templates metadata, and templates generate-docs"
 	for _, tc := range []struct {
-		file, want string
-		count      int
+		file, want, exempt string
+		count              int
 	}{
-		{"../../README.md", prose, 1},
-		{"../../docs/user/overview.md", prose, 2}, // the list and the comparison table
-		{"../../docs/user/command-line.md", prose, 1},
-		{"../../docs/user/docs.yml", manifest, 2}, // the blurb and the highlight
+		{"../../README.md", prose, proseExempt, 1},
+		{"../../docs/user/overview.md", prose, proseExempt, 2}, // the list and the comparison table
+		{"../../docs/user/command-line.md", prose, proseExempt, 1},
+		{"../../docs/user/docs.yml", manifest, manifestExempt, 2}, // the blurb and the highlight
 	} {
 		data, err := os.ReadFile(tc.file)
 		if err != nil {
@@ -106,6 +107,9 @@ func TestResultLineRuleAgrees(t *testing.T) {
 		text := strings.Join(strings.Fields(string(data)), " ")
 		if got := strings.Count(text, tc.want); got != tc.count {
 			t.Errorf("%s states the result-line exceptions %d times as %q, want %d", tc.file, got, tc.want, tc.count)
+		}
+		if got := strings.Count(text, tc.exempt); got != tc.count {
+			t.Errorf("%s states the exempt command list %d times as %q, want %d", tc.file, got, tc.exempt, tc.count)
 		}
 	}
 }

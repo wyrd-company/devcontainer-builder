@@ -4,17 +4,31 @@ product: dcb
 order: 3
 ---
 
-Use `dcb build` to turn a `devcontainer.json` and its Features into a container image, load it into Docker, push it to a registry, or export it through BuildKit exporters. Every option is listed in [Command line](command-line.md#dcb-build).
+Use `dcb build` to turn a `devcontainer.json` and its Features into a container image, load it into Docker, push it to a registry, or export it through BuildKit exporters. Every flag and default is listed in [Command line](command-line.md#dcb-build).
+
+![Terminal recording showing dcb generate inspecting staged build output and dcb build loading a Dockerfile devcontainer image into Docker.](assets/build-and-export.gif)
+
+In this recording we stage a Dockerfile devcontainer with `dcb generate` and build and load it into Docker with `dcb build`.
 
 ## Build and load a local image
 
-Start from a Dockerfile or image configuration (see [dockerfile-devcontainer.json](examples/dockerfile-devcontainer.json) for a Dockerfile example) and build it into the local Docker daemon:
+Place [dockerfile-devcontainer.json](examples/dockerfile-devcontainer.json) as `.devcontainer/devcontainer.json` alongside [Dockerfile](examples/Dockerfile) as `.devcontainer/Dockerfile`, then build and load the image into the local Docker daemon:
 
 ```sh
 dcb build --workspace-folder . --image-name example:dev
 ```
 
-`dcb build` loads the built image into Docker by default whenever neither `--push` nor `--output` is set, and writes one JSON result line with `"imageName":["example:dev"]`. Pass `--load=false` to build into the BuildKit cache only (`"cacheOnly":true`).
+`dcb build` loads the image into Docker by default whenever neither `--push` nor `--output` is set, and prints one JSON result line:
+
+```json
+{"imageName":["example:dev"],"outcome":"success"}
+```
+
+Pass `--load=false` to build into the BuildKit cache only (`"cacheOnly":true`).
+
+![Terminal screenshot of dcb build showing BuildKit build steps and the JSON success line.](assets/build-and-export.png)
+
+In the capture above, `dcb build` runs the Dockerfile steps through BuildKit, loads `dcb-guide:dev` into Docker, and returns `{"imageName":["dcb-guide:dev"],"outcome":"success"}`.
 
 ## Build and push a multi-platform image
 
@@ -61,26 +75,13 @@ BUILDKIT_HOST=tcp://buildkit.example.com:1234 \
   --push
 ```
 
-Registry authentication reads `DOCKER_AUTH_CONFIG` and Docker's `config.json` automatically; see [Configuration](configuration.md#docker-buildkit-and-registry-credentials) for credential rules and helper behavior.
+Registry authentication reads `DOCKER_AUTH_CONFIG` and Docker's `config.json` automatically; see [Configuration](configuration.md#docker-buildkit-and-registry-credentials).
 
-## Stage the VS Code server into an image
+## Stage the VS Code server and inspect build artifacts
 
-Add `--vscode-server` on `dcb build`, `dcb up`, or `dcb generate` to download, digest-verify, and stage the VS Code server at `~/.vscode-server/bin/<commit>/` of the remote user during the build:
+Add `--vscode-server` on `dcb build`, `dcb up`, or `dcb generate` to download, digest-verify, and stage the VS Code server at `~/.vscode-server/bin/<commit>/` of the remote user (tune with `--vscode-commit`, `--vscode-quality`, `--vscode-platform`, and `--vscode-alpine`).
 
-```sh
-dcb build --workspace-folder . \
-  --image-name example:dev \
-  --vscode-server \
-  --vscode-quality stable
-```
-
-Use `--vscode-commit`, `--vscode-quality` (`stable` or `insider`), `--vscode-platform`, and `--vscode-alpine` when targeting a specific build or musl image.
-
-## Inspect staged build artifacts without building
-
-`dcb build` and `dcb up` remove temporary staged build artifacts after success or failure unless you pass `--keep` (including when using `--work-dir`; on failure, `contextDir` appears in the error JSON only when `--keep` retains it).
-
-To inspect the generated Dockerfile, staged Features, or VS Code server archive directly without running a build:
+`dcb build` and `dcb up` delete temporary staged build files after success or failure unless you pass `--keep`. To inspect staged artifacts directly without building:
 
 ```sh
 dcb generate --workspace-folder . --work-dir ./generated
@@ -88,4 +89,4 @@ dcb features --workspace-folder . --out ./staged-features
 dcb server --out ./server --platform linux/amd64
 ```
 
-Verify the generated Dockerfile path in `dcb generate`'s JSON result (`dockerfile` and `contextDir`), and inspect `features` in `dcb features`'s JSON result.
+Verify that `dcb generate` returns `"outcome":"success"` with the `dockerfile` and `contextDir` paths, and `dcb features` lists the staged entries under `features`.

@@ -10,12 +10,12 @@ Before we start, make sure you have Go 1.27 or later installed, a reachable Dock
 
 ## Initialize a Go module
 
-First we create a separate Go module beside `dcb-demo` and require `github.com/wyrd-company/devcontainer-builder` and the Docker Engine SDK client:
+First, return to the parent directory that holds `dcb-demo` (if you are still inside `dcb-demo`, run `cd ..` first) and create a sibling Go module:
 
 ```sh
+cd ..
 mkdir dcb-embed-demo && cd dcb-embed-demo
 go mod init example.com/dcb-embed-demo
-go get github.com/wyrd-company/devcontainer-builder@latest
 ```
 
 ## Load the configuration, start the container, exec, and clean up
@@ -104,9 +104,16 @@ func main() {
 }
 ```
 
-Passing an empty `LocalEnv` map keeps host environment variables out of variable substitution; passing `nil` writers in `ExecRequest` captures stdout and stderr into `execRes.Stdout` and `execRes.Stderr`. See [Build, host, and projection architecture](build-and-host-architecture.md) for why `pkg/host/docker` takes an explicit Docker client and writers.
+Passing an empty `LocalEnv` map keeps host environment variables out of variable substitution; passing `nil` writers in `ExecRequest` captures stdout and stderr into `execRes.Stdout` and `execRes.Stderr`. See [Build, host, and projection architecture](build-and-host-architecture.md) for how client and environment boundaries work across `dcb`'s Go packages.
 
-## Run the program against the sample workspace
+## Resolve dependencies and run the program
+
+Now we record `github.com/wyrd-company/devcontainer-builder` and its transitive dependencies in `go.mod` and `go.sum`:
+
+```sh
+go get github.com/wyrd-company/devcontainer-builder@latest
+go mod tidy
+```
 
 Now we run our program against the sibling `dcb-demo` workspace:
 

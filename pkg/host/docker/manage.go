@@ -13,12 +13,19 @@ import (
 // Returned by Inspect; sufficient for the most common embedder needs
 // without exposing the full SDK type at the API boundary.
 type ContainerInfo struct {
-	ID         string
-	Image      string
-	Running    bool
-	StartedAt  string
-	CreatedAt  string
-	Labels     map[string]string
+	// ID is the full Docker container ID.
+	ID string
+	// Image is the image ID or reference used by the container.
+	Image string
+	// Running reports whether the container is currently running.
+	Running bool
+	// StartedAt is the RFC3339 timestamp of the container's last start.
+	StartedAt string
+	// CreatedAt is the RFC3339 timestamp when the container was created.
+	CreatedAt string
+	// Labels holds the container's configured labels.
+	Labels map[string]string
+	// WorkingDir is the container's configured working directory.
 	WorkingDir string
 }
 

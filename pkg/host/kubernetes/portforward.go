@@ -12,8 +12,10 @@ import (
 // PortForwardRequest captures the inputs to a single port-forward
 // session. Mirrors `kubectl port-forward pod/<name> LOCAL:REMOTE`.
 type PortForwardRequest struct {
+	// Namespace selects the Pod's Kubernetes namespace, defaulting to the host's configured namespace.
 	Namespace string
-	PodName   string
+	// PodName identifies the target Pod to port-forward to.
+	PodName string
 	// Ports is one or more "LOCAL:REMOTE" specs (e.g. "0:8080" lets
 	// the kernel pick a local port for remote 8080). Same syntax as
 	// kubectl port-forward.
@@ -23,7 +25,8 @@ type PortForwardRequest struct {
 	Addresses []string
 	// Out / ErrOut receive port-forward's startup banners
 	// ("Forwarding from 127.0.0.1:1234 -> 8080"). nil discards both.
-	Out    io.Writer
+	Out io.Writer
+	// ErrOut receives port-forward error and diagnostic messages, discarding when nil.
 	ErrOut io.Writer
 	// Ready, when non-nil, is closed by the forwarder once it's
 	// listening locally. Embedders that need to know when it's safe
@@ -47,7 +50,9 @@ type PortForwardSession struct {
 
 // ForwardedPort is a single mapped port pair.
 type ForwardedPort struct {
-	Local  uint16
+	// Local is the bound local port number.
+	Local uint16
+	// Remote is the target port number on the Pod.
 	Remote uint16
 }
 

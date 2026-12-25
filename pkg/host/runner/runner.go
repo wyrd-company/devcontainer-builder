@@ -28,6 +28,7 @@ import (
 // context cancellation. ProbeUserEnv cancels its exec after the upstream
 // 10-second limit; lifecycle commands use the caller's context without a limit.
 type Execer interface {
+	// Exec executes req inside the target container and returns its output and exit code.
 	Exec(ctx context.Context, req ExecRequest) (*ExecResult, error)
 }
 
@@ -51,17 +52,21 @@ type ExecRequest struct {
 	// Stdin / Stdout / Stderr are forwarded to/from the exec session.
 	// nil stdin sends EOF immediately. nil stdout/stderr signals the
 	// Execer that the runner wants captured output in the result.
-	Stdin  io.Reader
+	Stdin io.Reader
+	// Stdout streams standard output from the command, or captures it into ExecResult when nil.
 	Stdout io.Writer
+	// Stderr streams standard error from the command, or captures it into ExecResult when nil.
 	Stderr io.Writer
 }
 
 // ExecResult reports the outcome.
 type ExecResult struct {
+	// ExitCode is the process exit status returned by the command.
 	ExitCode int
 	// Stdout / Stderr are populated only when the corresponding writer
 	// in the request was nil.
 	Stdout []byte
+	// Stderr holds captured standard error when ExecRequest.Stderr was nil.
 	Stderr []byte
 }
 
@@ -112,20 +117,24 @@ type Options struct {
 	// here under a banner — no interleaving — matching upstream's
 	// printMode='off' behavior.
 	Stdout io.Writer
+	// Stderr is the default writer for lifecycle command standard error.
 	Stderr io.Writer
 }
 
 // PhaseResult reports whether a planned phase executed or was skipped by
 // marker checks.
 type PhaseResult struct {
+	// Phase is the planned lifecycle phase that was evaluated.
 	Phase lifecycle.Phase
-	Ran   bool
+	// Ran reports whether the phase's command executed rather than being skipped by marker checks.
+	Ran bool
 }
 
 // RunResult is the structured result of a lifecycle run.
 type RunResult struct {
 	// Result is the terminal reason; empty if the lifecycle run failed.
 	Result StopReason
+	// Phases records the evaluation and execution outcome for each planned phase in order.
 	Phases []PhaseResult
 	// Dotfiles reports the dotfiles step; a failure there is not an error.
 	Dotfiles DotfilesOutcome

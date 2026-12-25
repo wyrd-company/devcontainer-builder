@@ -38,9 +38,18 @@ tasks:
   docs:captures:
     desc: Regenerate published terminal recordings and screenshots in docs/user/assets with VHS
     cmds:
-      - task: build
+      - mkdir -p bin
+      - |
+        version="$(sed -n 's/^ *version: *//p' docs/user/docs.yml | head -n 1)"
+        go build -ldflags "-X main.Version=${version:-dev}" -o bin/dcb ./cmd/dcb
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/getting-started.tape
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/install.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/build-and-export.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/create-before-start.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/lifecycle-and-secrets.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/workspace-mounts.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/feature-versions.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/package-features.tape
   docs:check:
     desc: Check public Markdown, generated reference freshness, links, assets, and examples
     cmds:

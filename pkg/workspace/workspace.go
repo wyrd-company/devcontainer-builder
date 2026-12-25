@@ -68,7 +68,12 @@ func (o Options) BindConsistency() string {
 
 // Mount is a bind mount from a host folder to a container folder.
 type Mount struct {
-	Source, Target, Consistency string
+	// Source is the host-side directory path to bind mount.
+	Source string
+	// Target is the container-side destination path of the bind mount.
+	Target string
+	// Consistency is the Docker Desktop bind-mount consistency mode, or empty on Linux.
+	Consistency string
 }
 
 // String renders the mount in upstream's devcontainer mount syntax, quoting a

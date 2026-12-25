@@ -1,0 +1,7 @@
+name: dcb-compose-example
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/base:alpine
+    volumes:
+      - .:/workspaces/app:cached
+    command: sleep infinity

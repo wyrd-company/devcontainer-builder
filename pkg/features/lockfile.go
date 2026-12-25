@@ -18,16 +18,23 @@ import (
 // Lockfile records remote features by their original user-supplied identifiers.
 // Local features are omitted, as in upstream devcontainer-lock.json.
 type Lockfile struct {
+	// Features maps each remote feature identifier to its locked resolution entry.
 	Features map[string]LockedFeature `json:"features"`
 }
 
+// LockedFeature records the resolved version, location, integrity digest, and dependencies of one feature.
 type LockedFeature struct {
-	Version   string   `json:"version"`
-	Resolved  string   `json:"resolved"`
-	Integrity string   `json:"integrity"`
+	// Version is the resolved feature version.
+	Version string `json:"version"`
+	// Resolved is the resolved registry reference or tarball URL.
+	Resolved string `json:"resolved"`
+	// Integrity is the SHA-256 digest verifying the resolved artifact.
+	Integrity string `json:"integrity"`
+	// DependsOn lists feature dependencies recorded for this entry.
 	DependsOn []string `json:"dependsOn,omitempty"`
 }
 
+// LockfilePath returns the devcontainer lockfile path corresponding to configPath.
 func LockfilePath(configPath string) string {
 	name := "devcontainer-lock.json"
 	if strings.HasPrefix(filepath.Base(configPath), ".") {
@@ -40,6 +47,7 @@ func LockfilePath(configPath string) string {
 // for the entire command, then Publish only after all command work succeeds.
 // A state belongs to one invocation; concurrent invocations use separate states.
 type LockfileState struct {
+	// Lockfile holds the parsed lockfile loaded from disk, if present.
 	Lockfile *Lockfile
 	path     string
 	old      []byte
@@ -49,6 +57,7 @@ type LockfileState struct {
 	mode     fs.FileMode
 }
 
+// ReadLockfile loads the lockfile beside configPath and returns a state configured for create and frozen modes.
 func ReadLockfile(configPath string, create, frozen bool) (*LockfileState, error) {
 	path, err := filepath.Abs(LockfilePath(configPath))
 	if err != nil {
@@ -115,6 +124,7 @@ func lockfileTarget(path string) (string, error) {
 	}
 }
 
+// GenerateLockfile builds a Lockfile from resolved remote features, omitting local features.
 func GenerateLockfile(resolved []Resolved) *Lockfile {
 	lock := &Lockfile{Features: map[string]LockedFeature{}}
 	for _, f := range resolved {

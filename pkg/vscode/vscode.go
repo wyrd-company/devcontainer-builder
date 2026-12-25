@@ -30,7 +30,9 @@ import (
 type Quality string
 
 const (
-	QualityStable  Quality = "stable"
+	// QualityStable selects the stable VS Code release channel.
+	QualityStable Quality = "stable"
+	// QualityInsider selects the insider VS Code release channel.
 	QualityInsider Quality = "insider"
 )
 
@@ -40,13 +42,17 @@ const (
 type ServerKind string
 
 const (
+	// KindVSCodeServer selects the official VS Code Server distribution.
 	KindVSCodeServer ServerKind = "vscode-server"
 )
 
 // Spec describes the server variant to download.
 type Spec struct {
-	Quality  Quality
-	Kind     ServerKind
+	// Quality selects the VS Code release channel to download, defaulting to QualityStable.
+	Quality Quality
+	// Kind selects the server distribution kind, defaulting to KindVSCodeServer.
+	Kind ServerKind
+	// Platform identifies the target operating system and architecture for the server binary.
 	Platform platform.Platform
 	// Commit, when non-empty, pins the download. When empty, the latest
 	// is queried from the update API.
@@ -83,7 +89,9 @@ type Result struct {
 
 // Downloader resolves and fetches VS Code server tarballs.
 type Downloader struct {
-	HTTP   *http.Client
+	// HTTP is the client used to query the update API and download server tarballs.
+	HTTP *http.Client
+	// Logger receives download progress messages when non-nil.
 	Logger func(format string, args ...any)
 }
 

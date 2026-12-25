@@ -43,6 +43,7 @@ type Options struct {
 	// Stdout / Stderr default to nil (silent). Lifecycle command output
 	// is written to these unless the per-call request overrides.
 	Stdout io.Writer
+	// Stderr is the default writer for lifecycle command standard error unless overridden per call.
 	Stderr io.Writer
 	// Namespace is the default namespace for Up / Inspect / Delete /
 	// Exec when the per-call request leaves it empty. Empty here means

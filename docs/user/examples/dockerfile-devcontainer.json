@@ -2,7 +2,7 @@
   "name": "dcb-dockerfile-example",
   "build": {
     "dockerfile": "Dockerfile",
-    "context": "..",
+    "context": ".",
     "args": {
       "VARIANT": "alpine"
     }

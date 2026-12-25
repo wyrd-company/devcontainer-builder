@@ -15,7 +15,8 @@ import (
 type ExecRequest struct {
 	// TerminalSize sets the initial PTY size [rows, columns] when TTY is true.
 	TerminalSize *[2]uint
-	ContainerID  string
+	// ContainerID identifies the target container.
+	ContainerID string
 	// Cmd is the argv passed to the container. Caller is responsible
 	// for shell wrapping (string lifecycle commands wrap with /bin/sh -c
 	// before reaching here).
@@ -28,22 +29,21 @@ type ExecRequest struct {
 	Env map[string]string
 	// TTY allocates a pseudo-terminal. Required for interactive shells.
 	TTY bool
-	// Stdin / Stdout / Stderr are forwarded to/from the exec session.
-	// Any of them may be nil; nil stdin sends EOF immediately, nil
-	// stdout/stderr discards that stream.
-	Stdin  io.Reader
+	// Stdin provides input to the exec session; nil sends EOF immediately.
+	Stdin io.Reader
+	// Stdout receives standard output from the exec session; nil captures output in ExecResult.
 	Stdout io.Writer
+	// Stderr receives standard error from the exec session; nil captures output in ExecResult.
 	Stderr io.Writer
 }
 
 // ExecResult reports the outcome of a docker exec.
 type ExecResult struct {
+	// ExitCode is the process exit status returned by the container exec.
 	ExitCode int
-	// Stdout / Stderr capture output IF the request did not provide
-	// writers — captured-mode is the default for "did the marker check
-	// succeed?" probes. When the request supplies writers, these are
-	// empty.
+	// Stdout holds captured standard output when ExecRequest.Stdout was nil.
 	Stdout []byte
+	// Stderr holds captured standard error when ExecRequest.Stderr was nil.
 	Stderr []byte
 }
 

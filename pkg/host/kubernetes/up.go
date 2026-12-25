@@ -69,7 +69,8 @@ type UpRequest struct {
 	// Labels and Annotations seed the projected Pod's metadata. The
 	// host adds AnnotationLocalFolder, AnnotationConfigFile, and
 	// LabelLocalFolderHash on top.
-	Labels      map[string]string
+	Labels map[string]string
+	// Annotations seeds custom metadata annotations on the created Pod.
 	Annotations map[string]string
 	// WorkspaceVolumeSource overrides the default HostPath workspace
 	// volume. See pkg/projection/kubernetes.ProjectRequest.
@@ -82,10 +83,15 @@ type UpRequest struct {
 // UpResult so embedders can log "created+started" vs "reused+lifecycle"
 // the same way regardless of host.
 type UpResult struct {
-	Namespace       string
-	Name            string
-	ContainerName   string
-	UID             string
+	// Namespace is the Kubernetes namespace of the Pod.
+	Namespace string
+	// Name is the metadata name of the Pod.
+	Name string
+	// ContainerName is the name of the target container inside the Pod.
+	ContainerName string
+	// UID is the Kubernetes UID of the Pod.
+	UID string
+	// CreatedThisCall reports whether this Up call created a new Pod rather than reusing an existing one.
 	CreatedThisCall bool
 	// PhasesRun lists the lifecycle phases that actually ran (markers
 	// may have skipped some).

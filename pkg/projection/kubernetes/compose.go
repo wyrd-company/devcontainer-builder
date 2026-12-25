@@ -85,11 +85,13 @@ type ComposeProjectRequest struct {
 	Features []features.Resolved
 
 	// Name and Namespace seed metadata.
-	Name      string
+	Name string
+	// Namespace sets metadata.namespace on the projected Kubernetes resources.
 	Namespace string
 
 	// Labels and Annotations seed metadata.
-	Labels      map[string]string
+	Labels map[string]string
+	// Annotations seeds custom metadata annotations on the projected Pod.
 	Annotations map[string]string
 
 	// WorkspaceVolumeSource overrides the workspace volume source.
@@ -123,10 +125,14 @@ type ComposeProjectRequest struct {
 // to resolve. The caller applies them in order (PVCs/ConfigMaps/
 // Secrets first, then the Pod).
 type ComposeProjection struct {
-	Pod                    *corev1.Pod
+	// Pod is the multi-container Kubernetes Pod representing the compose project.
+	Pod *corev1.Pod
+	// PersistentVolumeClaims lists PVCs generated for non-external compose named volumes.
 	PersistentVolumeClaims []*corev1.PersistentVolumeClaim
-	ConfigMaps             []*corev1.ConfigMap
-	Secrets                []*corev1.Secret
+	// ConfigMaps lists ConfigMaps materialized from compose configs.
+	ConfigMaps []*corev1.ConfigMap
+	// Secrets lists Secrets materialized from compose secrets.
+	Secrets []*corev1.Secret
 }
 
 // ProjectCompose translates a compose-mode devcontainer into a

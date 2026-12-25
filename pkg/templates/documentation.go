@@ -12,9 +12,18 @@ import (
 // ProjectFolder directly contains Template folders; use "." for the current folder.
 // Logger receives progress and skipped-entry diagnostics.
 type DocumentationOptions struct {
-	ProjectFolder, GitHubOwner, GitHubRepo string
-	Logger                                 func(format string, args ...any)
-	GitHubOwnerValue, GitHubRepoValue      *DocumentationValue
+	// ProjectFolder is the directory directly containing template folders.
+	ProjectFolder string
+	// GitHubOwner is the GitHub owner name used in generated documentation links.
+	GitHubOwner string
+	// GitHubRepo is the GitHub repository name used in generated documentation links.
+	GitHubRepo string
+	// Logger receives progress and skipped-entry diagnostic messages.
+	Logger func(format string, args ...any)
+	// GitHubOwnerValue defers the GitHub owner value until documentation rendering.
+	GitHubOwnerValue *DocumentationValue
+	// GitHubRepoValue defers the GitHub repository value until documentation rendering.
+	GitHubRepoValue *DocumentationValue
 }
 
 // DocumentationValue retains publication values until rendering uses them.

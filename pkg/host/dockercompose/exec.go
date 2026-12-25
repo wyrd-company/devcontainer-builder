@@ -17,23 +17,35 @@ import (
 type ExecRequest struct {
 	// TerminalSize sets the initial PTY size [rows, columns] when TTY is true.
 	TerminalSize *[2]uint
-	ContainerID  string
-	Cmd          []string
-	User         string
-	WorkDir      string
-	Env          map[string]string
-	TTY          bool
-	Stdin        io.Reader
-	Stdout       io.Writer
-	Stderr       io.Writer
+	// ContainerID identifies the target container.
+	ContainerID string
+	// Cmd is the command and arguments executed inside the container.
+	Cmd []string
+	// User specifies the container user as a name or "<uid>[:<gid>]".
+	User string
+	// WorkDir sets the working directory inside the container.
+	WorkDir string
+	// Env adds environment variables for the exec invocation.
+	Env map[string]string
+	// TTY allocates a pseudo-terminal for the exec session.
+	TTY bool
+	// Stdin provides input to the exec session; nil sends EOF immediately.
+	Stdin io.Reader
+	// Stdout receives standard output from the exec session; nil captures output in ExecResult.
+	Stdout io.Writer
+	// Stderr receives standard error from the exec session; nil captures output in ExecResult.
+	Stderr io.Writer
 }
 
 // ExecResult mirrors docker host's: captured output is returned only
 // when the corresponding writer was nil.
 type ExecResult struct {
+	// ExitCode is the process exit status returned by the container exec.
 	ExitCode int
-	Stdout   []byte
-	Stderr   []byte
+	// Stdout holds captured standard output when ExecRequest.Stdout was nil.
+	Stdout []byte
+	// Stderr holds captured standard error when ExecRequest.Stderr was nil.
+	Stderr []byte
 }
 
 // Exec runs a command inside an existing project container.

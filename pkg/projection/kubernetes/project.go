@@ -96,7 +96,8 @@ type ProjectRequest struct {
 
 	// Labels and Annotations are seeded onto metadata. The package adds
 	// AnnotationLocalFolder and AnnotationConfigFile on top.
-	Labels      map[string]string
+	Labels map[string]string
+	// Annotations seeds custom metadata annotations on the projected Pod.
 	Annotations map[string]string
 
 	// WorkspaceVolumeSource overrides the default workspace volume.
@@ -111,6 +112,7 @@ type ProjectRequest struct {
 // populated; future fields (Service for forwardPorts, PVC for the
 // workspace) will be additive.
 type Projection struct {
+	// Pod is the rendered Kubernetes Pod manifest.
 	Pod *corev1.Pod
 }
 

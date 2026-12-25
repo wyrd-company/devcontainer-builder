@@ -37,6 +37,7 @@ const (
 	WhenAttach
 )
 
+// String returns the human-readable name for w.
 func (w When) String() string {
 	switch w {
 	case WhenOnce:
@@ -54,11 +55,16 @@ func (w When) String() string {
 type Hook string
 
 const (
-	HookOnCreate      Hook = "onCreateCommand"
+	// HookOnCreate identifies the onCreateCommand lifecycle hook.
+	HookOnCreate Hook = "onCreateCommand"
+	// HookUpdateContent identifies the updateContentCommand lifecycle hook.
 	HookUpdateContent Hook = "updateContentCommand"
-	HookPostCreate    Hook = "postCreateCommand"
-	HookPostStart     Hook = "postStartCommand"
-	HookPostAttach    Hook = "postAttachCommand"
+	// HookPostCreate identifies the postCreateCommand lifecycle hook.
+	HookPostCreate Hook = "postCreateCommand"
+	// HookPostStart identifies the postStartCommand lifecycle hook.
+	HookPostStart Hook = "postStartCommand"
+	// HookPostAttach identifies the postAttachCommand lifecycle hook.
+	HookPostAttach Hook = "postAttachCommand"
 )
 
 // Origin records where a command came from, so executors can label log
@@ -74,9 +80,13 @@ type Origin struct {
 // Phase is one logical run of a single command (or set of parallel
 // named commands) for a particular hook.
 type Phase struct {
-	Hook    Hook
-	When    When
-	Origin  Origin
+	// Hook identifies which lifecycle stage this phase belongs to.
+	Hook Hook
+	// When specifies how often the phase runs across container lifetimes.
+	When When
+	// Origin identifies whether the command came from devcontainer.json or a feature.
+	Origin Origin
+	// Command holds the lifecycle command to execute for this phase.
 	Command spec.Command
 }
 

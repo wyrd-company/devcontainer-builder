@@ -56,9 +56,9 @@ type Options struct {
 	TerminalSize *[2]uint
 	// Logger receives informational messages. nil discards.
 	Logger func(format string, args ...any)
-	// Stdout / Stderr default to nil. Lifecycle command output goes
-	// here unless the per-call request supplies its own writers.
+	// Stdout receives lifecycle command standard output unless overridden per call (nil discards).
 	Stdout io.Writer
+	// Stderr receives lifecycle command standard error unless overridden per call (nil discards).
 	Stderr io.Writer
 	// StopTimeout bounds graceful shutdown. Defaults to 10s.
 	StopTimeout time.Duration

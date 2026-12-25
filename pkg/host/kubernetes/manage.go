@@ -15,19 +15,32 @@ import (
 // Inspect; sufficient for the most common embedder needs without
 // forcing them to import corev1 just to ask "is it running?".
 type PodInfo struct {
-	Namespace     string
-	Name          string
-	UID           string
-	NodeName      string
-	Phase         corev1.PodPhase
-	PodIP         string
-	Ready         bool
-	StartedAt     string
-	CreatedAt     string
-	Labels        map[string]string
-	Annotations   map[string]string
+	// Namespace is the Kubernetes namespace containing the Pod.
+	Namespace string
+	// Name is the Pod's metadata name.
+	Name string
+	// UID is the Pod's unique Kubernetes identifier.
+	UID string
+	// NodeName is the cluster node on which the Pod is scheduled.
+	NodeName string
+	// Phase is the Pod's current lifecycle phase.
+	Phase corev1.PodPhase
+	// PodIP is the IP address allocated to the Pod.
+	PodIP string
+	// Ready reports whether the target container's status is ready.
+	Ready bool
+	// StartedAt is the RFC3339Nano timestamp when the Pod started, if available.
+	StartedAt string
+	// CreatedAt is the RFC3339Nano timestamp when the Pod was created.
+	CreatedAt string
+	// Labels is a copy of the Pod's metadata labels.
+	Labels map[string]string
+	// Annotations is a copy of the Pod's metadata annotations.
+	Annotations map[string]string
+	// ContainerName is the name of the Pod's primary container.
 	ContainerName string
-	Image         string
+	// Image is the container image reference of the Pod's primary container.
+	Image string
 }
 
 // Inspect returns the current state of the devcontainer for the given

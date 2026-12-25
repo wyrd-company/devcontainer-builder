@@ -16,8 +16,10 @@ import (
 // Mirrors pkg/host/docker.ExecRequest so embedders that already use
 // the docker host don't need a separate vocabulary for kubernetes.
 type ExecRequest struct {
+	// Namespace selects the Pod's Kubernetes namespace, defaulting to the host's configured namespace.
 	Namespace string
-	PodName   string
+	// PodName identifies the target Pod to execute inside.
+	PodName string
 	// ContainerName picks a container in the pod. Empty means the
 	// pod's first container — matches `kubectl exec`'s default.
 	ContainerName string
@@ -28,7 +30,8 @@ type ExecRequest struct {
 	// (kubectl exec doesn't take -u or --workdir), so they're
 	// translated into a `cd <workdir>; exec setpriv ... or su -c
 	// ...` shell wrapper. Empty values are no-ops.
-	User    string
+	User string
+	// WorkDir sets the working directory inside the container via a shell wrapper when non-empty.
 	WorkDir string
 	// Env is layered on top of the container's environment for this
 	// exec via a leading `env K=V K=V <cmd>`. Empty is a no-op.
@@ -38,8 +41,10 @@ type ExecRequest struct {
 	// Stdin / Stdout / Stderr are forwarded to/from the exec session.
 	// Any of them may be nil; nil stdin sends EOF immediately, nil
 	// stdout/stderr captures into the returned ExecResult.
-	Stdin  io.Reader
+	Stdin io.Reader
+	// Stdout receives standard output from the exec session, or captures into ExecResult when nil.
 	Stdout io.Writer
+	// Stderr receives standard error from the exec session, or captures into ExecResult when nil.
 	Stderr io.Writer
 }
 
@@ -51,8 +56,10 @@ type ExecResult struct {
 	// non-zero". For matching docker semantics we return ExitCode = 1
 	// in that case.
 	ExitCode int
-	Stdout   []byte
-	Stderr   []byte
+	// Stdout holds captured standard output when ExecRequest.Stdout was nil.
+	Stdout []byte
+	// Stderr holds captured standard error when ExecRequest.Stderr was nil.
+	Stderr []byte
 }
 
 // Exec runs a command inside an existing pod and waits for it to

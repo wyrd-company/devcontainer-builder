@@ -16,6 +16,7 @@ import (
 
 // BuildServiceImagesInputs feeds BuildServiceImages.
 type BuildServiceImagesInputs struct {
+	// OmitSyntaxDirective ignores authored Dockerfile syntax directives during service image builds.
 	OmitSyntaxDirective bool
 	// Project is the loaded compose project. Required.
 	Project *types.Project
@@ -48,9 +49,9 @@ type BuildServiceImagesInputs struct {
 	RegistryAuth buildkit.RegistryAuth
 	// Progress one of "auto" | "plain" | "tty" | "rawjson".
 	Progress string
-	// Stdout / Stderr receive build output. nil means os.Stdout /
-	// os.Stderr; pass io.Discard to silence.
+	// Stdout receives build standard output (nil defaults to os.Stdout; pass io.Discard to silence).
 	Stdout io.Writer
+	// Stderr receives build standard error (nil defaults to os.Stderr; pass io.Discard to silence).
 	Stderr io.Writer
 	// Logger receives informational messages.
 	Logger func(format string, args ...any)

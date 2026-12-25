@@ -21,7 +21,10 @@ import (
 // PackageOptions selects local Feature sources and the packaging destination.
 // Empty Target and OutputDir mean the current folder and ./output, respectively.
 type PackageOptions struct {
-	Target, OutputDir string
+	// Target is the feature or collection directory to package (defaults to ".").
+	Target string
+	// OutputDir is the destination directory for packaged archives and metadata (defaults to "./output").
+	OutputDir string
 	// ForceCleanOutputDir removes an existing output directory before packaging.
 	ForceCleanOutputDir bool
 }
@@ -29,9 +32,12 @@ type PackageOptions struct {
 // Collection is the devcontainer-collection.json written by Package. Raw Feature
 // metadata retains properties that this library does not otherwise interpret.
 type Collection struct {
+	// SourceInformation identifies the tool metadata emitted in the collection manifest.
 	SourceInformation struct {
+		// Source is the collection producer identifier.
 		Source string `json:"source"`
 	} `json:"sourceInformation"`
+	// Features holds the raw devcontainer-feature.json entries included in the collection.
 	Features []json.RawMessage `json:"features"`
 }
 

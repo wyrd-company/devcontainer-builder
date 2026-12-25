@@ -4,7 +4,7 @@ product: dcb
 order: 12
 ---
 
-Use these integration recipes to embed `dcb`'s Go packages in a service, CLI, or Kubernetes operator. Every host package accepts its Engine or Kubernetes client from the caller, never reads `DOCKER_HOST` or `KUBECONFIG` directly, and writes nothing unless given writers. Look up full signatures in [Go libraries](go-library.md).
+Use these integration recipes to embed `dcb`'s Go packages in a service, CLI, or Kubernetes operator. Supply explicit clients, `RegistryAuth`, `LocalEnv`, and writers wherever you want isolation from process environment defaults (see [Build, host, and projection architecture](build-and-host-architecture.md#explicit-inputs-and-process-environment-fallbacks)). Look up full signatures in [Go libraries](go-library.md).
 
 ## Validate configurations and build images
 
@@ -23,8 +23,8 @@ res, err := builder.New().Build(ctx, builder.Options{
 })
 ```
 
-- Set `Options.Docker` to reuse an existing Docker Engine client, or `Options.BuildKitAddress` for a standalone BuildKit daemon.
-- `Options.LocalEnv` supplies `${localEnv:...}` values (a `nil` map supplies an empty environment; the builder never reads `os.Environ`). `Options.Substitution` supplies container workspace and identity context.
+- Set `Options.Docker` to supply an explicit Engine client (otherwise `builder` falls back to `DOCKER_*` via `dockerclient.FromEnv`), and `Options.BuildKitAddress` to target a standalone BuildKit daemon (otherwise empty falls back to `BUILDKIT_HOST`, then the daemon's built-in BuildKit).
+- `Options.LocalEnv` supplies `${localEnv:...}` values (a `nil` map supplies an empty environment; `builder` never reads `os.Environ()` for variable substitution). `Options.Substitution` supplies container workspace and identity context.
 - Set `Options.Labels` for image labels that take precedence over `build.options --label`, and `Options.BuildArgs` for arguments that apply after `build.args` and `build.options --build-arg`.
 
 ## Run Docker and Compose hosts
@@ -98,9 +98,11 @@ pj, err := kubernetes.Project(kubernetes.ProjectRequest{
 	Image:          "registry.example.com/team/dev:1.0",
 	Name:           "dev",
 	Namespace:      "default",
+	LocalEnv:       map[string]string{},
 })
 ```
 
+- Pass a non-nil `LocalEnv` map (such as `map[string]string{}`) to disable host environment lookup for bare `runArgs -e KEY` entries.
 - For image-source projection with `overrideCommand: false` or unset `runArgs` environment keys, pass the built image's native OCI configuration in `ProjectRequest.ImageConfig` (or `host/kubernetes.UpRequest.ImageConfig`).
 - For `ProjectCompose`, pass `ComposeProjectRequest.PrimaryImageConfig` when image command fallback or unset service environment checking is needed, and `ComposeProjectRequest.SidecarImageConfigs` keyed by service name for sidecars.
 - Unsupported `runArgs` flags (such as `--rm=true` or enabled `--init`) return errors rather than being silently dropped.

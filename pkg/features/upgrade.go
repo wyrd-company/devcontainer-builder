@@ -21,9 +21,16 @@ import (
 // lockfile write. Like upstream it still updates a requested config requirement
 // and refreshes an existing lockfile during resolution.
 type UpgradeOptions struct {
-	Workspace, ConfigPath  string
-	Feature, TargetVersion string
-	DryRun                 bool
+	// Workspace is the project workspace directory containing the devcontainer configuration.
+	Workspace string
+	// ConfigPath overrides the path to the devcontainer.json file to upgrade.
+	ConfigPath string
+	// Feature identifies a specific feature whose version requirement should be updated.
+	Feature string
+	// TargetVersion is the target version string to apply to Feature.
+	TargetVersion string
+	// DryRun returns the generated lockfile bytes without writing the lockfile to disk.
+	DryRun bool
 }
 
 // ValidateUpgradeOptions checks the paired version flags before any file writes.

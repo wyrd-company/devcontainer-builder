@@ -12,7 +12,10 @@ import (
 // Bind is an existing container's bind mount: the host source and the
 // container destination, as the Engine reports them.
 type Bind struct {
-	Source, Destination string
+	// Source is the host-side directory path of the bind mount.
+	Source string
+	// Destination is the container-side mount path of the bind mount.
+	Destination string
 }
 
 // MountedFolder returns the container folder at which an existing container

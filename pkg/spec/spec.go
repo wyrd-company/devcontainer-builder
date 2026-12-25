@@ -206,6 +206,7 @@ func (c *Command) UnmarshalJSON(data []byte) error {
 // the devcontainer spec allows for dockerComposeFile and build.cacheFrom.
 type StringOrSlice []string
 
+// UnmarshalJSON decodes either a JSON string or a JSON array of strings into s.
 func (s *StringOrSlice) UnmarshalJSON(data []byte) error {
 	if len(data) == 0 || string(data) == "null" {
 		return nil
@@ -232,10 +233,13 @@ func (s *StringOrSlice) UnmarshalJSON(data []byte) error {
 // OrderedMap preserves insertion order while still decoding JSON object
 // payloads. It's used for `features`, where install order can matter.
 type OrderedMap struct {
-	Keys   []string
+	// Keys preserves the decoded JSON object keys in insertion order.
+	Keys []string
+	// Values maps each key to its raw JSON payload.
 	Values map[string]json.RawMessage
 }
 
+// UnmarshalJSON decodes a JSON object while recording key insertion order.
 func (m *OrderedMap) UnmarshalJSON(data []byte) error {
 	if len(data) == 0 || string(data) == "null" {
 		return nil
@@ -268,6 +272,7 @@ func (m *OrderedMap) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// Len returns the number of entries in m.
 func (m OrderedMap) Len() int { return len(m.Keys) }
 
 // Load reads and parses a devcontainer.json file (with JSONC support).
@@ -303,6 +308,7 @@ const (
 	ModeCompose
 )
 
+// String returns the human-readable name for m.
 func (m Mode) String() string {
 	switch m {
 	case ModeSingle:

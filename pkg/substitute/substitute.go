@@ -52,7 +52,9 @@ type Context struct {
 // ContainerContext is the second-phase context, available once the
 // container exists and its environment can be observed.
 type ContainerContext struct {
-	Platform     string
+	// Platform is the target OS used for case-insensitive env-var lookups on Windows, defaulting to runtime.GOOS.
+	Platform string
+	// ContainerEnv holds the observed container environment variables for ${containerEnv:VAR} substitution.
 	ContainerEnv map[string]string
 }
 

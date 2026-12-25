@@ -19,6 +19,7 @@ import (
 
 // CredentialSource supplies the credentials for a registry host.
 type CredentialSource interface {
+	// Credentials returns the authentication credentials for the given registry host.
 	Credentials(host string) (registryauth.Credentials, error)
 }
 

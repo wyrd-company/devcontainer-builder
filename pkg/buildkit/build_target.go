@@ -18,8 +18,11 @@ import (
 type DevcontainerStage int
 
 const (
+	// FinalStage selects the complete generated devcontainer build stage.
 	FinalStage DevcontainerStage = iota
+	// AuthoredStage selects the authored upstream Dockerfile stage without devcontainer overlays.
 	AuthoredStage
+	// NormalizeStage selects the intermediate stage that prepares feature user environment files without installing features.
 	NormalizeStage
 )
 
