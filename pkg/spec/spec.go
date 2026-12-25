@@ -18,45 +18,84 @@ import (
 // The full spec is much larger; unknown fields are preserved through Raw so
 // callers can pass data through to downstream tooling untouched.
 type DevContainer struct {
-	WaitFor              string         `json:"waitFor,omitempty"`
-	UserEnvProbe         string         `json:"userEnvProbe,omitempty"`
-	PortsAttributes      map[string]any `json:"portsAttributes,omitempty"`
+	// WaitFor names the lifecycle hook to wait for when --skip-non-blocking-commands is set (default: updateContentCommand).
+	WaitFor string `json:"waitFor,omitempty"`
+	// UserEnvProbe sets the shell mode used to probe the container user's environment (none, interactiveShell, loginShell, or loginInteractiveShell).
+	UserEnvProbe string `json:"userEnvProbe,omitempty"`
+	// PortsAttributes defines per-port metadata attributes keyed by port or port range.
+	PortsAttributes map[string]any `json:"portsAttributes,omitempty"`
+	// OtherPortsAttributes defines fallback metadata attributes for ports not listed in portsAttributes.
 	OtherPortsAttributes map[string]any `json:"otherPortsAttributes,omitempty"`
-	HostRequirements     map[string]any `json:"hostRequirements,omitempty"`
-	Name                 string         `json:"name,omitempty"`
-	Image                string         `json:"image,omitempty"`
-	Dockerfile           string         `json:"dockerFile,omitempty"`
-	Context              string         `json:"context,omitempty"`
-	Build                *Build         `json:"build,omitempty"`
-	DockerComposeFile    StringOrSlice  `json:"dockerComposeFile,omitzero"`
-	Service              string         `json:"service,omitempty"`
-	RunServices          []string       `json:"runServices,omitempty"`
-	ShutdownAction       string         `json:"shutdownAction,omitempty"`
-	OverrideCommand      *bool          `json:"overrideCommand,omitempty"`
-	Features             OrderedMap     `json:"features,omitempty"`
-	OverrideFeature      []string       `json:"overrideFeatureInstallOrder,omitempty"`
-	RemoteUser           string         `json:"remoteUser,omitempty"`
-	ContainerUser        string         `json:"containerUser,omitempty"`
-	UpdateRemoteEnv      map[string]any `json:"remoteEnv,omitempty"`
-	ContainerEnv         map[string]any `json:"containerEnv,omitempty"`
-	WorkspaceFolder      string         `json:"workspaceFolder,omitempty"`
-	WorkspaceMount       string         `json:"workspaceMount,omitempty"`
-	Mounts               []any          `json:"mounts,omitempty"`
-	ForwardPorts         []any          `json:"forwardPorts,omitempty"`
-	AppPort              any            `json:"appPort,omitempty"`
-	UpdateRemoteUserUID  *bool          `json:"updateRemoteUserUID,omitempty"`
-	Initialize           Command        `json:"initializeCommand,omitempty"`
-	OnCreate             Command        `json:"onCreateCommand,omitempty"`
-	UpdateContent        Command        `json:"updateContentCommand,omitempty"`
-	PostCreate           Command        `json:"postCreateCommand,omitempty"`
-	PostStart            Command        `json:"postStartCommand,omitempty"`
-	PostAttach           Command        `json:"postAttachCommand,omitempty"`
-	Init                 *bool          `json:"init,omitempty"`
-	Privileged           *bool          `json:"privileged,omitempty"`
-	CapAdd               []string       `json:"capAdd,omitempty"`
-	SecurityOpt          []string       `json:"securityOpt,omitempty"`
-	RunArgs              []string       `json:"runArgs,omitempty"`
-	Customizations       map[string]any `json:"customizations,omitempty"`
+	// HostRequirements declares minimum CPU, memory, storage, and GPU requirements for the host.
+	HostRequirements map[string]any `json:"hostRequirements,omitempty"`
+	// Name is a human-readable name for the dev container configuration.
+	Name string `json:"name,omitempty"`
+	// Image selects a prebuilt container image for single-container mode.
+	Image string `json:"image,omitempty"`
+	// Dockerfile is the top-level legacy path to a Dockerfile relative to devcontainer.json.
+	Dockerfile string `json:"dockerFile,omitempty"`
+	// Context is the top-level legacy build context path relative to devcontainer.json.
+	Context string `json:"context,omitempty"`
+	// Build configures a Dockerfile build for single-container mode.
+	Build *Build `json:"build,omitempty"`
+	// DockerComposeFile selects one or more Docker Compose files relative to devcontainer.json, or an empty array for workspace discovery.
+	DockerComposeFile StringOrSlice `json:"dockerComposeFile,omitzero"`
+	// Service selects the primary Docker Compose service that runs dev container lifecycle commands.
+	Service string `json:"service,omitempty"`
+	// RunServices limits which Docker Compose services start in addition to the primary service and its dependencies.
+	RunServices []string `json:"runServices,omitempty"`
+	// ShutdownAction records the intended shutdown behavior (none, stopContainer in single-container mode, or stopCompose in Compose mode).
+	ShutdownAction string `json:"shutdownAction,omitempty"`
+	// OverrideCommand overrides the image or service command with a keepalive loop (defaults to true in single-container mode and false in Compose mode).
+	OverrideCommand *bool `json:"overrideCommand,omitempty"`
+	// Features maps OCI references or local paths to Dev Container Feature option objects, installed as separate cached build steps.
+	Features OrderedMap `json:"features,omitempty"`
+	// OverrideFeature prioritizes specific Feature identifiers ahead of the default dependency installation order.
+	OverrideFeature []string `json:"overrideFeatureInstallOrder,omitempty"`
+	// RemoteUser selects the container user for lifecycle commands and dcb exec (defaults to the container user).
+	RemoteUser string `json:"remoteUser,omitempty"`
+	// ContainerUser selects the container user for PID 1 and Feature entrypoints (defaults to Compose user, image USER, or root).
+	ContainerUser string `json:"containerUser,omitempty"`
+	// UpdateRemoteEnv sets environment variables for lifecycle commands and dcb exec (values must be strings or null).
+	UpdateRemoteEnv map[string]any `json:"remoteEnv,omitempty"`
+	// ContainerEnv sets environment variables on the container itself (values must be strings).
+	ContainerEnv map[string]any `json:"containerEnv,omitempty"`
+	// WorkspaceFolder sets the working directory inside the container for lifecycle commands and dcb exec (defaults to /workspaces/<name> in single-container mode or / in Compose mode).
+	WorkspaceFolder string `json:"workspaceFolder,omitempty"`
+	// WorkspaceMount overrides the default workspace bind mount in single-container mode; an explicitly empty string disables the default mount.
+	WorkspaceMount string `json:"workspaceMount,omitempty"`
+	// Mounts adds extra bind, volume, or tmpfs mounts as Docker CSV strings or upstream mount objects with type, source, and target.
+	Mounts []any `json:"mounts,omitempty"`
+	// ForwardPorts lists ports intended for editor port forwarding (not published by dcb, matching upstream).
+	ForwardPorts []any `json:"forwardPorts,omitempty"`
+	// AppPort publishes ports from the container; numeric values bind to 127.0.0.1 and strings use Docker publish syntax.
+	AppPort any `json:"appPort,omitempty"`
+	// UpdateRemoteUserUID controls whether dcb up remaps a non-root remoteUser's UID and GID to match the local host user.
+	UpdateRemoteUserUID *bool `json:"updateRemoteUserUID,omitempty"`
+	// Initialize runs on the host in the local workspace folder on every dcb up before image build or container startup.
+	Initialize Command `json:"initializeCommand,omitempty"`
+	// OnCreate runs in the container once on initial container creation.
+	OnCreate Command `json:"onCreateCommand,omitempty"`
+	// UpdateContent runs in the container after onCreateCommand and reruns under dcb up --prebuild.
+	UpdateContent Command `json:"updateContentCommand,omitempty"`
+	// PostCreate runs in the container once after updateContentCommand and before dotfiles installation.
+	PostCreate Command `json:"postCreateCommand,omitempty"`
+	// PostStart runs in the container after each container start, including the first.
+	PostStart Command `json:"postStartCommand,omitempty"`
+	// PostAttach runs in the container on each attach unless --skip-post-attach is set.
+	PostAttach Command `json:"postAttachCommand,omitempty"`
+	// Init runs an init process inside the container when true.
+	Init *bool `json:"init,omitempty"`
+	// Privileged starts the container in privileged mode when true.
+	Privileged *bool `json:"privileged,omitempty"`
+	// CapAdd adds Linux kernel capabilities to the container.
+	CapAdd []string `json:"capAdd,omitempty"`
+	// SecurityOpt sets container security options such as seccomp or apparmor profiles.
+	SecurityOpt []string `json:"securityOpt,omitempty"`
+	// RunArgs passes Docker run flags that dcb translates to Docker Engine API or Kubernetes Pod settings.
+	RunArgs []string `json:"runArgs,omitempty"`
+	// Customizations stores tool-specific metadata preserved in devcontainer.metadata and merged configuration results.
+	Customizations map[string]any `json:"customizations,omitempty"`
 
 	// Path is the on-disk location the spec was loaded from. Not part of
 	// the JSON document itself.
@@ -82,12 +121,18 @@ func (dc *DevContainer) DeclaresWorkspaceMount() bool {
 
 // Build models the inline build object inside devcontainer.json.
 type Build struct {
-	Dockerfile string            `json:"dockerfile,omitempty"`
-	Context    string            `json:"context,omitempty"`
-	Args       map[string]string `json:"args,omitempty"`
-	Target     string            `json:"target,omitempty"`
-	CacheFrom  StringOrSlice     `json:"cacheFrom,omitempty"`
-	Options    []string          `json:"options,omitempty"`
+	// Dockerfile is the path to the Dockerfile relative to devcontainer.json.
+	Dockerfile string `json:"dockerfile,omitempty"`
+	// Context is the build context directory relative to devcontainer.json (defaults to the Dockerfile's directory).
+	Context string `json:"context,omitempty"`
+	// Args supplies Dockerfile ARG key-value pairs for the build.
+	Args map[string]string `json:"args,omitempty"`
+	// Target selects a named stage from a multi-stage Dockerfile.
+	Target string `json:"target,omitempty"`
+	// CacheFrom supplies one or more BuildKit cache import specifications or image references.
+	CacheFrom StringOrSlice `json:"cacheFrom,omitempty"`
+	// Options passes supported Docker build flags to native BuildKit controls.
+	Options []string `json:"options,omitempty"`
 }
 
 // Command models the three forms a devcontainer lifecycle command can
