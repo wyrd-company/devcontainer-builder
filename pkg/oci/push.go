@@ -29,7 +29,10 @@ var PushRetryDelay = 2 * time.Second
 func (c *Client) PushArtifact(ctx context.Context, ref Reference, manifest []byte, blobs [][]byte, tags []string) (string, error) {
 	digest := sha256Digest(manifest)
 	ref.Tag, ref.Digest = "", digest
-	if _, _, err := c.ReadArtifact(ref); err != nil {
+	if _, _, err := c.readArtifact(ctx, ref); err != nil {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
 		for _, blob := range blobs {
 			if err := c.pushBlob(ctx, ref, blob); err != nil {
 				return "", err

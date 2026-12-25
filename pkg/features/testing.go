@@ -102,9 +102,7 @@ func Test(ctx context.Context, opts TestOptions) error {
 		return err
 	}
 	if !opts.PreserveTestContainers {
-		if err := run.cleanup(ctx); err != nil {
-			return err
-		}
+		run.cleanup(ctx)
 	}
 	return run.report()
 }
@@ -302,7 +300,9 @@ func (r *testRun) duplicate(ctx context.Context, folder, name string) error {
 		var value json.RawMessage
 		switch option.Type {
 		case "boolean":
-			value = infoJSON(string(option.Default) != "true")
+			var fallback any
+			_ = json.Unmarshal(option.Default, &fallback)
+			value = infoJSON(!reportTruthy(fallback))
 		case "string":
 			// Enum wins when an option has both.
 			for _, values := range [][]json.RawMessage{option.Proposals, option.Enum} {
@@ -408,6 +408,7 @@ func (r *testRun) defaultProject(ctx context.Context, names []string) (string, e
 	var features, fields []infoField
 	for _, name := range names {
 		if err := r.copyFeature(ctx, name, filepath.Join(config, name)); err != nil {
+			_ = os.RemoveAll(workspace)
 			return "", err
 		}
 		features = append(features, infoField{"./" + name, json.RawMessage(`{}`)})
@@ -514,23 +515,25 @@ func openPermissions(folder string) {
 	})
 }
 
-func (r *testRun) cleanup(ctx context.Context) error {
+// cleanup reports what it cannot remove and goes on, so that the report always
+// follows.
+func (r *testRun) cleanup(ctx context.Context) {
 	ids, err := r.Host.Containers(ctx)
 	if err != nil {
-		return err
+		r.log(logError, "[-]", "Failed to list the test containers: %s", err)
+	} else {
+		r.log(logInfo, "🧹", "Cleaning up %d test containers...", len(ids))
 	}
-	r.log(logInfo, "🧹", "Cleaning up %d test containers...", len(ids))
 	for _, id := range ids {
 		r.log(logInfo, "🧹", "Removing container %s...", id)
 		if err := r.Host.Remove(ctx, id); err != nil {
-			return err
+			r.log(logError, "[-]", "Failed to remove container %s: %s", id, err)
 		}
 	}
 	for _, workspace := range r.workspaces {
 		// Files that the container's root created there can remain.
 		_ = os.RemoveAll(workspace)
 	}
-	return nil
 }
 
 func (r *testRun) report() error {

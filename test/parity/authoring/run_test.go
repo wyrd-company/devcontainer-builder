@@ -38,6 +38,7 @@ func TestRunRefusals(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := collection(t)
+			t.Setenv("TMPDIR", t.TempDir())
 			if err := errors.Join(
 				os.WriteFile(filepath.Join(dir, "test", "greet", "scenarios.json"), []byte(`{"unwritten": {"image": "debian:12-slim", "features": {}}}`), 0o644),
 				os.WriteFile(filepath.Join(dir, "test", "color", "scenarios.json"), []byte(`{"bare": {"image": "debian:12-slim"}}`), 0o644),

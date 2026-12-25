@@ -144,7 +144,7 @@ func publishReference(opts PublishOptions, id string) (oci.Reference, error) {
 
 func publishFeature(ctx context.Context, client *oci.Client, opts PublishOptions, ref oci.Reference, version string, meta json.RawMessage, archive []byte, title string) (PublishedFeature, error) {
 	name := ref.Registry + "/" + ref.Repository
-	existing, err := client.PublishedTags(ref)
+	existing, err := client.PublishedTagsContext(ctx, ref)
 	if err != nil {
 		return PublishedFeature{}, fmt.Errorf("listing the published versions of %s: %w", name, err)
 	}

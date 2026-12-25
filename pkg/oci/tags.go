@@ -4,6 +4,7 @@
 package oci
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,7 +20,12 @@ var ErrTagListShape = errors.New("published tags must be an array")
 // authentication. A missing repository has no tags. Pagination is intentionally
 // not followed, matching upstream collection discovery.
 func (c *Client) PublishedTags(ref Reference) ([]string, error) {
-	req, err := http.NewRequest(http.MethodGet, registryURL(ref, "tags/list"), nil)
+	return c.PublishedTagsContext(context.Background(), ref)
+}
+
+// PublishedTagsContext is PublishedTags with a context that can cancel it.
+func (c *Client) PublishedTagsContext(ctx context.Context, ref Reference) ([]string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, registryURL(ref, "tags/list"), nil)
 	if err != nil {
 		return nil, err
 	}

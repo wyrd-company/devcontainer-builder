@@ -1,11 +1,14 @@
 package oci
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"io"
 	"log"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -32,9 +35,10 @@ func pushTarget(t *testing.T, middle func(next http.Handler) http.Handler) (*Cli
 	return client, Reference{Registry: strings.TrimPrefix(srv.URL, "https://"), Repository: "example/sample"}, requests
 }
 
-func sampleArtifact() (manifest, layer []byte) {
-	layer = []byte("layer")
-	return []byte(`{"schemaVersion":2,"mediaType":"` + mediaTypeOCIManifest + `","config":{"mediaType":"application/vnd.devcontainers","digest":"` + sha256Digest([]byte("{}")) + `","size":2},"layers":[{"mediaType":"application/vnd.devcontainers.layer.v1+tar","digest":"` + sha256Digest(layer) + `","size":5}]}`), layer
+func sampleArtifact() (manifest, layer []byte) { return artifact([]byte("layer")) }
+
+func artifact(layer []byte) ([]byte, []byte) {
+	return []byte(`{"schemaVersion":2,"mediaType":"` + mediaTypeOCIManifest + `","config":{"mediaType":"application/vnd.devcontainers","digest":"` + sha256Digest([]byte("{}")) + `","size":2},"layers":[{"mediaType":"application/vnd.devcontainers.layer.v1+tar","digest":"` + sha256Digest(layer) + `","size":` + strconv.Itoa(len(layer)) + `}]}`), layer
 }
 
 func TestPushArtifactUploadsOnce(t *testing.T) {
@@ -88,9 +92,27 @@ func TestPushArtifactAuthenticatesUploads(t *testing.T) {
 		})
 	})
 	client.Auth = registryauth.Static{ref.Registry: {Username: "ada", Password: "secret"}}
-	manifest, layer := sampleArtifact()
+	// Go's transport replays a small body itself.
+	manifest, layer := artifact(bytes.Repeat([]byte("x"), 8<<20))
 	if _, err := client.PushArtifact(context.Background(), ref, manifest, [][]byte{[]byte("{}"), layer}, []string{"1"}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestPushArtifactStopsWithItsContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	client, ref, _ := pushTarget(t, func(http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			cancel()
+			<-r.Context().Done()
+		})
+	})
+	manifest, layer := sampleArtifact()
+	if _, err := client.PushArtifact(ctx, ref, manifest, [][]byte{layer}, []string{"1"}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("push: %v", err)
+	}
+	if _, err := client.PublishedTagsContext(ctx, ref); err == nil {
+		t.Fatal("the tag list ignores its context")
 	}
 }
 

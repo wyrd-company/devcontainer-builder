@@ -15,6 +15,7 @@ import (
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/filters"
+	dockerclient "github.com/docker/docker/client"
 	"github.com/spf13/cobra"
 	"github.com/wyrd-company/devcontainer-builder/pkg/features"
 	"golang.org/x/term"
@@ -149,5 +150,9 @@ func (h *featureTestHost) Remove(ctx context.Context, id string) error {
 		return err
 	}
 	defer cli.Close()
-	return cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: true, RemoveVolumes: true})
+	err = cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: true, RemoveVolumes: true})
+	if dockerclient.IsErrNotFound(err) {
+		return nil // Another run's cleanup removed it.
+	}
+	return err
 }

@@ -23,6 +23,9 @@ func (a *application) featuresPublishCommand() *cobra.Command {
 	cmd.Flags().StringVarP(&opts.Namespace, "namespace", "n", "", "Collection namespace, such as <owner>/<repo> (required)")
 	_ = cmd.MarkFlagRequired("namespace")
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		if opts.Registry == "" {
+			return usageError("--registry must not be empty")
+		}
 		a.exportStdout = true
 		opts.Target, opts.Logger = args[0], a.logf
 		client := oci.NewClient().WithAuth(registryauth.Collections{Store: registryauth.FromEnvironment()})

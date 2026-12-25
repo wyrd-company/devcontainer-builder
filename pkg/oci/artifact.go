@@ -4,6 +4,7 @@
 package oci
 
 import (
+	"context"
 	"crypto/sha256"
 	"fmt"
 	"io"
@@ -14,11 +15,15 @@ import (
 // ReadArtifact returns the original manifest bytes and canonical registry digest.
 // A digest reference verifies the bytes even when the registry supplies a header.
 func (c *Client) ReadArtifact(ref Reference) ([]byte, string, error) {
+	return c.readArtifact(context.Background(), ref)
+}
+
+func (c *Client) readArtifact(ctx context.Context, ref Reference) ([]byte, string, error) {
 	target := manifestURL(ref)
 	if strings.HasPrefix(ref.Registry, "localhost:") || ref.Registry == "localhost" {
 		target = strings.Replace(target, "https:", "http:", 1)
 	}
-	req, err := http.NewRequest(http.MethodGet, target, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
 		return nil, "", err
 	}

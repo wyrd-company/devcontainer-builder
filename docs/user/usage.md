@@ -172,8 +172,9 @@ lifecycle command leaves the existing lockfile unchanged.
 
 ## Results
 
-Commands other than `outdated` write exactly one JSON object on one line to
-stdout, except
+Commands other than `outdated`, `upgrade`, `features info`,
+`features resolve-dependencies`, `features test`, and `features publish` write
+exactly one JSON object on one line to stdout, except
 help, a valid `exec` invocation, and archive exports to stdout (see
 [Build exporters](#build-exporters)). An invalid invocation, including one of
 `exec`, writes a JSON error result and exits with `2`. The `outcome` field is
@@ -634,7 +635,9 @@ usual `dcb` result. A skipped Feature has an empty object:
 ```
 
 Progress and errors go to stderr. A failure exits `1` with no output on stdout and
-can leave earlier Features published; run the command again to continue.
+can leave earlier Features published. A repeated run publishes the rest, but it
+skips a version whose own tag was already written, also when its `latest` tag or
+legacy IDs are missing. Publish a new version to repair those.
 
 Credentials come from `DEVCONTAINERS_OCI_AUTH` (`registry|user|token` entries
 separated by commas), then the Docker client configuration, then, for `ghcr.io`,

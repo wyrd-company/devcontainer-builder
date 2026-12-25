@@ -25,6 +25,7 @@ func TestFeaturesPublishCommand(t *testing.T) {
 
 	invoke(t, 2, "features", "publish", "--namespace", "example/collection")
 	invoke(t, 2, "features", "publish", ".")
+	invoke(t, 2, "features", "publish", ".", "-r", "", "-n", "example/collection")
 	invoke(t, 2, "features", "publish", ".", "extra", "-n", "example/collection")
 	if version, _ := invoke(t, 0, "features", "publish", "--version"); version["version"] != "test-version" {
 		t.Fatal(version)

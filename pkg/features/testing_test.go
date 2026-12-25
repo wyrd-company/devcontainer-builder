@@ -17,6 +17,7 @@ type fakeTestHost struct {
 	t       *testing.T
 	fail    string // the script that fails
 	upErr   error
+	rmErr   error
 	configs []string
 	calls   []string
 }
@@ -47,7 +48,7 @@ func (h *fakeTestHost) Containers(context.Context) ([]string, error) {
 
 func (h *fakeTestHost) Remove(_ context.Context, id string) error {
 	h.calls = append(h.calls, "remove "+id)
-	return nil
+	return h.rmErr
 }
 
 func testCollection(t *testing.T) string {
@@ -56,7 +57,7 @@ func testCollection(t *testing.T) string {
 	dir := t.TempDir()
 	for name, content := range map[string]string{
 		"src/a/devcontainer-feature.json": `{"id":"a","version":"1.0.0","options":{
-			"flag":{"type":"boolean","default":true}, "unset":{"type":"boolean"},
+			"flag":{"type":"boolean","default":true}, "unset":{"type":"boolean"}, "text":{"type":"boolean","default":"false"},
 			"size":{"type":"string","proposals":["s","m"],"default":"s"},
 			"tone-1":{"type":"string","enum":["x","y","z"],"default":"y"},
 			"free":{"type":"string","default":"text"}}}`,
@@ -90,7 +91,7 @@ func TestTestRunsTheCollection(t *testing.T) {
 		"up", "./test.sh",
 		"up", "./second.sh",
 		"up", "./first.sh",
-		"up", "./duplicate.sh FLAG=false UNSET=true SIZE=m TONE_1=x FLAG__DEFAULT=true SIZE__DEFAULT=s TONE_1__DEFAULT=y FREE__DEFAULT=text",
+		"up", "./duplicate.sh FLAG=false UNSET=true TEXT=false SIZE=m TONE_1=x FLAG__DEFAULT=true TEXT__DEFAULT=false SIZE__DEFAULT=s TONE_1__DEFAULT=y FREE__DEFAULT=text",
 		"./test.sh", // b, in the first container
 		"remove container-1",
 	}
@@ -101,7 +102,7 @@ func TestTestRunsTheCollection(t *testing.T) {
 		`{"remoteUser":"dev","image":"ubuntu:focal","features":{"./a":{},"./b":{}}}`,
 		`{"image":"one","features":{"./a":{"size":"m"},"registry.example/x/y:1":{}}}`,
 		`{"image":"two","features":{"./b":{}}}`,
-		`{"image":"ubuntu:focal","remoteUser":"dev","features":{"./a":{"flag":false,"unset":true,"size":"m","tone-1":"x"},"./a-0":{}}}`,
+		`{"image":"ubuntu:focal","remoteUser":"dev","features":{"./a":{"flag":false,"unset":true,"text":false,"size":"m","tone-1":"x"},"./a-0":{}}}`,
 	}
 	if got := strings.Join(host.configs, "\n"); got != strings.Join(configs, "\n") {
 		t.Errorf("configurations:\n%s\nwant:\n%s", got, strings.Join(configs, "\n"))
@@ -125,6 +126,16 @@ func TestTestReportsFailures(t *testing.T) {
 	}
 	if strings.Contains(strings.Join(host.calls, "\n"), "remove") {
 		t.Errorf("containers were not preserved: %v", host.calls)
+	}
+
+	host = &fakeTestHost{t: t, rmErr: errors.New("busy")}
+	stdout.Reset()
+	err = Test(context.Background(), TestOptions{ProjectFolder: testCollection(t), Host: host, Features: []string{"b"}, Stdout: &stdout})
+	if err != nil || !strings.Contains(stdout.String(), "Failed to remove container container-1: busy") || !strings.Contains(stdout.String(), "✅ Passed:      'b'") {
+		t.Fatalf("failed cleanup: %v\n%s", err, stdout.String())
+	}
+	if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "devcontainercli", "container-features-test", "*")); len(left) != 0 {
+		t.Errorf("workspace folders remain: %v", left)
 	}
 
 	host = &fakeTestHost{t: t, upErr: errors.New("no daemon")}

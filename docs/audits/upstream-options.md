@@ -304,7 +304,10 @@ stdout and exit 1. Credentials come from `DEVCONTAINERS_OCI_AUTH`, the Docker
 client configuration, then `GITHUB_TOKEN` for ghcr.io, as upstream; the platform
 default credential helper is not tried without a Docker configuration that names
 one. Unlike upstream, credentials are not sent to an upload location on another
-origin, and an HTTPS registry's plain-HTTP location is refused. `TestPublish` and
+origin, an HTTPS registry's plain-HTTP location and any plain-HTTP token realm are
+refused, `"tags": null` means no published versions, and an empty registry is an
+invalid invocation. As upstream, a version whose own tag exists is skipped even
+when a failed run left out its latest tag or legacy IDs. `TestPublish` and
 `TestPublishFailures` in `test/parity/authoring` compare exit status, stdout, tags
 and manifests with upstream on local registries.
 
@@ -342,7 +345,7 @@ come from the `up` and `exec` commands with upstream's `devcontainer.is_test_run
 label, and cleanup removes every container with that label, as upstream, including
 one of another run on the same daemon. The test library script is upstream's. The
 report and script output go to stdout without a `dcb` result, and any failure exits 1.
-Unlike upstream, cleanup also removes the generated workspace folders,
+Unlike upstream, cleanup also removes anonymous volumes and the generated folders,
 `scenarios.json` can have trailing commas, and scripts get no terminal. An invalid
 flag combination exits 2. `TestRunRefusals` and the Docker test `TestRun` in
 `test/parity/authoring` compare the whole of stdout and the exit status with upstream.
