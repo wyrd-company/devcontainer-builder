@@ -31,10 +31,22 @@ tasks:
       - go vet ./...
       - actionlint .github/workflows/*.yml
       - task: intentional:check
+  docs:generate:
+    desc: Regenerate published CLI, configuration, and Go library reference pages in docs/user
+    cmds:
+      - DCB_BLESS=1 go test ./pkg/cli -run TestUserDocsGeneratedReference
+  docs:captures:
+    desc: Regenerate published terminal recordings and screenshots in docs/user/assets with VHS
+    cmds:
+      - task: build
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/getting-started.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/install.tape
   docs:check:
-    desc: Check public Markdown
+    desc: Check public Markdown, generated reference freshness, links, assets, and examples
     cmds:
       - rumdl check README.md CONTRIBUTING.md DESIGN.md docs/user/*.md
+      - go test ./internal/userdocs
+      - go test ./pkg/cli -run 'TestUserDocs|TestDocumentedCommandsExist|TestResultLineRuleAgrees|TestExporterDocumentation'
   docs:social:
     desc: Render docs/user/assets/social.png (WYRD_FOO=<wyrd.foo checkout>)
     vars:

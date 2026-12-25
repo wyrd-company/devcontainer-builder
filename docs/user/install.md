@@ -1,66 +1,60 @@
 ---
-title: Installation
-order: 2
+title: Install dcb
 product: dcb
+order: 2
 install: true
-relationships:
-  references: [ manifest ]
 ---
 
-`dcb` is one binary for Linux and macOS on `amd64` and `arm64`. It needs a
-reachable Docker Engine at run time and nothing else. See
-[Requirements](/docs/dcb/overview#requirements).
+`dcb` is a single static binary for Linux and macOS on `amd64` and `arm64`. Container operations require a reachable Docker Engine through `DOCKER_HOST` or the default local socket; the `docker` CLI is not needed. See [Overview](overview.md#requirements).
 
 ## Homebrew
 
 On macOS and Linux:
 
-```bash
+```sh
 brew install wyrd-company/tools/dcb
 ```
 
 ## npm
 
-The npm package installs the release binary for the current platform. It
-needs Node.js 18 or later.
+The npm package installs the release binary for the current platform and requires Node.js 18 or later:
 
-```bash
+```sh
 npm install --global @wyrd-company/dcb
 ```
 
-To run it once without a global install:
+Run it once without a global install:
 
-```bash
+```sh
 npx @wyrd-company/dcb --help
 ```
 
-The binary comes from a platform package that npm installs as an optional
-dependency. Do not disable optional dependencies for this package.
+The binary comes from a platform package installed as an optional dependency. Do not disable optional dependencies when installing this package.
 
 ## APT
 
-```bash
+On Debian and Ubuntu:
+
+```sh
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://repo.wyrd.foo/pubkey.gpg |
-  sudo tee /etc/apt/keyrings/wyrd-company.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/wyrd-company.gpg] \
-https://repo.wyrd.foo/apt stable main" |
-  sudo tee /etc/apt/sources.list.d/wyrd-company.list >/dev/null
+curl -fsSL https://repo.wyrd.foo/pubkey.gpg | sudo tee /etc/apt/keyrings/wyrd-company.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/wyrd-company.gpg] https://repo.wyrd.foo/apt stable main" | sudo tee /etc/apt/sources.list.d/wyrd-company.list >/dev/null
 sudo apt update
 sudo apt install dcb
 ```
 
 ## RPM
 
-```bash
-sudo curl -fsSL https://repo.wyrd.foo/wyrd.repo \
-  -o /etc/yum.repos.d/wyrd.repo
+On Fedora and RHEL:
+
+```sh
+sudo curl -fsSL https://repo.wyrd.foo/wyrd.repo -o /etc/yum.repos.d/wyrd.repo
 sudo dnf install dcb
 ```
 
 ## Arch User Repository
 
-```bash
+```sh
 paru -S dcb-bin
 ```
 
@@ -68,13 +62,11 @@ DEB, RPM, and AUR packages install `/usr/bin/dcb`.
 
 ## Release archive
 
-Each [GitHub release](https://github.com/wyrd-company/devcontainer-builder/releases)
-has `dcb_<version>_<linux|darwin>_<x86_64|aarch64>.tar.gz` archives and a
-`checksums.txt`. Each archive holds the binary, the license, and the README.
+Each [GitHub release](https://github.com/wyrd-company/devcontainer-builder/releases) publishes `dcb_<version>_<linux|darwin>_<x86_64|aarch64>.tar.gz` archives and `checksums.txt`. Each archive holds the binary, the license, and the README. Replace `<version>` and the platform suffix with the archive you downloaded:
 
-```bash
+```sh
 sha256sum --check --ignore-missing checksums.txt
-tar -xzf dcb_*_linux_x86_64.tar.gz dcb
+tar -xzf dcb_<version>_linux_x86_64.tar.gz dcb
 sudo install -m 0755 dcb /usr/local/bin/dcb
 ```
 
@@ -82,19 +74,24 @@ sudo install -m 0755 dcb /usr/local/bin/dcb
 
 With Go 1.27 or later installed:
 
-```bash
+```sh
 go install github.com/wyrd-company/devcontainer-builder/cmd/dcb@latest
 ```
 
-A binary built this way reports `dev` from `dcb version`. Release builds
-report the release version.
+A binary built from source reports `dev` from `dcb version`. Release builds report the release version.
 
-## Check the installation
+## Verify the installation
 
-```bash
+Run `dcb version`:
+
+```sh
 dcb version
 ```
 
 ```json
-{"outcome":"success","version":"0.1.0"}
+{"outcome":"success","version":"0.3.1"}
 ```
+
+![Terminal screenshot showing dcb version returning a JSON success result and dcb --help listing commands.](assets/install.png)
+
+`dcb version` prints a single JSON result line with `"outcome":"success"` and the installed version string, and `dcb --help` lists every available command. Next, walk through your first dev container in [Getting started](getting-started.md).

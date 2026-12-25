@@ -1,15 +1,20 @@
+# yaml-language-server: $schema=https://wyrd.foo/schemas/docs/v1.json
 # ---
 # relationships:
 #   publishes-to: wyrd-foo
-#   references: [ README, install, overview, usage, configuration, library, devcontainer-timeline ]
 # ---
 schemaVersion: 1
 assets:
   - assets/favicon.svg
+  - assets/getting-started.gif
+  - assets/install.png
   - assets/logo-dark.svg
   - assets/logo.svg
   - assets/social.png
   - assets/up-exec-down.png
+  - examples/compose-devcontainer.json
+  - examples/dockerfile-devcontainer.json
+  - examples/minimal-devcontainer.json
 products:
   dcb:
     name: dcb
@@ -21,49 +26,45 @@ products:
     social-image: assets/social.png
     tagline: Build and run development containers from devcontainer.json.
     blurb: >-
-      A single Go binary that builds devcontainer images on Docker's built-in
-      BuildKit and creates, starts, and runs lifecycle commands in development
-      containers through the Docker Engine API. Commands other than outdated write one JSON result
-      line, except help, a valid exec and archive exports to stdout, so scripts
-      and agents can read the outcome.
+      A single Go binary that builds devcontainer images on Docker's built-in BuildKit and creates, starts, and runs lifecycle commands in development containers through the Docker Engine API. Commands other than outdated write one JSON result line, except help, a valid exec and archive exports to stdout, so scripts and agents can read the outcome.
     status: preview
     category: Dev Containers
     order: 9
     # DRAFT highlights, pending the approved text from the highlights task.
     highlights:
-      - >-
-        Reads the same devcontainer.json as the Dev Container CLI and installs
-        the same OCI features.
-      - >-
-        One static binary: no Node.js and no docker command, only a reachable
-        Docker Engine.
-      - >-
-        Builds on the daemon's built-in BuildKit, with each feature as a
-        separate cached step.
-      - >-
-        Commands other than outdated write one JSON result line, except help, a valid exec and
-        archive exports to stdout, so scripts and agents read the outcome
-        without parsing logs.
-      - >-
-        Creates containers that carry the upstream labels, so upstream tools
-        and editors find them.
+      - Reads the same devcontainer.json as the Dev Container CLI and installs the same OCI features.
+      - "One static binary: no Node.js and no docker command, only a reachable Docker Engine."
+      - Builds on the daemon's built-in BuildKit, with each feature as a separate cached step.
+      - Commands other than outdated write one JSON result line, except help, a valid exec and archive exports to stdout, so scripts and agents read the outcome without parsing logs.
+      - Creates containers that carry the upstream labels, so upstream tools and editors find them.
     media:
+      - src: assets/getting-started.gif
+        caption: Starting a dev container with dcb up, verifying it with dcb exec, and removing it with dcb down.
+        alt: Terminal recording showing dcb up starting a dev container, dcb exec verifying the remote user, workspace path, and postCreateCommand marker, and dcb down removing the container.
       - src: assets/up-exec-down.png
         caption: Bring up a container, run a command in it and remove it.
-        alt: >-
-          Terminal output of dcb up and dcb down, each ending in a JSON result
-          line, and of dcb exec, which prints the output of its command.
+        alt: Terminal output of dcb up and dcb down, each ending in a JSON result line, and of dcb exec printing the remote user, workspace path, and lifecycle marker.
     nav:
       - section: Users
         groups:
-          - group: Guide
-            pages: [overview, install, usage, configuration]
+          - group: Tutorials
+            pages: [getting-started]
+          - group: How-to guides
+            pages: [install, build-and-export-images, manage-containers-and-lifecycle, manage-features-and-templates]
           - group: Explanation
-            pages: [devcontainer-timeline]
+            pages: [overview, devcontainer-timeline, git-workspace-discovery]
+          - group: References
+            pages: [command-line, configuration]
       - section: Developers
         groups:
-          - group: Go libraries
-            pages: [library]
+          - group: Tutorials
+            pages: [go-library-tutorial]
+          - group: How-to guides
+            pages: [embed-hosts-and-registry-auth]
+          - group: Explanation
+            pages: [build-and-host-architecture]
+          - group: References
+            pages: [go-library]
     kinds:
       - kind: cli
         install:

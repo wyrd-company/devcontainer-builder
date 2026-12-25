@@ -1,85 +1,45 @@
 ---
 title: Overview
-order: 1
 product: dcb
-relationships:
-  references: [ install, usage, configuration, library ]
+order: 6
 ---
 
-`dcb` builds and runs [development containers](https://containers.dev/) from a
-`devcontainer.json`. It reads the same configuration as the
-[Dev Container CLI](https://github.com/devcontainers/cli), installs the same
-OCI features, and runs the same lifecycle commands.
+`dcb` builds and runs [development containers](https://containers.dev/) from a `devcontainer.json`. It reads the same configuration as the [Dev Container CLI](https://github.com/devcontainers/cli), installs the same OCI Features, and runs the same lifecycle commands.
 
-- **Build.** `dcb build` turns a configuration into an image. It builds on the
-  Docker daemon's built-in BuildKit, installs each feature as a separate
-  cached step, and can load, push, or export the result for one or more
-  platforms.
-- **Run.** `dcb up` builds the image when needed, then creates and starts the
-  container and runs the lifecycle commands. `dcb exec` runs a command in it,
-  and `dcb down` removes it. See the
-  [build and startup timeline](devcontainer-timeline.md).
-- **Read.** Commands other than `outdated`, `upgrade`, `features info`,
-  `features resolve-dependencies`, `features test`, and `features publish` write
-  one JSON result line to stdout,
-  except help,
-  a valid `exec` invocation, and archive exports to stdout. Logs go to stderr.
-  Exit codes separate operation failures from invalid invocations.
+- **Build.** `dcb build` turns a configuration into an image. It builds on the Docker daemon's built-in BuildKit, installs each Feature as a separate cached step, and can load, push, or export the result for one or more platforms.
+- **Run.** `dcb up` builds the image when needed, creates and starts the container, and runs the lifecycle commands. `dcb exec` runs a command in it, and `dcb down` removes it. See [Dev container build and startup timeline](devcontainer-timeline.md).
+- **Read.** Commands other than `outdated`, `features info`, `features resolve-dependencies`, `upgrade`, `templates metadata`, and `templates generate-docs` write one JSON result line to stdout, except help, a valid `exec` invocation, and archive exports to stdout. Logs go to stderr. Exit codes separate operation failures (`1`) from invalid invocations (`2`).
 
 ## Relation to the Dev Container CLI
 
-`dcb` is a separate implementation of the
-[Dev Container specification](https://containers.dev/implementors/spec/). The
-goal is feature parity with the upstream `devcontainers/cli`: the same
-configuration gives the same image and the same container. Command names and
-flags follow upstream where the concept is the same.
+`dcb` is an independent Go implementation of the [Dev Container specification](https://containers.dev/implementors/spec/) targeting feature parity with `devcontainers/cli`: the same configuration produces the same image and container. Command names and flags follow upstream where the concept matches.
 
-Containers carry the upstream labels (`devcontainer.local_folder`,
-`devcontainer.config_file`) and lifecycle marker files, so upstream tools and
-editors find a container that `dcb` created, and the other way around.
+Containers carry the upstream labels (`devcontainer.local_folder`, `devcontainer.config_file`) and lifecycle marker files, so upstream tools and editors recognize containers that `dcb` creates and `dcb` recognizes containers created by upstream tools.
 
-Parity is measured, not assumed. The repository's parity harness runs both
-CLIs on the upstream test fixtures and scores the matching results: the JSON
-result, image metadata, container environment, labels, mounts, user, working
-directory, and lifecycle and feature output. See
-[the harness](https://github.com/wyrd-company/devcontainer-builder/tree/main/test/parity).
-Some upstream behavior is not yet matched.
+Parity is measured continuously by the repository's parity harness, which runs both CLIs against upstream test fixtures and compares the JSON result, image metadata, container environment, labels, mounts, user, working directory, and lifecycle and Feature output.
 
-Differences from upstream:
+Differences from the upstream Dev Container CLI:
 
 | `dcb` | Upstream CLI |
 | --- | --- |
-| One static binary. | Node.js package. |
-| Builds through the Docker Engine API on the daemon's BuildKit. | Runs the `docker` and `docker buildx` commands. |
-| One JSON result line for commands other than `outdated`, `upgrade` and some `features` commands, except help, a valid `exec` invocation, and archive exports to stdout. | Output format varies by command. |
-| Docker only. | Docker, or Podman through `--docker-path`. |
-| Can install the VS Code server into the image at build time. | The editor installs the server when it attaches. |
-| Adds `down`, `inspect`, `generate`, `server`, and `skills`. | Also has `upgrade` and more Template commands. |
-| `dcb features` stages configuration Features; `features test`, `features package` and `features publish` test, package and publish local Features; `features generate-docs` writes local Feature READMEs; `features info` reports published Feature information; `features resolve-dependencies` reports the configuration dependency graph and installation order; `templates generate-docs` writes local Template READMEs. | `features` has the authoring commands only. |
+| Single static Go binary. | Node.js package. |
+| Builds through the Docker Engine API on the daemon's built-in BuildKit. | Shells out to `docker` and `docker buildx`. |
+| Writes one JSON result line for commands other than `outdated`, `features info`, `features resolve-dependencies`, `upgrade`, `templates metadata`, and `templates generate-docs`, except help, a valid `exec` invocation, and archive exports to stdout. | Output format varies by command. |
+| Docker Engine only. | Docker, or Podman through `--docker-path`. |
+| Can stage the VS Code server into the image at build time with `--vscode-server`. | The editor installs the server on attach. |
+| Adds `down`, `inspect`, `generate`, `server`, `skills`, and `up --no-start`. | Also includes Feature test/publish and additional Template authoring commands. |
+| Resolves Git workspace roots natively using the calling process's credentials and an explicit `--git-prefix`. | Invokes the host `git` binary. |
 
-### Process credentials
-
-See [Git workspace discovery](/docs/dcb/usage#git-workspace-discovery) for
-process credentials, account lookup, and Git format differences.
-
-`outdated` writes a text table by default, or a version report with
-`--output-format json`.
+See [Git workspace discovery and process credentials](git-workspace-discovery.md) for the exact Git discovery rules, Linux account lookup behavior, and credential boundaries.
 
 ## Requirements
 
-`dcb` needs a Docker Engine that it can reach with the standard `DOCKER_HOST`
-and related environment variables. The `docker` command is not needed. Both
-the containerd image store and the classic image store work. Podman is not
-supported.
+`dcb` requires a Docker Engine reachable through standard `DOCKER_HOST` and related environment variables. The `docker` command is not needed. Both the containerd image store and the classic image store work (OCI archive exports require the containerd image store or a separate BuildKit worker). Podman is not supported. Local Feature packaging, documentation generation, `outdated`, `upgrade`, `features info`, `features resolve-dependencies`, and `templates metadata` do not require Docker.
 
-Builds use the daemon's built-in BuildKit. To use a separate BuildKit, set
-`BUILDKIT_HOST` or pass `--buildkit-addr`. See
-[Docker and BuildKit](/docs/dcb/configuration#docker-and-buildkit).
+Builds use the daemon's built-in BuildKit by default. To use a separate BuildKit daemon, set `BUILDKIT_HOST` or pass `--buildkit-addr`. See [Configuration](configuration.md#docker-buildkit-and-registry-credentials).
 
-Release binaries are for Linux and macOS on `amd64` and `arm64`.
+Release binaries target Linux and macOS on `amd64` and `arm64`.
 
-## Libraries
+## Go libraries
 
-The Go packages behind `dcb` can be used directly: build an image, run a
-container against the Docker Engine, or project a configuration into a
-Kubernetes Pod. See [Go libraries](/docs/dcb/library).
+The Go packages behind `dcb` can be embedded directly in services and operators to build images, run containers on Docker or Kubernetes, or project configurations into Kubernetes Pods without shelling out. Start with [Go library tutorial](go-library-tutorial.md) or browse [Go libraries](go-library.md).

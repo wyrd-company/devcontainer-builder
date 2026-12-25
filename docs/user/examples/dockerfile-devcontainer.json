@@ -1,0 +1,11 @@
+{
+  "name": "dcb-dockerfile-example",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "..",
+    "args": {
+      "VARIANT": "alpine"
+    }
+  },
+  "remoteUser": "vscode"
+}

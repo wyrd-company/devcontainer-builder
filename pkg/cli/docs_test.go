@@ -18,7 +18,22 @@ import (
 
 // foreignFlags are flags the documentation names for other tools: the
 // upstream CLI, docker build options, and docker run vocabulary that runArgs accepts.
-var foreignFlags = map[string]bool{"--network": true, "--attach": true, "--detach": true, "--cidfile": true, "--umask": true, "--kernel-memory": true, "--ip": true, "--link-local-ip": true, "--storage-opt": true, "--cpu-count": true, "--cpu-percent": true, "--io-maxbandwidth": true, "--io-maxiops": true, "--blkio-weight-device": true, "--device-read-bps": true, "--device-write-bps": true, "--device-read-iops": true, "--device-write-iops": true, "--docker-path": true, "--entrypoint": true, "--cap-add": true, "--name": true, "--rm": true, "--env-file": true, "--label-file": true, "--health-cmd": true, "--health-interval": true, "--health-timeout": true, "--health-start-period": true, "--health-start-interval": true, "--health-retries": true, "--no-healthcheck": true, "--log-driver": true, "--log-opt": true, "--cpu-period": true, "--cpu-quota": true, "--cpu-rt-period": true, "--cpu-rt-runtime": true, "--memory-swappiness": true, "--blkio-weight": true, "--cpu-shares": true, "--pids-limit": true, "--oom-score-adj": true, "--oom-kill-disable": true}
+var foreignFlags = map[string]bool{
+	"--add-host": true, "--attach": true, "--blkio-weight": true, "--blkio-weight-device": true,
+	"--cap-add": true, "--cgroup-parent": true, "--cidfile": true, "--cpu-count": true,
+	"--cpu-percent": true, "--cpu-period": true, "--cpu-quota": true, "--cpu-rt-period": true,
+	"--cpu-rt-runtime": true, "--cpu-shares": true, "--cpus": true, "--detach": true,
+	"--device-read-bps": true, "--device-read-iops": true, "--device-write-bps": true, "--device-write-iops": true,
+	"--docker-path": true, "--entrypoint": true, "--env-file": true, "--health-cmd": true,
+	"--health-interval": true, "--health-retries": true, "--health-start-interval": true, "--health-start-period": true,
+	"--health-timeout": true, "--init": true, "--io-maxbandwidth": true, "--io-maxiops": true, "--ip": true,
+	"--ip6": true, "--kernel-memory": true, "--label-file": true, "--link-local-ip": true,
+	"--log-driver": true, "--log-opt": true, "--memory-swappiness": true, "--name": true,
+	"--network": true, "--no-healthcheck": true, "--oom-kill-disable": true, "--oom-score-adj": true,
+	"--pids-limit": true, "--relative-paths": true, "--rm": true, "--secret": true,
+	"--shm-size": true, "--ssh": true, "--storage-opt": true, "--target": true,
+	"--ulimit": true, "--umask": true,
+}
 
 var (
 	inlineCode = regexp.MustCompile("`([^`\n]+)`")
@@ -81,7 +96,7 @@ func TestResultLineRuleAgrees(t *testing.T) {
 	}{
 		{"../../README.md", prose, 1},
 		{"../../docs/user/overview.md", prose, 2}, // the list and the comparison table
-		{"../../docs/user/usage.md", prose, 1},
+		{"../../docs/user/command-line.md", prose, 1},
 		{"../../docs/user/docs.yml", manifest, 2}, // the blurb and the highlight
 	} {
 		data, err := os.ReadFile(tc.file)

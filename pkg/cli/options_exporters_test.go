@@ -58,13 +58,13 @@ func TestBuildExporterFlag(t *testing.T) {
 }
 
 func TestExporterDocumentation(t *testing.T) {
-	data, err := os.ReadFile("../../docs/user/usage.md")
+	data, err := os.ReadFile("../../docs/user/build-and-export-images.md")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, value := range []string{"type=local,dest=", "type=tar,dest=", "type=oci,dest=", "type=docker,dest=", "type=image,name=", "type=registry,name=", "no JSON result line"} {
 		if !strings.Contains(string(data), value) {
-			t.Errorf("usage missing %q", value)
+			t.Errorf("build-and-export-images missing %q", value)
 		}
 	}
 }

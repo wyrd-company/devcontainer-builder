@@ -68,8 +68,9 @@ dcb build --workspace-folder . \
 `dcb --help` lists every command. Exit code `0` is success, `1` is an
 operation failure, and `2` is an invalid invocation, with a JSON error result.
 After `exec` starts the container command, it passes the command's output
-through and returns its exit code. See [Usage](https://wyrd.foo/docs/dcb/usage)
-and [Configuration](https://wyrd.foo/docs/dcb/configuration).
+through and returns its exit code. See [Getting started](https://wyrd.foo/docs/dcb/getting-started),
+[Command line](https://wyrd.foo/docs/dcb/command-line), and
+[Configuration](https://wyrd.foo/docs/dcb/configuration).
 
 `dcb skills install` writes an agent skill that describes these commands for
 coding agents.
@@ -103,7 +104,7 @@ The packages under [`pkg/`](pkg) build images, run containers on Docker or
 Kubernetes, and convert configurations into Kubernetes Pods. They can be
 embedded in a service or an operator. Image-source Kubernetes projection supports
 command overrides and configuration-over-Feature environment precedence. See
-[Go libraries](https://wyrd.foo/docs/dcb/library).
+[Go libraries](https://wyrd.foo/docs/dcb/go-library).
 
 Dockerfile `build.options` supports native BuildKit cache bypass, image pulling,
 networking, image labels,
@@ -177,4 +178,4 @@ Pod has no equivalent deletion behavior; a final `--rm=false` is accepted.
 
 Create containers before their first start with `dcb up --no-start`, then bind
 external resources and run ordinary `dcb up`. The Go hosts expose the same mode
-through `UpRequest.NoStart`. See [usage](docs/user/usage.md#create-before-first-start).
+through `UpRequest.NoStart`. See [Manage containers and lifecycle](docs/user/manage-containers-and-lifecycle.md#create-a-container-before-first-start).

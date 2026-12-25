@@ -22,9 +22,7 @@ uses the macOS lookup of relative Git config file names on Linux.
 `task parity` compares `dcb` with the upstream CLI; see the
 [parity harness](test/parity/README.md). Report a parity change in the pull request.
 `task parity:authoring` does so for the Feature authoring commands.
-`task docs:check` checks the public Markdown in `docs/user/`, and `DESIGN.md`,
-which describes the logo, favicon and social image. `task docs:social` renders
-the social image.
+`task docs:generate` regenerates the CLI, configuration, and Go library reference pages in `docs/user/`. `task docs:captures` regenerates the terminal recordings and screenshots in `docs/user/assets/` from `docs/demo/*.tape` with VHS (`getting-started.gif`, `up-exec-down.png`, and `install.png`). `task docs:check` checks public Markdown, generated reference freshness, published links, `docs/user/docs.yml` asset/navigation coverage, downloadable examples, and the Go library tutorial build. `DESIGN.md` describes the logo, favicon, and social image, and `task docs:social` renders the social image.
 The docs publish to wyrd.foo through the `Publish docs` workflow, which calls
 the wyrd.foo `publish-docs` workflow, pinned to a commit SHA. It runs
 after a successful `Release` run for a release tag, on a `dcb-docs@X.Y.Z`

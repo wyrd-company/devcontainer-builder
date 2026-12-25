@@ -1,5 +1,6 @@
 # relationships:
 #   references: [taskfile, .intentional/config]
-# Intentional owns changelog text and emits unwrapped release-note bullets.
-[per-file-ignores]
-"docs/user/CHANGELOG.md" = ["MD013"]
+# Prose is never hard-wrapped: each paragraph, list item and block quote is one
+# line, and editors wrap it for the reader.
+[MD013]
+line-length = 0
