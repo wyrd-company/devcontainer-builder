@@ -5,7 +5,6 @@ package features
 
 import (
 	"archive/tar"
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -100,11 +99,15 @@ func Package(ctx context.Context, opts PackageOptions) (*Collection, error) {
 	if len(collection.Features) == 0 {
 		return nil, fmt.Errorf("no Features to package in %q", target)
 	}
-	data, err := json.MarshalIndent(collection, "", "    ")
+	// Published collections carry these bytes, so they follow JSON.stringify.
+	data, err := infoPretty(infoObject(
+		infoField{"sourceInformation", infoObject(infoField{"source", infoJSON(collection.SourceInformation.Source)})},
+		infoField{"features", infoJSON(collection.Features)},
+	), 4)
 	if err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(filepath.Join(out, "devcontainer-collection.json"), data, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(out, "devcontainer-collection.json"), []byte(data), 0o644); err != nil {
 		return nil, err
 	}
 	return collection, nil
@@ -154,27 +157,12 @@ func packageFeature(ctx context.Context, source, out, name string, collection bo
 			meta.Keys = append(meta.Keys, "currentId")
 		}
 		meta.Values["currentId"] = meta.Values["id"]
-		var ordered bytes.Buffer
-		ordered.WriteByte('{')
-		for i, key := range meta.Keys {
-			if i > 0 {
-				ordered.WriteByte(',')
-			}
-			k, _ := json.Marshal(key)
-			ordered.Write(k)
-			ordered.WriteByte(':')
-			value := meta.Values[key]
-			if len(value) == 0 {
-				value = json.RawMessage("null")
-			}
-			ordered.Write(value)
-		}
-		ordered.WriteByte('}')
-		var pretty bytes.Buffer
-		if err := json.Indent(&pretty, ordered.Bytes(), "", "    "); err != nil {
+		// Upstream rewrites the file with JSON.stringify.
+		pretty, err := infoPretty(infoNormalize(orderedJSON(meta)), 4)
+		if err != nil {
 			return nil, err
 		}
-		stripped = pretty.Bytes()
+		stripped = []byte(pretty)
 		// A copied metadata symlink must not send this write back to source.
 		if info, err := os.Lstat(metaPath); err != nil {
 			return nil, err
@@ -210,7 +198,19 @@ func packageFeature(ctx context.Context, source, out, name string, collection bo
 	if !valid {
 		return nil, fmt.Errorf("Feature %q is missing id, version or name", name)
 	}
-	return stripped, nil
+	return infoNormalize(stripped), nil
+}
+
+func orderedJSON(object spec.OrderedMap) json.RawMessage {
+	fields := make([]infoField, 0, len(object.Keys))
+	for _, key := range object.Keys {
+		value := object.Values[key]
+		if len(value) == 0 {
+			value = json.RawMessage("null")
+		}
+		fields = append(fields, infoField{key, value})
+	}
+	return infoObject(fields...)
 }
 
 func packageCopy(ctx context.Context, source, dest string) error {
