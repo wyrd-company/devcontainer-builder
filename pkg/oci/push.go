@@ -12,7 +12,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strings"
 	"time"
 )
 
@@ -159,7 +158,9 @@ func uploadURL(base, location, digest string) (string, error) {
 // registry on exactly localhost is reached over plain HTTP.
 func registryURL(ref Reference, path string) string {
 	scheme := "https"
-	if host, _, _ := strings.Cut(ref.Registry, ":"); host == "localhost" {
+	// The host is not always the text before the colon: user information can
+	// come first.
+	if parsed, err := url.Parse("https://" + ref.Registry); err == nil && parsed.User == nil && parsed.Hostname() == "localhost" {
 		scheme = "http"
 	}
 	return scheme + "://" + ref.Registry + "/v2/" + ref.Repository + "/" + path

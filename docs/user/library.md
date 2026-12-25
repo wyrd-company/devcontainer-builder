@@ -202,10 +202,10 @@ err := features.Test(ctx, features.TestOptions{
 
 `Test` runs the tests of a collection and writes the report to `Stdout`. `Host`
 is a `features.TestHost` that starts the container of a generated workspace
-folder, runs a script in it, and lists and removes the test containers. The
-result is `features.ErrTestsFailed` when a test fails; another error ended the
-run early. See [Usage](usage.md#test-local-features) for the folder layout and
-selections.
+folder, runs a script in it, and lists and removes the test containers. When a
+test fails, the error matches `features.ErrTestsFailed` with `errors.Is`;
+another error ended the run early. See [Usage](usage.md#test-local-features) for
+the folder layout and selections.
 
 ## Package local Features
 

@@ -256,3 +256,18 @@ func TestUploadURL(t *testing.T) {
 		}
 	}
 }
+
+func TestRegistryURLPlainHTTP(t *testing.T) {
+	for registry, scheme := range map[string]string{
+		"localhost":                   "http",
+		"localhost:5000":              "http",
+		"localhost:@registry.example": "https",
+		"localhost.example:5000":      "https",
+		"127.0.0.1:5000":              "https",
+	} {
+		want := scheme + "://" + registry + "/v2/a/b/tags/list"
+		if got := registryURL(Reference{Registry: registry, Repository: "a/b"}, "tags/list"); got != want {
+			t.Errorf("%s: %s, want %s", registry, got, want)
+		}
+	}
+}

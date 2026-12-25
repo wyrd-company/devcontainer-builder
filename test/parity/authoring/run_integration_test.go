@@ -131,6 +131,9 @@ func TestRun(t *testing.T) {
 			// Quiet runs print a dot every half second.
 			report := regexp.MustCompile(`(?m)^\.+$`).ReplaceAllString(stdout, "<dots>")
 			golden(t, tc.name, testReport(dir, report, code))
+			if quiet := tc.name == "test-failing"; quiet == strings.Contains(stderr, "debian:12-slim") {
+				t.Errorf("quiet is %v, and stderr is:\n%s", quiet, stderr)
+			}
 			if t.Failed() {
 				t.Logf("stderr:\n%s", stderr)
 			}

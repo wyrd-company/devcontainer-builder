@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 )
 
 // ReadArtifact returns the original manifest bytes and canonical registry digest.
@@ -19,11 +18,11 @@ func (c *Client) ReadArtifact(ref Reference) ([]byte, string, error) {
 }
 
 func (c *Client) readArtifact(ctx context.Context, ref Reference) ([]byte, string, error) {
-	target := manifestURL(ref)
-	if strings.HasPrefix(ref.Registry, "localhost:") || ref.Registry == "localhost" {
-		target = strings.Replace(target, "https:", "http:", 1)
+	reference := ref.Tag
+	if ref.Digest != "" {
+		reference = ref.Digest
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, registryURL(ref, "manifests/"+reference), nil)
 	if err != nil {
 		return nil, "", err
 	}
