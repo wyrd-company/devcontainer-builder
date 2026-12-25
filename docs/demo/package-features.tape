@@ -10,6 +10,7 @@ Set Height 560
 Set Padding 20
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 30ms
+Set WaitTimeout 60s
 
 Hide
 Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-pkg.XXXXXX) && mkdir -p "$DEMO_ROOT/collection/src/hello"`
@@ -24,24 +25,28 @@ Type `printf '#!/bin/sh\necho hello\n' > "$DEMO_ROOT/collection/src/hello/instal
 Enter
 Type `cd "$DEMO_ROOT/collection" && export PS1="$ " && clear`
 Enter
-Sleep 400ms
+Wait+Line /^\$$/
 Show
 
 Type "dcb features package ./src --output-folder ./packaged"
 Enter
-Sleep 2s
+Wait+Screen /"id":"hello"/
+Wait+Line /^\$$/
 
 Type "dcb features generate-docs --project-folder ./src --namespace example/collection"
 Enter
-Sleep 2s
+Wait+Line /^\$$/
 
 Type "ls -1 ./packaged ./src/hello"
 Enter
-Sleep 2s
+Wait+Screen /README\.md/
+Wait+Line /^\$$/
+Sleep 400ms
 
 Screenshot docs/user/assets/package-features.png
-Sleep 1s
+Sleep 600ms
 
 Hide
 Type `rm -rf "$DEMO_ROOT"`
 Enter
+Wait+Line /^\$$/

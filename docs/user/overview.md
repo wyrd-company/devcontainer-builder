@@ -1,7 +1,7 @@
 ---
 title: Overview
 product: dcb
-order: 6
+order: 12
 ---
 
 `dcb` builds and runs [development containers](https://containers.dev/) from a `devcontainer.json`. It reads the same configuration as the [Dev Container CLI](https://github.com/devcontainers/cli), installs the same OCI Features, and runs the same lifecycle commands.

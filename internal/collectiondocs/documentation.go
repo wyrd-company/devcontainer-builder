@@ -17,11 +17,26 @@ import (
 // collection publication reference. Logger receives progress and skipped-entry
 // diagnostics; malformed metadata without an ID is skipped, as upstream.
 type DocumentationOptions struct {
-	ProjectFolder, Registry, Namespace, GitHubOwner, GitHubRepo string
-	Logger                                                      func(format string, args ...any)
-	// Non-nil values override the corresponding string. Conversion is deferred
-	// until rendering uses the value; skipped entries do not convert it.
-	RegistryValue, NamespaceValue, GitHubOwnerValue, GitHubRepoValue *DocumentationValue
+	// ProjectFolder is the directory directly containing collection entry folders.
+	ProjectFolder string
+	// Registry is the OCI registry host used in generated Feature usage examples.
+	Registry string
+	// Namespace is the OCI repository namespace used in generated Feature usage examples.
+	Namespace string
+	// GitHubOwner is the GitHub owner name used in generated documentation links.
+	GitHubOwner string
+	// GitHubRepo is the GitHub repository name used in generated documentation links.
+	GitHubRepo string
+	// Logger receives progress and skipped-entry diagnostic messages.
+	Logger func(format string, args ...any)
+	// RegistryValue overrides Registry with a deferred publication value converted only when rendered.
+	RegistryValue *DocumentationValue
+	// NamespaceValue overrides Namespace with a deferred publication value converted only when rendered.
+	NamespaceValue *DocumentationValue
+	// GitHubOwnerValue overrides GitHubOwner with a deferred publication value converted only when rendered.
+	GitHubOwnerValue *DocumentationValue
+	// GitHubRepoValue overrides GitHubRepo with a deferred publication value converted only when rendered.
+	GitHubRepoValue *DocumentationValue
 }
 
 const featureReadmeTemplate = `

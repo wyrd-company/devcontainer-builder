@@ -1,7 +1,7 @@
 ---
 title: Package and document local Features and Templates
 product: dcb
-order: 8
+order: 11
 ---
 
 Use these steps to package a local Feature or Feature collection into release archives, generate `README.md` documentation for local Features or Templates, and inspect published OCI Template metadata. None of these commands requires a Docker daemon.

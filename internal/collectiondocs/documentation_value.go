@@ -9,9 +9,12 @@ package collectiondocs
 // Objects inherit the ordinary object conversion methods. An own toString
 // property shadows that method, including when its value is an empty string.
 type DocumentationValue struct {
-	Text       string
+	// Text is the string representation used when Properties and Elements are nil.
+	Text string
+	// Properties holds named nested values when representing an object.
 	Properties map[string]DocumentationValue
-	Elements   []DocumentationValue
+	// Elements holds ordered items when representing an array.
+	Elements []DocumentationValue
 }
 
 func documentationPublicationValue(value *DocumentationValue, fallback string) any {

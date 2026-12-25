@@ -102,7 +102,7 @@ type Option struct {
 	Default any `json:"default,omitempty"`
 	// Description explains the purpose of the option.
 	Description string `json:"description,omitempty"`
-	// Enum restricts string option values to a fixed set of choices.
+	// Enum lists the allowed string values declared by the Feature metadata (not enforced by dcb).
 	Enum []string `json:"enum,omitempty"`
 	// Proposals suggests recommended values for the option without restricting input.
 	Proposals []string `json:"proposals,omitempty"`

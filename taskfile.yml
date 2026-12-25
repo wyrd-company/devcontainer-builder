@@ -46,7 +46,10 @@ tasks:
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/install.tape
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/build-and-export.tape
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/create-before-start.tape
-      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/lifecycle-and-secrets.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/lifecycle-hooks.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/secrets.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/dotfiles.tape
+      - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/install-skill.tape
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/workspace-mounts.tape
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/feature-versions.tape
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/package-features.tape

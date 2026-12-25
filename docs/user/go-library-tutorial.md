@@ -1,7 +1,7 @@
 ---
 title: Go library tutorial
 product: dcb
-order: 11
+order: 17
 ---
 
 In this tutorial we write a small Go program that uses `pkg/spec`, `pkg/workspace`, and `pkg/host/docker` to load the same synthetic `devcontainer.json` workspace from [Getting started](getting-started.md), bring up the container through the Docker Engine API, execute a command inside it to verify the user, workspace path, and lifecycle marker, and remove the container. It takes about five minutes.
@@ -10,10 +10,9 @@ Before we start, make sure you have Go 1.27 or later installed, a reachable Dock
 
 ## Initialize a Go module
 
-First, return to the parent directory that holds `dcb-demo` (if you are still inside `dcb-demo`, run `cd ..` first) and create a sibling Go module:
+Start from the parent directory that holds `dcb-demo` (if you are still inside `dcb-demo`, run `cd ..` first), then create a sibling Go module:
 
 ```sh
-cd ..
 mkdir dcb-embed-demo && cd dcb-embed-demo
 go mod init example.com/dcb-embed-demo
 ```
@@ -43,18 +42,24 @@ func main() {
 	if len(os.Args) != 2 {
 		log.Fatalf("usage: %s <workspace-folder>", os.Args[0])
 	}
-	absWorkspace, err := filepath.Abs(os.Args[1])
-	if err != nil {
+	if err := run(os.Args[1]); err != nil {
 		log.Fatal(err)
+	}
+}
+
+func run(workspaceDir string) error {
+	absWorkspace, err := filepath.Abs(workspaceDir)
+	if err != nil {
+		return err
 	}
 
 	ctx := context.Background()
 	dc, err := spec.LoadFromWorkspace(absWorkspace)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	if err := dc.ValidateSource(); err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	placement, err := workspace.Resolve(absWorkspace, dc.WorkspaceFolder != "", dc.DeclaresWorkspaceMount(), workspace.Options{
@@ -62,12 +67,12 @@ func main() {
 		Platform:     runtime.GOOS,
 	})
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	cli, err := dockerclient.NewClientWithOpts(dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation())
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer cli.Close()
 
@@ -81,7 +86,7 @@ func main() {
 		LocalEnv:           map[string]string{},
 	})
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer func() {
 		if rmErr := host.Remove(ctx, absWorkspace); rmErr != nil {
@@ -98,9 +103,10 @@ func main() {
 		WorkDir:     placement.WorkspaceFolder,
 	})
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	fmt.Printf("exit=%d\n%s", execRes.ExitCode, string(execRes.Stdout))
+	return nil
 }
 ```
 

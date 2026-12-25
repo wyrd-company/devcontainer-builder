@@ -7,19 +7,25 @@ Set Height 860
 Set Padding 20
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 1ms
+Set WaitTimeout 30s
 
 Hide
 Type `export PS1="$ "`
 Enter
 Type `clear`
 Enter
-Sleep 300ms
+Wait+Line /^\$$/
 Show
 
 Type "dcb version"
 Enter
-Sleep 400ms
+Wait+Screen /"version":/
+Wait+Line /^\$$/
+
 Type "dcb --help"
 Enter
-Sleep 800ms
+Wait+Screen /--workspace-folder/
+Wait+Line /^\$$/
+Sleep 300ms
+
 Screenshot docs/user/assets/install.png

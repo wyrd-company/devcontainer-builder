@@ -9,18 +9,26 @@ assets:
   - assets/build-and-export.png
   - assets/create-before-start.gif
   - assets/create-before-start.png
+  - assets/dotfiles.gif
+  - assets/dotfiles.png
   - assets/favicon.svg
+  - assets/feature-versions.gif
   - assets/feature-versions.png
   - assets/getting-started.gif
+  - assets/install-skill.gif
+  - assets/install-skill.png
   - assets/install.png
-  - assets/lifecycle-and-secrets.gif
-  - assets/lifecycle-and-secrets.png
+  - assets/lifecycle-hooks.gif
+  - assets/lifecycle-hooks.png
   - assets/logo-dark.svg
   - assets/logo.svg
   - assets/package-features.gif
   - assets/package-features.png
+  - assets/secrets.gif
+  - assets/secrets.png
   - assets/social.png
   - assets/up-exec-down.png
+  - assets/workspace-mounts.gif
   - assets/workspace-mounts.png
   - examples/Dockerfile
   - examples/compose-devcontainer.json
@@ -62,7 +70,7 @@ products:
           - group: Tutorials
             pages: [getting-started]
           - group: How-to guides
-            pages: [install, build-and-export-images, create-before-first-start, control-lifecycle-and-secrets, configure-workspace-mounts-and-labels, manage-feature-lockfiles, package-and-document-features]
+            pages: [install, build-and-export-images, create-before-first-start, run-lifecycle-hooks-and-commands, pass-secrets-at-startup, install-dotfiles-on-startup, install-agent-skill, configure-workspace-mounts-and-labels, manage-feature-lockfiles, package-and-document-features]
           - group: Explanation
             pages: [overview, devcontainer-timeline, git-workspace-discovery]
           - group: References

@@ -1,7 +1,7 @@
 ---
 title: Embed hosts, registry credentials, and tooling
 product: dcb
-order: 12
+order: 18
 ---
 
 Use these integration recipes to embed `dcb`'s Go packages in a service, CLI, or Kubernetes operator. Supply explicit clients, `RegistryAuth`, `LocalEnv`, and writers wherever you want isolation from process environment defaults (see [Build, host, and projection architecture](build-and-host-architecture.md#explicit-inputs-and-process-environment-fallbacks)). Look up full signatures in [Go libraries](go-library.md).
@@ -31,7 +31,7 @@ res, err := builder.New().Build(ctx, builder.Options{
 
 For single-container workspaces, use [`pkg/host/docker`](go-library.md#pkghostdocker). For Compose workspaces, resolve files with [`dockercompose.ResolveComposeFiles`](go-library.md#pkghostdockercompose) and [`dockercompose.LoadProject`](go-library.md#pkghostdockercompose) (using `LocalEnv` for `COMPOSE_FILE` discovery when `dockerComposeFile` is an empty array), build the primary image with `dockercompose.BuildPrimaryImage`, and run `dockercompose.Host.Up`.
 
-- **Host initialization:** Call [`local.Initialize`](go-library.md#pkghostlocal) explicitly before each `Up` if you want `initializeCommand` to run on the host; host packages do not run it internally.
+- **Host initialization:** Call [`local.Initialize`](go-library.md#pkghostlocal) explicitly before each `Up` if you want `initializeCommand` to run on the host; host packages do not run it internally. Set `InitializeOptions.Env` to a non-nil slice (such as `[]string{}`) when isolating `initializeCommand`, because a `nil` `Env` inherits the process environment.
 - **Create without starting:** Set `NoStart: true` on `docker.UpRequest` or `dockercompose.UpRequest` to create containers without starting them, bind external resources, then call `Up` again with `NoStart: false`.
 - **Stream writers and `--umask`:** Supply concurrent-safe `Stdout`/`Stderr` writers in `docker.Options` (nil discards output) and `Options.Stdin` when stdin is attached. When configurations use `runArgs --umask`, provide `docker.Options.NewCreateClient` returning an owned `github.com/moby/moby/client.Client` configured for the same daemon (the host closes each returned client after creation and umask confirmation; omitting it with `--umask` returns an error).
 - **Lifecycle secrets:** Pass `RemoteEnv` and `Secrets` on `UpRequest`. `Up` does not store them or mask them in your `Stdout`/`Stderr` writers—mask secret values in your writers if output is displayed or persisted.
@@ -111,7 +111,7 @@ pj, err := kubernetes.Project(kubernetes.ProjectRequest{
 
 [`pkg/features`](go-library.md#pkgfeatures) and [`pkg/templates`](go-library.md#pkgtemplates) expose the offline and OCI registry tooling used by the CLI:
 
-- **Package local Features:** `features.Package(ctx, features.PackageOptions{Target: "./src", OutputDir: "./output", ForceCleanOutputDir: true})` writes archives and `devcontainer-collection.json` and returns `*features.Collection`.
+- **Package local Features:** `features.Package(ctx, features.PackageOptions{Target: "./src", OutputDir: "./output"})` writes archives and `devcontainer-collection.json` and returns `*features.Collection`. Set `ForceCleanOutputDir: true` only when you want `Package` to delete an existing output directory before writing.
 - **Generate READMEs:** `features.GenerateDocumentation(ctx, features.DocumentationOptions{ProjectFolder: "./src", Registry: "ghcr.io", Namespace: "example/collection"})` and `templates.GenerateDocumentation(...)` generate READMEs with optional `DocumentationValue` overrides for deferred JavaScript conversion semantics.
 - **Check outdated versions:** `features.ReadVersionConfig(workspace, configPath)` and `features.LoadVersionInfo(ociClient, config)` return an ordered `VersionReport` (`nil` client uses Docker registry credentials; pass an `*oci.Client` for custom HTTP transport).
 - **Inspect published Features and Templates:** `features.Info(ociClient, mode, identifier, format)` returns manifest, tag, dependency, or verbose reports (`features.ErrInfoUnavailable` accompanies upstream unavailability output); `templates.Metadata(ociClient, ref)` returns the `dev.containers.metadata` JSON annotation without fetching layers.

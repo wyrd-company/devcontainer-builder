@@ -73,3 +73,23 @@ func TestLinkAndDesignDocumentGuards(t *testing.T) {
 		t.Fatalf("expected malformed link to be reported")
 	}
 }
+
+func TestExtractDocumentedResultFields(t *testing.T) {
+	doc := "The `outcome` field is `success` or `error`; an error result also includes `message` and `description`.\n\n" +
+		"| Command | Result fields | Notes |\n" +
+		"| --- | --- | --- |\n" +
+		"| `build` | `imageName`, `cacheOnly` | `cacheOnly` when `--load=false` |\n" +
+		"| `version` | `version` | CLI version |\n"
+	fields, err := extractDocumentedResultFields(doc)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	for _, want := range []string{"outcome", "message", "description", "imageName", "cacheOnly", "version"} {
+		if !fields[want] {
+			t.Errorf("expected field %q to be extracted: %v", want, fields)
+		}
+	}
+	if fields["--load=false"] {
+		t.Errorf("notes column leaked into extracted fields: %v", fields)
+	}
+}

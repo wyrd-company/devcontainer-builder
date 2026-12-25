@@ -9,6 +9,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"path"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -66,10 +67,10 @@ func GenerateCommandLine(root *cobra.Command) string {
 	out.WriteString("---\n")
 	out.WriteString("title: Command line\n")
 	out.WriteString("product: dcb\n")
-	out.WriteString("order: 9\n")
+	out.WriteString("order: 15\n")
 	out.WriteString("---\n\n")
 	out.WriteString(GeneratedMarker + "\n\n")
-	out.WriteString("`dcb` builds and manages development containers through the Docker Engine API. Every command prints the same options and defaults with `--help`. For a walkthrough, start with [Getting started](getting-started.md); for task workflows, see [Build and export images](build-and-export-images.md), [Create a container before first start](create-before-first-start.md), [Control lifecycle hooks, dotfiles, and secrets](control-lifecycle-and-secrets.md), [Configure workspace mounts, Compose projects, and ID labels](configure-workspace-mounts-and-labels.md), [Pin, inspect, and upgrade Feature versions](manage-feature-lockfiles.md), and [Package and document local Features and Templates](package-and-document-features.md).\n\n")
+	out.WriteString("`dcb` builds and manages development containers through the Docker Engine API. Every command prints the same options and defaults with `--help`. For a walkthrough, start with [Getting started](getting-started.md); for task workflows, see [Build and export images](build-and-export-images.md), [Create a container before first start](create-before-first-start.md), [Run lifecycle hooks and shell commands](run-lifecycle-hooks-and-commands.md), [Pass secrets and ephemeral variables at startup](pass-secrets-at-startup.md), [Install dotfiles on container startup](install-dotfiles-on-startup.md), [Install the bundled agent skill](install-agent-skill.md), [Configure workspace mounts, Compose projects, and ID labels](configure-workspace-mounts-and-labels.md), [Pin, inspect, and upgrade Feature versions](manage-feature-lockfiles.md), and [Package and document local Features and Templates](package-and-document-features.md).\n\n")
 
 	out.WriteString("## Global options\n\n")
 	out.WriteString("These flags apply to every `dcb` command unless a subcommand narrows `--log-level`.\n\n")
@@ -80,6 +81,9 @@ func GenerateCommandLine(root *cobra.Command) string {
 		writeFlagRow(&out, f)
 	})
 	out.WriteString("\n")
+
+	out.WriteString("## Configuration discovery\n\n")
+	out.WriteString("When neither `--config` nor `--override-config` is passed, general commands discover `.devcontainer/devcontainer.json` first and fall back to `.devcontainer.json` inside `--workspace-folder` (default `.`). `dcb features resolve-dependencies` uses the reverse order: `.devcontainer.json` first, then `.devcontainer/devcontainer.json`.\n\n")
 
 	out.WriteString("## Boolean flag syntax\n\n")
 	out.WriteString("Boolean flags accept a bare flag, an equals value, or a separated lowercase `true` or `false` value: `--prebuild`, `--prebuild=true`, `--prebuild=false`, `--prebuild true`, and `--prebuild false`. Other following tokens remain positional arguments. A `no-` prefix does not negate boolean flags. Arguments after `--` pass through unchanged.\n\n")
@@ -92,23 +96,32 @@ func GenerateCommandLine(root *cobra.Command) string {
 	out.WriteString("| `1` | Operation failure. |\n")
 	out.WriteString("| `2` | Invalid invocation, such as an unknown flag or missing required argument. |\n\n")
 	out.WriteString("After `dcb exec` starts the container command, it writes no JSON result line, passes stdout and stderr through unchanged, and exits with the container command's exit code.\n\n")
-	out.WriteString("| Command | Additional success result fields |\n")
-	out.WriteString("| --- | --- |\n")
-	out.WriteString("| `up` | `containerId`, `remoteUser`, `remoteWorkspaceFolder`; `composeProjectName` for Compose; `started` (`false` with `--no-start`); `configuration` and `mergedConfiguration` when requested; on project conflict error: `composeProjectName` and `projectConflicts` |\n")
-	out.WriteString("| `inspect` | `container`, plus the `up` identity fields (`containerId`, `remoteUser`, `remoteWorkspaceFolder`) |\n")
-	out.WriteString("| `run-user-commands` | `result` (`skipNonBlocking`, `prebuild`, `stopForPersonalization`, or `done`), `phasesRun`, plus the `up` identity fields |\n")
-	out.WriteString("| `set-up` | `phasesRun`, plus the `up` identity fields, and `configuration` / `mergedConfiguration` when requested |\n")
-	out.WriteString("| `build` | `imageName`; `cacheOnly` when `--load=false` without `--push` or `--output`; `output` for explicit exports, plus `outputDir` for local exports; on failure with `--keep`: `contextDir` |\n")
-	out.WriteString("| `generate` | `dockerfile`, `contextDir` |\n")
-	out.WriteString("| `read-configuration` | `configuration`, `workspace`; `mergedConfiguration` with `--include-merged-configuration`; `featuresConfiguration` with `--include-features-configuration` |\n")
-	out.WriteString("| `features` | `features` (array of `{id, version, dir}`) |\n")
-	out.WriteString("| `features package` | `features` (packaged collection metadata array) |\n")
-	out.WriteString("| `server` | `commit`, `quality`, `path`, `url`, `sha256`, `bytes` |\n")
-	out.WriteString("| `skills` | `skills` (`name`, plus `content` without `--list`); `installed` for `skills install` |\n")
-	out.WriteString("| `version` | `version` |\n\n")
+	out.WriteString("| Command | Result fields | Notes |\n")
+	out.WriteString("| --- | --- | --- |\n")
+	out.WriteString("| `up` | `containerId`, `remoteUser`, `remoteWorkspaceFolder`, `composeProjectName`, `started`, `configuration`, `mergedConfiguration`, `projectConflicts` | `composeProjectName` for Compose; `started` (`false` with `--no-start`); `configuration` and `mergedConfiguration` when requested; `composeProjectName` and `projectConflicts` on project conflict error |\n")
+	out.WriteString("| `inspect` | `container`, `containerId`, `remoteUser`, `remoteWorkspaceFolder` | Container summary plus `up` identity fields |\n")
+	out.WriteString("| `run-user-commands` | `result`, `phasesRun`, `containerId`, `remoteUser`, `remoteWorkspaceFolder` | `result` is `skipNonBlocking`, `prebuild`, `stopForPersonalization`, or `done` |\n")
+	out.WriteString("| `set-up` | `phasesRun`, `containerId`, `remoteUser`, `remoteWorkspaceFolder`, `configuration`, `mergedConfiguration` | `configuration` and `mergedConfiguration` when requested |\n")
+	out.WriteString("| `build` | `imageName`, `cacheOnly`, `output`, `outputDir`, `contextDir` | `cacheOnly` when `--load=false` without `--push` or `--output`; `output` for explicit exports; `outputDir` for local exports; `contextDir` on failure with `--keep` |\n")
+	out.WriteString("| `generate` | `dockerfile`, `contextDir` | Generated Dockerfile path and build context directory |\n")
+	out.WriteString("| `read-configuration` | `configuration`, `workspace`, `mergedConfiguration`, `featuresConfiguration` | `mergedConfiguration` with `--include-merged-configuration`; `featuresConfiguration` with `--include-features-configuration` |\n")
+	out.WriteString("| `features` | `features` | Array of `{id, version, dir}` |\n")
+	out.WriteString("| `features package` | `features` | Packaged collection metadata array |\n")
+	out.WriteString("| `server` | `commit`, `quality`, `path`, `url`, `sha256`, `bytes` | Downloaded server archive details |\n")
+	out.WriteString("| `skills` | `skills`, `installed` | `skills` (`name`, plus `content` without `--list`); `installed` for `skills install` |\n")
+	out.WriteString("| `version` | `version` | CLI version string |\n\n")
 
 	out.WriteString("## Logs\n\n")
 	out.WriteString("Build output, lifecycle command output, and diagnostics go to stderr. `--log-level` filters diagnostics (`trace`, `debug`, `info` by default, `warn`, `error`, or `off`) without filtering build or lifecycle output. `--log-format json` emits one JSON record per line on stderr: diagnostics carry `type: \"diagnostic\"`, `level`, and `text`; build and lifecycle output carry `type: \"output\"` and `text`.\n\n")
+
+	out.WriteString("## Runtime and compatibility option notes\n\n")
+	out.WriteString("- **Compose teardown and named volumes:** `dcb down` on a Docker Compose workspace deletes the project's named volumes as well as its containers and networks (unlike plain `docker compose down`).\n")
+	out.WriteString("- **GPU availability:** `--gpu-availability` on `up` defaults to `detect` (checks the Engine NVIDIA runtime when `hostRequirements.gpu` is set), or accepts `all` or `none` (explicit `runArgs` and Compose GPU settings are preserved).\n")
+	out.WriteString("- **Data folders:** `--user-data-folder` stores host staging and Compose materialized configs/secrets (removed automatically by `dcb down`), `--container-data-folder` stores lifecycle and dotfiles markers (default `~/.devcontainer`), `--container-system-data-folder` stores one-time `/etc/environment` and `/etc/profile` patch markers (default `/var/devcontainer`), and `--container-session-data-folder` caches user environment probe results (`env-<probe-mode>.json`).\n")
+	out.WriteString("- **Terminal size and probes:** Supply `--terminal-columns` and `--terminal-rows` together on `up`, `set-up`, `run-user-commands`, `read-configuration`, `exec`, or `outdated` to size PTYs (Engine API 1.42+; zero leaves size unspecified). Override the default `loginInteractiveShell` probe with `--default-user-env-probe` (`none`, `interactiveShell`, `loginShell`, `loginInteractiveShell`; 10-second timeout).\n")
+	out.WriteString("- **Configuration snapshots:** Pass `--include-configuration` or `--include-merged-configuration` on `up` or `set-up`, or run `dcb read-configuration --workspace-folder . --include-merged-configuration --include-features-configuration`.\n")
+	out.WriteString("- **Published Feature inspection:** `dcb features info` queries `manifest`, `tags`, `dependencies`, or `verbose` metadata from an OCI registry without staging files or writing lockfiles.\n")
+	out.WriteString("- **Hidden Feature compatibility flags:** `--skip-feature-auto-mapping` disables automatic mapping of bare legacy identifiers (`node`, `golang`, `common`) to v1 OCI references (deprecated `gradle`, `maven`, and `jupyterlab` folding still applies); `--skip-persisting-customizations-from-features` omits referenced Feature customizations from new image metadata while keeping inherited and configuration customizations; `--omit-config-remote-env-from-metadata` omits the current configuration's `remoteEnv` from new metadata labels while keeping it active at runtime; `--omit-syntax-directive` omits generated Dockerfile syntax directives and ignores authored syntax directives, using Docker's bundled Dockerfile frontend.\n\n")
 
 	renderCommands(&out, root)
 	return strings.TrimRight(out.String(), "\n") + "\n"
@@ -258,11 +271,11 @@ func GenerateConfiguration(repoRoot string) (string, error) {
 	out.WriteString("---\n")
 	out.WriteString("title: Configuration\n")
 	out.WriteString("product: dcb\n")
-	out.WriteString("order: 10\n")
+	out.WriteString("order: 16\n")
 	out.WriteString("---\n\n")
 	out.WriteString(GeneratedMarker + "\n\n")
-	out.WriteString("`dcb` reads `devcontainer.json` as defined by the [Dev Container specification](https://containers.dev/implementors/json_reference/). Comments and trailing commas (JSONC) are allowed. A common-only document such as `{\"remoteUser\":\"root\"}` can be read with `dcb read-configuration`; `dcb build` and `dcb up` require a container source (`image`, `build`/`dockerFile`, or `dockerComposeFile` with `service`).\n\n")
-	out.WriteString("The property and `build.options` tables below are generated from `pkg/spec/spec.go`, `pkg/lifecycle/lifecycle.go`, `pkg/host/runner/probe.go`, and `pkg/builder/build_options.go`. For task workflows, see [Getting started](getting-started.md), [Build and export images](build-and-export-images.md), [Control lifecycle hooks, dotfiles, and secrets](control-lifecycle-and-secrets.md), and [Configure workspace mounts, Compose projects, and ID labels](configure-workspace-mounts-and-labels.md); for how build and startup stages fit together, see [Dev container build and startup timeline](devcontainer-timeline.md).\n\n")
+	out.WriteString("`dcb` reads `devcontainer.json` as defined by the [Dev Container specification](https://containers.dev/implementors/json_reference/). Comments and trailing commas (JSONC) are allowed. When neither `--config` nor `--override-config` is passed, general commands discover `.devcontainer/devcontainer.json` first and fall back to `.devcontainer.json` inside the workspace folder (`dcb features resolve-dependencies` checks `.devcontainer.json` first). A common-only document such as `{\"remoteUser\":\"root\"}` can be read with `dcb read-configuration`; `dcb build` and `dcb up` require a container source (`image`, `build`/`dockerFile`, or `dockerComposeFile` with `service`).\n\n")
+	out.WriteString("The property and `build.options` tables below are generated from `pkg/spec/spec.go`, `pkg/lifecycle/lifecycle.go`, `pkg/host/runner/probe.go`, and `pkg/builder/build_options.go`. For task workflows, see [Getting started](getting-started.md), [Build and export images](build-and-export-images.md), [Run lifecycle hooks and shell commands](run-lifecycle-hooks-and-commands.md), and [Configure workspace mounts, Compose projects, and ID labels](configure-workspace-mounts-and-labels.md); for how build and startup stages fit together, see [Dev container build and startup timeline](devcontainer-timeline.md).\n\n")
 
 	out.WriteString("## Container sources\n\n")
 	out.WriteString("| Source | Properties |\n")
@@ -792,7 +805,7 @@ func GenerateGoLibrary(repoRoot string) (string, error) {
 			return "", err
 		}
 		rel = filepath.ToSlash(rel)
-		pdoc, err := parseGoPackage(dir, rel)
+		pdoc, err := parseGoPackage(repoRoot, dir, rel)
 		if err != nil {
 			return "", fmt.Errorf("parse %s: %w", rel, err)
 		}
@@ -817,7 +830,7 @@ func GenerateGoLibrary(repoRoot string) (string, error) {
 	out.WriteString("---\n")
 	out.WriteString("title: Go libraries\n")
 	out.WriteString("product: dcb\n")
-	out.WriteString("order: 14\n")
+	out.WriteString("order: 20\n")
 	out.WriteString("---\n\n")
 	out.WriteString(GeneratedMarker + "\n\n")
 	out.WriteString("`dcb` is built on exported Go packages under `github.com/wyrd-company/devcontainer-builder/pkg/`. Core host constructors accept their Docker or Kubernetes client and output writers from the caller, while several packages read or fall back to process environment variables when optional fields are omitted (see [Build, host, and projection architecture](build-and-host-architecture.md#explicit-inputs-and-process-environment-fallbacks)). Every package reads files with the calling process's credentials (see [Git workspace discovery and process credentials](git-workspace-discovery.md#process-credentials)).\n\n")
@@ -852,7 +865,7 @@ func GenerateGoLibrary(repoRoot string) (string, error) {
 	return strings.TrimRight(out.String(), "\n") + "\n", nil
 }
 
-func parseGoPackage(dir, rel string) (*goPackageDoc, error) {
+func parseGoPackage(repoRoot, dir, rel string) (*goPackageDoc, error) {
 	fset := token.NewFileSet()
 	pkgs, err := parser.ParseDir(fset, dir, func(info fs.FileInfo) bool {
 		return !strings.HasSuffix(info.Name(), "_test.go")
@@ -915,6 +928,12 @@ func parseGoPackage(dir, rel string) (*goPackageDoc, error) {
 				for _, m := range iface.Methods.List {
 					items = append(items, extractInterfaceMethodItems(fset, t.Name, m)...)
 				}
+			} else if ts.Assign.IsValid() {
+				aliased, err := expandInternalAlias(repoRoot, fset, pkgAST, t.Name, ts)
+				if err != nil {
+					return nil, err
+				}
+				items = append(items, aliased...)
 			}
 		}
 		for _, c := range t.Consts {
@@ -945,6 +964,89 @@ func parseGoPackage(dir, rel string) (*goPackageDoc, error) {
 		Summary: summary,
 		Items:   items,
 	}, nil
+}
+
+// expandInternalAlias resolves exported type aliases pointing to internal
+// packages inside this module and emits their exported fields or interface
+// methods under the public alias name so they appear in docs/user/go-library.md
+// and pass the missing-doc-comment check.
+func expandInternalAlias(repoRoot string, fset *token.FileSet, pkgAST *ast.Package, aliasName string, ts *ast.TypeSpec) ([]goAPIItem, error) {
+	sel, ok := ts.Type.(*ast.SelectorExpr)
+	if !ok {
+		return nil, nil
+	}
+	pkgIdent, ok := sel.X.(*ast.Ident)
+	if !ok {
+		return nil, nil
+	}
+	importPath := resolveImportForNode(fset, pkgAST, ts, pkgIdent.Name)
+	internalPrefix := modulePath + "/internal/"
+	if !strings.HasPrefix(importPath, internalPrefix) {
+		return nil, nil
+	}
+	targetDir := filepath.Join(repoRoot, filepath.FromSlash(strings.TrimPrefix(importPath, modulePath+"/")))
+	targetFset := token.NewFileSet()
+	targetPkgs, err := parser.ParseDir(targetFset, targetDir, func(info fs.FileInfo) bool {
+		return !strings.HasSuffix(info.Name(), "_test.go")
+	}, parser.ParseComments)
+	if err != nil {
+		return nil, fmt.Errorf("parse aliased internal package %s: %w", importPath, err)
+	}
+	var targetPkg *ast.Package
+	for name, p := range targetPkgs {
+		if strings.HasSuffix(name, "_test") {
+			continue
+		}
+		targetPkg = p
+		break
+	}
+	if targetPkg == nil {
+		return nil, fmt.Errorf("aliased internal package %s has no Go files", importPath)
+	}
+	td := doc.New(targetPkg, importPath, 0)
+	for _, tt := range td.Types {
+		if tt.Name != sel.Sel.Name {
+			continue
+		}
+		tts := findTypeSpec(tt.Decl, tt.Name)
+		if tts == nil {
+			break
+		}
+		var out []goAPIItem
+		if st, ok := tts.Type.(*ast.StructType); ok && st.Fields != nil {
+			for _, field := range st.Fields.List {
+				out = append(out, extractStructFieldItems(targetFset, aliasName, field)...)
+			}
+		} else if iface, ok := tts.Type.(*ast.InterfaceType); ok && iface.Methods != nil {
+			for _, m := range iface.Methods.List {
+				out = append(out, extractInterfaceMethodItems(targetFset, aliasName, m)...)
+			}
+		}
+		return out, nil
+	}
+	return nil, fmt.Errorf("aliased type %s.%s not found in %s", pkgIdent.Name, sel.Sel.Name, importPath)
+}
+
+func resolveImportForNode(fset *token.FileSet, pkgAST *ast.Package, node ast.Node, pkgIdent string) string {
+	fileName := fset.Position(node.Pos()).Filename
+	file, ok := pkgAST.Files[fileName]
+	if !ok {
+		return ""
+	}
+	for _, imp := range file.Imports {
+		importPath, err := strconv.Unquote(imp.Path.Value)
+		if err != nil {
+			continue
+		}
+		localName := path.Base(importPath)
+		if imp.Name != nil && imp.Name.Name != "" && imp.Name.Name != "." && imp.Name.Name != "_" {
+			localName = imp.Name.Name
+		}
+		if localName == pkgIdent {
+			return importPath
+		}
+	}
+	return ""
 }
 
 func stripRelationshipsComment(cg *ast.CommentGroup) *ast.CommentGroup {

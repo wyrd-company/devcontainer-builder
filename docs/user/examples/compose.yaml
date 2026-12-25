@@ -3,5 +3,5 @@ services:
   app:
     image: mcr.microsoft.com/devcontainers/base:alpine
     volumes:
-      - .:/workspaces/app:cached
+      - ..:/workspaces/app:cached
     command: sleep infinity

@@ -498,7 +498,8 @@ func CheckExamples(repoRoot string) error {
 }
 
 // CheckResultFields scans pkg/cli/*.go for every `a.result["<key>"]` assignment
-// and verifies that docs/user/command-line.md documents each emitted JSON result key.
+// and verifies bidirectional agreement with the JSON result fields table and
+// envelope documentation in docs/user/command-line.md.
 func CheckResultFields(repoRoot string) error {
 	cliDir := filepath.Join(repoRoot, "pkg", "cli")
 	fset := token.NewFileSet()
@@ -508,7 +509,7 @@ func CheckResultFields(repoRoot string) error {
 	if err != nil {
 		return fmt.Errorf("parse pkg/cli: %w", err)
 	}
-	keys := map[string]bool{}
+	emitted := map[string]bool{}
 	for name, pkgAST := range pkgs {
 		if strings.HasSuffix(name, "_test") {
 			continue
@@ -528,30 +529,95 @@ func CheckResultFields(repoRoot string) error {
 					return true
 				}
 				if key, err := strconv.Unquote(lit.Value); err == nil && key != "" {
-					keys[key] = true
+					emitted[key] = true
 				}
 				return true
 			})
 		}
 	}
-	if len(keys) == 0 {
+	if len(emitted) == 0 {
 		return fmt.Errorf("no a.result keys extracted from pkg/cli")
 	}
 	cliDoc, err := readLF(filepath.Join(repoRoot, "docs", "user", "command-line.md"))
 	if err != nil {
 		return fmt.Errorf("read docs/user/command-line.md: %w", err)
 	}
-	var missing []string
-	for key := range keys {
-		if !strings.Contains(cliDoc, "`"+key+"`") {
+	documented, err := extractDocumentedResultFields(cliDoc)
+	if err != nil {
+		return err
+	}
+	var missing, stale []string
+	for key := range emitted {
+		if !documented[key] {
 			missing = append(missing, key)
 		}
 	}
+	for key := range documented {
+		if !emitted[key] {
+			stale = append(stale, key)
+		}
+	}
 	sort.Strings(missing)
+	sort.Strings(stale)
+	var errs []string
 	if len(missing) > 0 {
-		return fmt.Errorf("docs/user/command-line.md is missing CLI result keys: %s", strings.Join(missing, ", "))
+		errs = append(errs, fmt.Sprintf("missing emitted CLI result keys: %s", strings.Join(missing, ", ")))
+	}
+	if len(stale) > 0 {
+		errs = append(errs, fmt.Sprintf("documented CLI result keys no longer emitted: %s", strings.Join(stale, ", ")))
+	}
+	if len(errs) > 0 {
+		return fmt.Errorf("docs/user/command-line.md result field drift: %s", strings.Join(errs, "; "))
 	}
 	return nil
+}
+
+var inlineBacktickRe = regexp.MustCompile("`([^`\n]+)`")
+
+// extractDocumentedResultFields extracts every JSON result key documented in
+// the envelope paragraph (`outcome`, `message`, `description`) and in the
+// `| Command | Result fields | Notes |` table of docs/user/command-line.md.
+func extractDocumentedResultFields(cliDoc string) (map[string]bool, error) {
+	fields := map[string]bool{}
+	for _, envKey := range []string{"outcome", "message", "description"} {
+		if strings.Contains(cliDoc, "`"+envKey+"`") {
+			fields[envKey] = true
+		}
+	}
+	lines := strings.Split(cliDoc, "\n")
+	inTable := false
+	foundTable := false
+	for _, line := range lines {
+		trim := strings.TrimSpace(line)
+		if trim == "| Command | Result fields | Notes |" {
+			inTable = true
+			foundTable = true
+			continue
+		}
+		if !inTable {
+			continue
+		}
+		if !strings.HasPrefix(trim, "|") {
+			break
+		}
+		if strings.HasPrefix(trim, "| ---") {
+			continue
+		}
+		cols := strings.Split(strings.Trim(trim, "|"), "|")
+		if len(cols) < 2 {
+			continue
+		}
+		for _, m := range inlineBacktickRe.FindAllStringSubmatch(cols[1], -1) {
+			key := strings.TrimSpace(m[1])
+			if key != "" {
+				fields[key] = true
+			}
+		}
+	}
+	if !foundTable {
+		return nil, fmt.Errorf("docs/user/command-line.md is missing the `| Command | Result fields | Notes |` table")
+	}
+	return fields, nil
 }
 
 // ExtractGoTutorialCode returns the main Go code block from docs/user/go-library-tutorial.md.

@@ -40,6 +40,20 @@ dcb up --workspace-folder .
 {"containerId":"3f1c...","outcome":"success","remoteUser":"vscode","remoteWorkspaceFolder":"/workspaces/dcb-demo"}
 ```
 
+## Remove the container
+
+When you are done, remove the container with `dcb down`:
+
+```sh
+dcb down --workspace-folder .
+```
+
+`dcb` stops and removes the container and prints:
+
+```json
+{"outcome":"success"}
+```
+
 ![Terminal screenshot showing dcb up --no-start returning started false, ordinary dcb up starting the container and running postCreateCommand, and dcb down removing it.](assets/create-before-start.png)
 
 In the capture above, `dcb up --no-start` creates the container and returns `"started":false`, the follow-up `dcb up` starts the same container ID and runs `postCreateCommand`, and `dcb down` removes it.

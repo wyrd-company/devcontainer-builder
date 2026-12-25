@@ -1,7 +1,7 @@
 ---
 title: Dev container build and startup timeline
 product: dcb
-order: 7
+order: 13
 ---
 
 `dcb build` produces an image. On a fresh `dcb up`, the CLI initializes the host workspace, prepares the image, creates and starts the container, then runs lifecycle commands inside it. The developer account usually comes from the image, and the workspace mount is available when the container starts.
@@ -34,7 +34,7 @@ See [Feature installation order](https://containers.dev/implementors/features/#i
 
 In single-container mode, `dcb` defaults to binding the Git working tree at `/workspaces/<repository name>`, with the workspace at its corresponding path inside that mount. Outside a Git working tree, it binds the workspace folder at `/workspaces/<folder name>`. `workspaceMount` can override the mount, and `workspaceFolder` selects the directory for tool commands inside the container. With Compose, the Compose file supplies the workspace mount and `service` selects the container that runs the hooks.
 
-`mounts` adds paths beyond the workspace, including mounts declared by Features. A bind mount exposes a path on the Docker Engine host, which can be a different machine from the one running `dcb`. A named volume stores data that can be reused by a replacement container. A mount hides existing image files at its target, so a workspace bind can hide files installed there during the image build.
+`mounts` adds paths beyond the workspace, including mounts declared by Features. A bind mount exposes a path on the Docker Engine host, which can be a different machine from the one running `dcb`. A named volume stores data that can be reused by a replacement container in single-container mode or across Compose service recreations; note that `dcb down` on a Compose workspace deletes the project's named volumes as well as its containers and networks. A mount hides existing image files at its target, so a workspace bind can hide files installed there during the image build.
 
 See [Mount configuration](configuration.md#mounts), [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/), and [Docker volumes](https://docs.docker.com/engine/storage/volumes/).
 
@@ -71,4 +71,4 @@ On reuse, lifecycle markers skip creation hooks and any start hook already recor
 
 Replacing the container gives it a fresh lifecycle. `dcb up --no-start` ends after container creation, before startup and the in-container hooks. A later `dcb up` can start and set up the same container.
 
-See [Control lifecycle hooks, dotfiles, and secrets](control-lifecycle-and-secrets.md) and [Create a container before first start](create-before-first-start.md).
+See [Run lifecycle hooks and shell commands](run-lifecycle-hooks-and-commands.md) and [Create a container before first start](create-before-first-start.md).

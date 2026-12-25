@@ -88,7 +88,7 @@ Bob approved, whatever Git is installed; it does not check the host Git's
 version or start `git`. Other Git versions and builds read some configuration
 paths differently and accept other repository extensions, so the upstream CLI
 can mount a different folder; see
-[Workspace mounts](../user/usage.md#workspace-mounts-and-container-selection).
+[Workspace mounts](../user/configure-workspace-mounts-and-labels.md).
 The full config read rejects invalid `core.ignorecase`, `core.filemode`,
 `core.symlinks`, `core.trustctime`, `core.quotepath`, `core.ignorestat`,
 `core.sparseCheckout`, `core.sparseCheckoutCone`, `core.protectHFS`,
@@ -624,4 +624,4 @@ hosts. It uses ordinary creation and discovery, defers all container execution,
 and retains ordinary up behavior when absent. Compose dependency readiness is
 deferred until startup. Create-only rejects Compose and Docker SELinux z/Z bind relabeling
 with a service/mount error; ordinary up retains those options. Explicit bind-create-src is also rejected
-in create-only mode. See [usage](../user/usage.md#create-before-first-start).
+in create-only mode. See [Create a container before first start](../user/create-before-first-start.md).

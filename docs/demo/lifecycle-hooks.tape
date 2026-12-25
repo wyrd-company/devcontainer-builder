@@ -1,4 +1,4 @@
-Output docs/user/assets/lifecycle-and-secrets.gif
+Output docs/user/assets/lifecycle-hooks.gif
 
 Require dcb
 
@@ -10,6 +10,7 @@ Set Height 560
 Set Padding 20
 Set Theme "Catppuccin Mocha"
 Set TypingSpeed 30ms
+Set WaitTimeout 90s
 
 Hide
 Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-life.XXXXXX) && mkdir -p "$DEMO_ROOT/dcb-life/.devcontainer" && cp docs/user/examples/minimal-devcontainer.json "$DEMO_ROOT/dcb-life/.devcontainer/devcontainer.json" && cd "$DEMO_ROOT/dcb-life"`
@@ -18,28 +19,34 @@ Type `export PS1="$ "`
 Enter
 Type `clear`
 Enter
-Sleep 400ms
+Wait+Line /^\$$/
 Show
 
 Type "dcb up --workspace-folder . --skip-post-create"
 Enter
-Sleep 3.5s
+Wait+Screen /"outcome":"success"/
+Wait+Line /^\$$/
 
-Type "dcb run-user-commands --workspace-folder . --stop-for-personalization"
+Type "dcb run-user-commands --workspace-folder . --remote-env GREETING=hello --stop-for-personalization"
 Enter
-Sleep 3s
+Wait+Screen /stopForPersonalization/
+Wait+Line /^\$$/
 
 Type "dcb exec --workspace-folder . -- cat /tmp/dcb-ready"
 Enter
-Sleep 2s
+Wait+Screen /ready/
+Wait+Line /^\$$/
+Sleep 400ms
 
-Screenshot docs/user/assets/lifecycle-and-secrets.png
-Sleep 1s
+Screenshot docs/user/assets/lifecycle-hooks.png
+Sleep 400ms
 
 Type "dcb down --workspace-folder ."
 Enter
-Sleep 2s
+Wait+Line /^\$$/
+Sleep 400ms
 
 Hide
 Type `dcb down --workspace-folder . >/dev/null 2>&1 || true; rm -rf "$DEMO_ROOT"`
 Enter
+Wait+Line /^\$$/

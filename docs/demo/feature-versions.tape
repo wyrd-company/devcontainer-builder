@@ -1,40 +1,55 @@
+Output docs/user/assets/feature-versions.gif
+
 Require dcb
 
 Set Shell "bash"
+Set Framerate 15
 Set FontSize 14
 Set Width 1100
-Set Height 520
+Set Height 560
 Set Padding 20
 Set Theme "Catppuccin Mocha"
-Set TypingSpeed 1ms
+Set TypingSpeed 30ms
+Set WaitTimeout 60s
 
 Hide
-Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-fdeps.XXXXXX) && mkdir -p "$DEMO_ROOT/ws/.devcontainer/hello"`
-Enter
-Type `cat <<'EOF' > "$DEMO_ROOT/ws/.devcontainer/hello/devcontainer-feature.json"`
-Enter
-Type `{"id":"hello","version":"1.0.0","name":"Hello Feature","options":{"greeting":{"type":"string","default":"hi"}}}`
-Enter
-Type `EOF`
-Enter
-Type `printf '#!/bin/sh\necho hello\n' > "$DEMO_ROOT/ws/.devcontainer/hello/install.sh" && chmod +x "$DEMO_ROOT/ws/.devcontainer/hello/install.sh"`
+Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-lock.XXXXXX) && mkdir -p "$DEMO_ROOT/ws/.devcontainer"`
 Enter
 Type `cat <<'EOF' > "$DEMO_ROOT/ws/.devcontainer/devcontainer.json"`
 Enter
-Type `{"image":"mcr.microsoft.com/devcontainers/base:alpine","features":{"./hello":{"greeting":"welcome"}}}`
+Type `{"image":"mcr.microsoft.com/devcontainers/base:alpine","features":{"ghcr.io/devcontainers/features/git-lfs:1":{}}}`
 Enter
 Type `EOF`
 Enter
 Type `cd "$DEMO_ROOT/ws" && export PS1="$ " && clear`
 Enter
-Sleep 300ms
+Wait+Line /^\$$/
 Show
 
-Type "dcb features resolve-dependencies --workspace-folder ."
+Type "dcb outdated --workspace-folder ."
 Enter
-Sleep 1.5s
+Wait+Screen /git-lfs/
+Wait+Line /^\$$/
+
+Type "dcb upgrade --workspace-folder . --dry-run"
+Enter
+Wait+Screen /integrity/
+Wait+Line /^\$$/
+
+Type "dcb upgrade --workspace-folder ."
+Enter
+Wait+Line /^\$$/
+
+Type "cat .devcontainer/devcontainer-lock.json"
+Enter
+Wait+Screen /"features":/
+Wait+Line /^\$$/
+Sleep 400ms
+
 Screenshot docs/user/assets/feature-versions.png
+Sleep 600ms
 
 Hide
 Type `rm -rf "$DEMO_ROOT"`
 Enter
+Wait+Line /^\$$/
