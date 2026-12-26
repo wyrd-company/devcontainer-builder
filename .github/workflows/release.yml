@@ -18,7 +18,7 @@ jobs:
       contents: read
     # This pin and the submit action pin name one repo.wyrd.foo commit.
     env:
-      REPO_WYRD_FOO_PUBLISHER_COMMIT: 0fe7323712bfc5f109f947b8cb4ddab4f2d42017
+      REPO_WYRD_FOO_PUBLISHER_COMMIT: c0e9f37768f4f8772ce9607638b678dc6be9beb7
       RELEASE_VERSION: ${{ github.ref_name }}
       # Both release units can tag one commit; GoReleaser must not pick the docs tag.
       GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
