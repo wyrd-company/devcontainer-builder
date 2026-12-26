@@ -14,6 +14,11 @@ Set TypingSpeed 30ms
 Set WaitTimeout 60s
 
 Hide
+# The prompt that the first Wait needs appears only when this registry started, so
+# the tape stops before it writes or publishes anything when the port is in use.
+Type `DEMO_REGISTRY=$(docker run -d --rm -p 127.0.0.1:5055:5000 registry:2) && until curl -fs http://localhost:5055/v2/ >/dev/null; do sleep 0.2; done && export PS1="$ " && clear`
+Enter
+Wait+Line /^\$$/
 Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-pub.XXXXXX) && mkdir -p "$DEMO_ROOT/collection/src/hello"`
 Enter
 Type `cat <<'EOF' > "$DEMO_ROOT/collection/src/hello/devcontainer-feature.json"`
@@ -24,9 +29,7 @@ Type `EOF`
 Enter
 Type `printf '#!/bin/sh\necho hello\n' > "$DEMO_ROOT/collection/src/hello/install.sh" && chmod +x "$DEMO_ROOT/collection/src/hello/install.sh"`
 Enter
-# The prompt that the next Wait needs appears only when this registry started, so
-# the tape stops before it publishes when the port is in use.
-Type `DEMO_REGISTRY=$(docker run -d --rm -p 127.0.0.1:5055:5000 registry:2) && until curl -fs http://localhost:5055/v2/ >/dev/null; do sleep 0.2; done && cd "$DEMO_ROOT/collection" && export PS1="$ " && clear`
+Type `cd "$DEMO_ROOT/collection" && clear`
 Enter
 Wait+Line /^\$$/
 Show

@@ -53,7 +53,7 @@ reportResults
    dcb features test --global-scenarios-only
    ```
 
-   `--features` without a value selects no Feature: the command runs no tests and exits `0`. Check that a list from a script is not empty.
+   `--features` without a value selects no Feature. The command then runs no tests, and it can still exit `0` with an empty report. Check that a list from a script is not empty.
 
 3. Read the report at the end of stdout. Each test is listed as `Passed` or `Failed`, and the exit code is `1` when a test fails or a container does not start. Build and startup logs go to stderr; `--quiet` hides them.
 

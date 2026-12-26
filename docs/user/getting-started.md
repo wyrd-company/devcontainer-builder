@@ -17,8 +17,7 @@ In this recording we run the complete `dcb up`, `dcb exec`, and `dcb down` workf
 First we create an empty directory and add `.devcontainer/devcontainer.json` (you can also download [minimal-devcontainer.json](examples/minimal-devcontainer.json)):
 
 ```sh
-mkdir dcb-demo && cd dcb-demo
-mkdir -p .devcontainer
+mkdir dcb-demo && cd dcb-demo && mkdir .devcontainer &&
 cat <<'EOF' > .devcontainer/devcontainer.json
 {
   "name": "dcb-quickstart",
