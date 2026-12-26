@@ -104,7 +104,7 @@ jobs:
             dist/checksums.txt
             dist/release-manifest.json
             dist/release-notes.md
-            dist/dcb.rb
+            dist/dcbuild.rb
             dist/npm/tarballs/*.tgz
           if-no-files-found: error
           compression-level: 0

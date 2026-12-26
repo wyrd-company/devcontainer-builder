@@ -1,6 +1,6 @@
 ---
 title: Git workspace discovery and process credentials
-product: dcb
+product: dcbuild
 order: 16
 ---
 

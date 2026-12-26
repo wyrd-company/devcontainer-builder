@@ -1,6 +1,6 @@
 ---
 title: Getting started
-product: dcb
+product: dcbuild
 order: 1
 ---
 

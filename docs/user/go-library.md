@@ -1,6 +1,6 @@
 ---
 title: Go libraries
-product: dcb
+product: dcbuild
 order: 22
 ---
 

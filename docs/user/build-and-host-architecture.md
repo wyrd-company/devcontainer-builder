@@ -1,6 +1,6 @@
 ---
 title: Build, host, and projection architecture
-product: dcb
+product: dcbuild
 order: 21
 ---
 

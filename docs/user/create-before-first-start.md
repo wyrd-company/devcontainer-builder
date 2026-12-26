@@ -1,6 +1,6 @@
 ---
 title: Create a container before first start
-product: dcb
+product: dcbuild
 order: 4
 ---
 

@@ -24,9 +24,9 @@ def verify(dist, version):
             with tarfile.open(artifact) as stream:
                 names = stream.getnames()
                 assert all(
-                    names.count(entry) == 1 for entry in ["dcb", "LICENSE", "README.md"]
+                    names.count(entry) == 1 for entry in ["dcbuild", "LICENSE", "README.md"]
                 )
-                binary = stream.extractfile("dcb").read(32)
+                binary = stream.extractfile("dcbuild").read(32)
                 assert binary[:4] == (
                     b"\x7fELF" if osname == "linux" else b"\xcf\xfa\xed\xfe"
                 ), name
@@ -49,21 +49,33 @@ def verify(dist, version):
                 text=True,
             )
             assert (
-                fields == f"Package: dcb\nVersion: {version}\nArchitecture: {arch}\n"
+                fields == f"Package: dcbuild\nVersion: {version}\nArchitecture: {arch}\n"
             ), fields
+            upgrade = subprocess.check_output(
+                ["dpkg-deb", "-f", str(artifact), "Replaces", "Conflicts"], text=True
+            )
+            assert upgrade == "Replaces: dcb\nConflicts: dcb\n", upgrade
             listing = subprocess.check_output(
                 ["dpkg-deb", "-c", str(artifact)], text=True
             )
-            assert "./usr/bin/dcb" in listing
+            paths = {line.split()[-1] for line in listing.splitlines()}
+            assert "./usr/bin/dcbuild" in paths
+            assert "./usr/bin/dcb" not in paths
         else:
             fields = subprocess.check_output(
                 ["rpm", "-qp", "--qf", "%{NAME}\n%{VERSION}\n%{ARCH}\n", str(artifact)],
                 text=True,
             )
             suffix = "x86_64" if arch == "amd64" else "aarch64"
-            assert fields == f"dcb\n{version}\n{suffix}\n", fields
+            assert fields == f"dcbuild\n{version}\n{suffix}\n", fields
             listing = subprocess.check_output(["rpm", "-qpl", str(artifact)], text=True)
-            assert "/usr/bin/dcb" in listing
+            paths = set(listing.splitlines())
+            assert "/usr/bin/dcbuild" in paths
+            assert "/usr/bin/dcb" not in paths
+            obsoletes = subprocess.check_output(
+                ["rpm", "-qp", "--obsoletes", str(artifact)], text=True
+            )
+            assert obsoletes.splitlines() == ["dcb"], obsoletes
     packs = dist / "npm/tarballs"
     archives = sorted(packs.glob("*.tgz"))
     assert len(archives) == 5, archives
@@ -73,19 +85,19 @@ def verify(dist, version):
             assert meta["version"] == version
             assert "package/LICENSE" in stream.getnames()
             assert "package/README.md" in stream.getnames()
-            if meta["name"] == "@wyrd-company/dcb":
-                assert meta["bin"] == {"dcb": "bin/dcb.js"}
+            if meta["name"] == "@wyrd-company/dcbuild":
+                assert meta["bin"] == {"dcbuild": "bin/dcbuild.js"}
                 assert meta["optionalDependencies"] == {
-                    f"@wyrd-company/dcb-{osname}-{nodearch}": version
+                    f"@wyrd-company/dcbuild-{osname}-{nodearch}": version
                     for osname, _, _, nodearch in manifest.TARGETS
                 }
             else:
-                assert stream.getmember("package/bin/dcb").mode & 0o111
+                assert stream.getmember("package/bin/dcbuild").mode & 0o111
     osname = platform.system().lower()
     nodearch = {"x86_64": "x64", "aarch64": "arm64", "arm64": "arm64"}[
         platform.machine()
     ]
-    with tempfile.TemporaryDirectory(prefix="dcb-npm-smoke-") as directory:
+    with tempfile.TemporaryDirectory(prefix="dcbuild-npm-smoke-") as directory:
         root = Path(directory)
         (root / "package.json").write_text(
             '{"name":"example-consumer","version":"1.0.0","private":true}'
@@ -102,10 +114,10 @@ def verify(dist, version):
                 "--userconfig=/dev/null",
                 "--cache",
                 str(root / "cache"),
-                str((packs / f"wyrd-company-dcb-{version}.tgz").resolve()),
+                str((packs / f"wyrd-company-dcbuild-{version}.tgz").resolve()),
                 str(
                     (
-                        packs / f"wyrd-company-dcb-{osname}-{nodearch}-{version}.tgz"
+                        packs / f"wyrd-company-dcbuild-{osname}-{nodearch}-{version}.tgz"
                     ).resolve()
                 ),
             ],
@@ -113,7 +125,7 @@ def verify(dist, version):
             check=True,
         )
         output = subprocess.check_output(
-            [str(root / "node_modules/.bin/dcb"), "version"], text=True
+            [str(root / "node_modules/.bin/dcbuild"), "version"], text=True
         )
         assert json.loads(output)["version"] == version, output
     print(

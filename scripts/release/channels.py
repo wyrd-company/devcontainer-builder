@@ -44,7 +44,7 @@ def verify_github_assets(release, paths, version):
     if len(published) != len(set(published)) or set(published) - paths.keys():
         raise ValueError("existing GitHub release has duplicate or unexpected assets")
     # Check every existing asset before adding any missing one. Never clobber bytes.
-    with tempfile.TemporaryDirectory(prefix="dcb-release-compare-") as directory:
+    with tempfile.TemporaryDirectory(prefix="dcbuild-release-compare-") as directory:
         for name in published:
             require_success(
                 command(
@@ -180,7 +180,7 @@ def publish_npm(dist, version, *, provenance=True):
             raise ValueError("npm publication receipts disagree with release")
     # Preflight every existing version before publishing any native dependency.
     publish_tags = {}
-    names = [f"dcb-{osname}-{nodearch}" for osname, _, _, nodearch in TARGETS] + ["dcb"]
+    names = [f"dcbuild-{osname}-{nodearch}" for osname, _, _, nodearch in TARGETS] + ["dcbuild"]
     for name in names:
         archive = dist / "npm/tarballs" / f"wyrd-company-{name}-{version}.tgz"
         with tarfile.open(archive) as stream:
@@ -234,7 +234,7 @@ def publish_npm(dist, version, *, provenance=True):
 
 
 def verify_homebrew(dist, version, tap):
-    existing = tap / "Formula/dcb.rb"
+    existing = tap / "Formula/dcbuild.rb"
     if not existing.exists():
         return
     # The tap lets Homebrew infer the version from the release URLs.
@@ -252,7 +252,7 @@ def verify_homebrew(dist, version, tap):
     if tuple(map(int, current.split("."))) > tuple(map(int, requested.split("."))):
         raise ValueError(f"refusing to downgrade Homebrew from {current} to {requested}")
     if current == requested:
-        if existing.read_bytes() != (dist / "dcb.rb").read_bytes():
+        if existing.read_bytes() != (dist / "dcbuild.rb").read_bytes():
             raise ValueError(
                 "existing Homebrew formula for this version has different bytes"
             )
@@ -260,18 +260,18 @@ def verify_homebrew(dist, version, tap):
 
 def publish_homebrew(dist, version, tap):
     verify_homebrew(dist, version, tap)
-    formula = tap / "Formula/dcb.rb"
+    formula = tap / "Formula/dcbuild.rb"
     formula.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(dist / "dcb.rb", formula)
+    shutil.copyfile(dist / "dcbuild.rb", formula)
     def git(args):
         return subprocess.run(["git", "-C", str(tap), *args], capture_output=True, text=True, env=git_env())
-    for args in [["config", "user.name", "dcb release bot"],
+    for args in [["config", "user.name", "dcbuild release bot"],
                  ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
-                 ["add", "Formula/dcb.rb"]]:
+                 ["add", "Formula/dcbuild.rb"]]:
         require_success(git(args))
     diff = git(["diff", "--cached", "--quiet"])
     if diff.returncode == 1:
-        require_success(git(["commit", "-m", f"Brew formula update for dcb version {version}"]))
+        require_success(git(["commit", "-m", f"Brew formula update for dcbuild version {version}"]))
     elif diff.returncode:
         require_success(diff)
     require_success(git(["push", "origin", "HEAD:main"]))

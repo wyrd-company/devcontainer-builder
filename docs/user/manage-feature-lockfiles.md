@@ -1,6 +1,6 @@
 ---
 title: Pin, inspect, and upgrade Feature versions
-product: dcb
+product: dcbuild
 order: 10
 ---
 

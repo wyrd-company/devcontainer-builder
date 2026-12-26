@@ -40,7 +40,7 @@ assets:
   - examples/dockerfile-devcontainer.json
   - examples/minimal-devcontainer.json
 products:
-  dcb:
+  dcbuild:
     name: dcb
     version: 0.4.0
     docs-version: 0.1.4

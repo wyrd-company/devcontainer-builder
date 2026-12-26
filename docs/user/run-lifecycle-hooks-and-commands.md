@@ -1,6 +1,6 @@
 ---
 title: Run lifecycle hooks and shell commands
-product: dcb
+product: dcbuild
 order: 5
 ---
 

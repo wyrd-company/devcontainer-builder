@@ -199,7 +199,7 @@ if command in ('submit', 'validate-queue'):
     with open(os.environ['PUBLISHER_READ_LOG'], 'a') as out:
         out.write(json.dumps(observation) + '\\n')
 if command == 'submit':
-    reply = os.environ.get('SUBMISSION', 'created\t' + 'releases/dcb/1.2.3.json')
+    reply = os.environ.get('SUBMISSION', 'created\t' + 'releases/dcbuild/1.2.3.json')
     relative = reply.split('\t')[1]
     target = Path(sys.argv[3]) / relative
     target.parent.mkdir(parents=True)
@@ -290,7 +290,7 @@ elif command == 'validate-queue' and os.environ.get('REJECT_QUEUE'):
                 )
             self.assertEqual(calls[2][2], observations[1]["head"])
             self.assertEqual(calls[2][-1], str(publisher / "config/products.json"))
-            self.assertEqual(calls[2][3], "releases/dcb/1.2.3.json")
+            self.assertEqual(calls[2][3], "releases/dcbuild/1.2.3.json")
             for file in [
                 publisher / "scripts/repository.py",
                 publisher / "config/products.json",
@@ -328,7 +328,7 @@ elif command == 'validate-queue' and os.environ.get('REJECT_QUEUE'):
                     self.assertIn("full commit SHA", result.stderr)
             for extra in [
                 {"REJECT_QUEUE": "1"},
-                {"SUBMISSION": "unchanged\treleases/dcb/1.2.3.json"},
+                {"SUBMISSION": "unchanged\treleases/dcbuild/1.2.3.json"},
                 {"SUBMISSION": "created\treleases/example/1.2.3.json"},
             ]:
                 log.unlink(missing_ok=True)

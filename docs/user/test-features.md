@@ -1,6 +1,6 @@
 ---
 title: Test local Features
-product: dcb
+product: dcbuild
 order: 11
 ---
 

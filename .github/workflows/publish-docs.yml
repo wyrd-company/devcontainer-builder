@@ -1,7 +1,7 @@
 # relationships:
 #   references: [ release, taskfile ]
 name: Publish docs
-# The reusable workflow in wyrd.foo reads the dcb GitHub Release, so a code tag
+# The reusable workflow in wyrd.foo reads the GitHub Release, so a code tag
 # publishes after its Release run succeeds. workflow_run also fires for
 # releases created with GITHUB_TOKEN. A dcb-docs record publishes on its own
 # unless it was pushed with a code tag, and a manual run publishes any ref.

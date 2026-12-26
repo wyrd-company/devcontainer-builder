@@ -10,5 +10,5 @@ from manifest import COMMIT, version_value
 version_value(os.environ["RELEASE_VERSION"])
 if not COMMIT.fullmatch(os.environ["REPO_WYRD_FOO_PUBLISHER_COMMIT"]):
     raise SystemExit(
-        "Replace PUBLISHER_COMMIT_UNSET after Bob merges the dcb publisher entry"
+        "Replace PUBLISHER_COMMIT_UNSET after Bob merges the dcbuild publisher entry"
     )

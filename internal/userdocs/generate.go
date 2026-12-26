@@ -66,7 +66,7 @@ func GenerateCommandLine(root *cobra.Command) string {
 	var out strings.Builder
 	out.WriteString("---\n")
 	out.WriteString("title: Command line\n")
-	out.WriteString("product: dcb\n")
+	out.WriteString("product: dcbuild\n")
 	out.WriteString("order: 17\n")
 	out.WriteString("---\n\n")
 	out.WriteString(GeneratedMarker + "\n\n")
@@ -273,7 +273,7 @@ func GenerateConfiguration(repoRoot string) (string, error) {
 	var out strings.Builder
 	out.WriteString("---\n")
 	out.WriteString("title: Configuration\n")
-	out.WriteString("product: dcb\n")
+	out.WriteString("product: dcbuild\n")
 	out.WriteString("order: 18\n")
 	out.WriteString("---\n\n")
 	out.WriteString(GeneratedMarker + "\n\n")
@@ -832,7 +832,7 @@ func GenerateGoLibrary(repoRoot string) (string, error) {
 	var out strings.Builder
 	out.WriteString("---\n")
 	out.WriteString("title: Go libraries\n")
-	out.WriteString("product: dcb\n")
+	out.WriteString("product: dcbuild\n")
 	out.WriteString("order: 22\n")
 	out.WriteString("---\n\n")
 	out.WriteString(GeneratedMarker + "\n\n")

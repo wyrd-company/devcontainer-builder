@@ -60,7 +60,7 @@ if [[ "$state" != "created" ]]; then
   echo "publisher did not create a new immutable inbox manifest" >&2
   exit 2
 fi
-if [[ ! "$submitted_path" =~ ^releases/dcb/[0-9]+\.[0-9]+\.[0-9]+\.json$ ]]; then
+if [[ ! "$submitted_path" =~ ^releases/dcbuild/[0-9]+\.[0-9]+\.[0-9]+\.json$ ]]; then
   echo "publisher returned an unexpected immutable inbox path: $submitted_path" >&2
   exit 2
 fi

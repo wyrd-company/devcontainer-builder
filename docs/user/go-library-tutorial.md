@@ -1,6 +1,6 @@
 ---
 title: Go library tutorial
-product: dcb
+product: dcbuild
 order: 19
 ---
 

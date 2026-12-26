@@ -1,6 +1,6 @@
 ---
 title: Configuration
-product: dcb
+product: dcbuild
 order: 18
 ---
 

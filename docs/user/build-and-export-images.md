@@ -1,6 +1,6 @@
 ---
 title: Build and export images
-product: dcb
+product: dcbuild
 order: 3
 ---
 

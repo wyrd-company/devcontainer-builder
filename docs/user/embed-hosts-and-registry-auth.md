@@ -1,6 +1,6 @@
 ---
 title: Embed hosts, registry credentials, and tooling
-product: dcb
+product: dcbuild
 order: 20
 ---
 

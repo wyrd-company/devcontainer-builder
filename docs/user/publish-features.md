@@ -1,6 +1,6 @@
 ---
 title: Publish Features to a registry
-product: dcb
+product: dcbuild
 order: 13
 ---
 

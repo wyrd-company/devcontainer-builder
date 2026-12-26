@@ -23,16 +23,16 @@ function executablePath(
     !["x64", "arm64"].includes(architecture)
   ) {
     throw new Error(
-      `unsupported platform ${platform}/${architecture}; build dcb from source`,
+      `unsupported platform ${platform}/${architecture}; build dcbuild from source`,
     );
   }
   try {
     return require.resolve(
-      `@wyrd-company/dcb-${platform}-${architecture}/bin/dcb`,
+      `@wyrd-company/dcbuild-${platform}-${architecture}/bin/dcbuild`,
     );
   } catch {
     throw new Error(
-      "native package is missing; reinstall @wyrd-company/dcb with optional dependencies enabled",
+      "native package is missing; reinstall @wyrd-company/dcbuild with optional dependencies enabled",
     );
   }
 }
@@ -44,7 +44,7 @@ function run(argv = process.argv.slice(2), options = {}) {
     binary =
       options.binary || executablePath(options.platform, options.architecture);
   } catch (error) {
-    (options.error || console.error)(`dcb: ${error.message}`);
+    (options.error || console.error)(`dcbuild: ${error.message}`);
     processObject.exitCode = 1;
     return null;
   }
@@ -53,13 +53,13 @@ function run(argv = process.argv.slice(2), options = {}) {
 
   if (!exists(binary)) {
     (options.error || console.error)(
-      "dcb: native executable is missing; reinstall @wyrd-company/dcb with optional dependencies enabled",
+      "dcbuild: native executable is missing; reinstall @wyrd-company/dcbuild with optional dependencies enabled",
     );
     processObject.exitCode = 1;
     return null;
   }
 
-  const child = spawnProcess(binary, argv, { argv0: "dcb", stdio: "inherit" });
+  const child = spawnProcess(binary, argv, { argv0: "dcbuild", stdio: "inherit" });
   const handlers = new Map();
   const cleanup = () => {
     for (const [signal, handler] of handlers) {
@@ -77,7 +77,7 @@ function run(argv = process.argv.slice(2), options = {}) {
 
   child.once("error", (error) => {
     cleanup();
-    (options.error || console.error)(`dcb: ${error.message}`);
+    (options.error || console.error)(`dcbuild: ${error.message}`);
     processObject.exitCode = 1;
   });
   child.once("exit", (code, signal) => {

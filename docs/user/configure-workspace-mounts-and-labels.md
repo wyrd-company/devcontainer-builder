@@ -1,6 +1,6 @@
 ---
 title: Configure workspace mounts, Compose projects, and ID labels
-product: dcb
+product: dcbuild
 order: 9
 ---
 

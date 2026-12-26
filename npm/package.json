@@ -1,5 +1,5 @@
 {
-  "name": "@wyrd-company/dcb",
+  "name": "@wyrd-company/dcbuild",
   "version": "0.4.0",
   "description": "Build and run development containers",
   "homepage": "https://github.com/wyrd-company/devcontainer-builder",
@@ -9,10 +9,10 @@
   },
   "license": "MIT AND Apache-2.0",
   "bin": {
-    "dcb": "bin/dcb.js"
+    "dcbuild": "bin/dcbuild.js"
   },
   "files": [
-    "bin/dcb.js",
+    "bin/dcbuild.js",
     "LICENSE",
     "README.md",
     "LICENSE-APACHE-2.0",

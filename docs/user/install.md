@@ -1,6 +1,6 @@
 ---
 title: Install dcb
-product: dcb
+product: dcbuild
 order: 2
 install: true
 ---

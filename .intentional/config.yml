@@ -12,6 +12,7 @@ discovery:
     - detector: npm-package
       path: npm/package.json
       release-unit: dcb
+# Keep the original unit IDs because published tag records bind to them.
 release-units:
   dcb:
     path: .
@@ -25,14 +26,14 @@ release-units:
       # The wyrd.foo product page shows the installed version.
       - adapter: yaml
         file: docs/user/docs.yml
-        pointer: /products/dcb/version
+        pointer: /products/dcbuild/version
         mode: committed
     tags:
       primary:
         role: primary
         template: '{version}'
   # The public docs release on their own, so the docs footer can say which docs
-  # describe which dcb version. Docs units are tag-only.
+  # describe which package version. Docs units are tag-only.
   dcb-docs:
     path: docs/user
     depends-on:
@@ -40,7 +41,7 @@ release-units:
     projections:
       - adapter: yaml
         file: docs.yml
-        pointer: /products/dcb/docs-version
+        pointer: /products/dcbuild/docs-version
         mode: committed
     tags:
       primary:

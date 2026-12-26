@@ -217,9 +217,9 @@ func CheckAssetsAndNav(repoRoot string) error {
 	if manifest.SchemaVersion != 1 {
 		return fmt.Errorf("docs.yml schemaVersion = %d, want 1", manifest.SchemaVersion)
 	}
-	product, ok := manifest.Products["dcb"]
+	product, ok := manifest.Products["dcbuild"]
 	if !ok {
-		return fmt.Errorf("docs.yml missing products.dcb")
+		return fmt.Errorf("docs.yml missing products.dcbuild")
 	}
 
 	var errs []string
@@ -407,8 +407,8 @@ func CheckAssetsAndNav(repoRoot string) error {
 			errs = append(errs, fmt.Sprintf("%s: invalid YAML front matter: %v", base, err))
 			continue
 		}
-		if fm.Product != "dcb" {
-			errs = append(errs, fmt.Sprintf("%s: product = %q, want \"dcb\"", base, fm.Product))
+		if fm.Product != "dcbuild" {
+			errs = append(errs, fmt.Sprintf("%s: product = %q, want \"dcbuild\"", base, fm.Product))
 		}
 		if strings.TrimSpace(fm.Title) == "" {
 			errs = append(errs, fmt.Sprintf("%s: missing title in front matter", base))

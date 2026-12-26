@@ -1,13 +1,13 @@
 # relationships:
 #   references: [ taskfile, manifest ]
 version: 2
-project_name: dcb
+project_name: dcbuild
 snapshot:
   version_template: '{{ .Env.RELEASE_VERSION }}'
 builds:
-  - id: dcb
+  - id: dcbuild
     main: ./cmd/dcbuild
-    binary: dcb
+    binary: dcbuild
     mod_timestamp: "{{ .CommitTimestamp }}"
     env: [ CGO_ENABLED=0 ]
     goos: [ linux, darwin ]
@@ -17,7 +17,7 @@ builds:
       - "-s -w -X main.Version={{ .Version }}"
 archives:
   - id: archives
-    ids: [ dcb ]
+    ids: [ dcbuild ]
     formats: [ tar.gz ]
     name_template: >-
       {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_
@@ -40,9 +40,14 @@ archives:
           mtime: '{{ .CommitDate }}'
 nfpms:
   - id: packages
-    ids: [ dcb ]
-    package_name: dcb
+    ids: [ dcbuild ]
+    package_name: dcbuild
     formats: [ deb, rpm ]
+    # nFPM renders replaces as Obsoletes in RPM packages.
+    replaces: [ dcb ]
+    overrides:
+      deb:
+        conflicts: [ dcb ]
     vendor: Wyrd Company
     homepage: https://github.com/wyrd-company/devcontainer-builder
     maintainer: Wyrd Company <support@wyrd.company>
@@ -55,11 +60,11 @@ nfpms:
       {{- if eq .Arch "amd64" }}x86_64{{ else }}aarch64{{ end }}
     contents:
       - src: LICENSE
-        dst: /usr/share/licenses/dcb/LICENSE
+        dst: /usr/share/licenses/dcbuild/LICENSE
         file_info:
           mtime: "{{ .CommitDate }}"
       - src: README.md
-        dst: /usr/share/doc/dcb/README.md
+        dst: /usr/share/doc/dcbuild/README.md
         file_info:
           mtime: "{{ .CommitDate }}"
 checksum:

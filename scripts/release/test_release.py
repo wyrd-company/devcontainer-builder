@@ -37,13 +37,13 @@ def fixture(root):
         if fmt == "tar.gz":
             with tarfile.open(root / name, "w:gz") as stream:
                 for entry, data in [
-                    ("dcb", b"#!/bin/sh\necho example\n"),
+                    ("dcbuild", b"#!/bin/sh\necho example\n"),
                     ("LICENSE", b"license"),
                     ("README.md", b"readme"),
                 ]:
                     info = tarfile.TarInfo(entry)
                     info.size = len(data)
-                    info.mode = 0o755 if entry == "dcb" else 0o644
+                    info.mode = 0o755 if entry == "dcbuild" else 0o644
                     stream.addfile(info, io.BytesIO(data))
         else:
             (root / name).write_bytes(b"package")
@@ -144,13 +144,13 @@ class ManifestTests(unittest.TestCase):
         stage.render_formula(
             self.root, VERSION, manifest.verify_assets(self.root, VERSION)
         )
-        formula = (self.root / "dcb.rb").read_text()
+        formula = (self.root / "dcbuild.rb").read_text()
         for osname, _, suffix, _ in manifest.TARGETS:
-            name = f"dcb_{VERSION}_{osname}_{suffix}.tar.gz"
+            name = f"dcbuild_{VERSION}_{osname}_{suffix}.tar.gz"
             self.assertIn(name, formula)
             self.assertIn(manifest.sha256(self.root / name), formula)
-        self.assertIn('bin.install "dcb"', formula)
-        self.assertIn("#{bin}/dcb version", formula)
+        self.assertIn('bin.install "dcbuild"', formula)
+        self.assertIn("#{bin}/dcbuild version", formula)
         # brew test-bot reports a version that the URLs already give.
         self.assertNotIn(f'version "{VERSION}"', formula)
 
@@ -161,18 +161,18 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(pack.call_count, 5)
         for package, (osname, _, suffix, nodearch) in zip(packages, manifest.TARGETS):
             metadata = json.loads((package / "package.json").read_text())
-            self.assertEqual(metadata["name"], f"@wyrd-company/dcb-{osname}-{nodearch}")
+            self.assertEqual(metadata["name"], f"@wyrd-company/dcbuild-{osname}-{nodearch}")
             self.assertEqual(metadata["version"], VERSION)
             self.assertEqual(metadata["os"], [osname])
             self.assertEqual(metadata["cpu"], [nodearch])
             with tarfile.open(
-                self.root / f"dcb_{VERSION}_{osname}_{suffix}.tar.gz"
+                self.root / f"dcbuild_{VERSION}_{osname}_{suffix}.tar.gz"
             ) as archive:
                 self.assertEqual(
-                    (package / "bin/dcb").read_bytes(),
-                    archive.extractfile("dcb").read(),
+                    (package / "bin/dcbuild").read_bytes(),
+                    archive.extractfile("dcbuild").read(),
                 )
-            self.assertTrue((package / "bin/dcb").stat().st_mode & 0o111)
+            self.assertTrue((package / "bin/dcbuild").stat().st_mode & 0o111)
         main = json.loads((packages[-1] / "package.json").read_text())
         self.assertEqual(main["version"], VERSION)
         self.assertTrue((packages[-1] / "LICENSE-APACHE-2.0").is_file())
@@ -180,19 +180,19 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(
             main["optionalDependencies"],
             {
-                f"@wyrd-company/dcb-{osname}-{nodearch}": VERSION
+                f"@wyrd-company/dcbuild-{osname}-{nodearch}": VERSION
                 for osname, _, _, nodearch in manifest.TARGETS
             },
         )
         self.assertEqual(
-            (packages[-1] / "bin/dcb.js").read_bytes(),
-            (ROOT / "npm/bin/dcb.js").read_bytes(),
+            (packages[-1] / "bin/dcbuild.js").read_bytes(),
+            (ROOT / "npm/bin/dcbuild.js").read_bytes(),
         )
 
     def test_npm_rejects_nonregular_binary(self):
-        archive = self.root / f"dcb_{VERSION}_linux_x86_64.tar.gz"
+        archive = self.root / f"dcbuild_{VERSION}_linux_x86_64.tar.gz"
         with tarfile.open(archive, "w:gz") as stream:
-            info = tarfile.TarInfo("dcb")
+            info = tarfile.TarInfo("dcbuild")
             info.type = tarfile.SYMTYPE
             info.linkname = "LICENSE"
             info.size = 7
@@ -202,7 +202,7 @@ class ManifestTests(unittest.TestCase):
             stream.addfile(license_info, io.BytesIO(b"license"))
         with (
             patch("subprocess.run"),
-            self.assertRaisesRegex(ValueError, "regular dcb binary"),
+            self.assertRaisesRegex(ValueError, "regular dcbuild binary"),
         ):
             stage.stage_npm(self.root, VERSION)
 
@@ -232,7 +232,7 @@ if name == 'git' and 'diff' in sys.argv:
 """)
             path.chmod(0o755)
         (self.root / "dist").mkdir()
-        (self.root / "dist/dcb.rb").write_text("formula")
+        (self.root / "dist/dcbuild.rb").write_text("formula")
         (self.root / "dist/release-notes.md").write_text("notes")
         (self.root / "scripts/release").mkdir(parents=True)
         (self.root / "scripts/release/notes.sh").write_text("echo notes")
@@ -534,7 +534,7 @@ class IdentityTests(unittest.TestCase):
         producer = next(s for s in build if s.get("with", {}).get("name") == "package-release-manifest")
         bundle = next(s for s in build if s.get("with", {}).get("name") == "release-bundle")
         consumer = next(s for s in steps if s.get("with", {}).get("name") == "release-bundle")
-        self.assertEqual(set(bundle["with"]["path"].splitlines()), {"dist/*.tar.gz", "dist/*.deb", "dist/*.rpm", "dist/checksums.txt", "dist/release-manifest.json", "dist/release-notes.md", "dist/dcb.rb", "dist/npm/tarballs/*.tgz"})
+        self.assertEqual(set(bundle["with"]["path"].splitlines()), {"dist/*.tar.gz", "dist/*.deb", "dist/*.rpm", "dist/checksums.txt", "dist/release-manifest.json", "dist/release-notes.md", "dist/dcbuild.rb", "dist/npm/tarballs/*.tgz"})
         self.assertEqual(consumer["with"]["path"], "dist")
         self.assertLess(steps.index(consumer), next(i for i,s in enumerate(steps) if s.get("run") == "task release:github"))
         receipt = next(s for s in steps if s.get("with", {}).get("name") == "npm-publication-receipts")

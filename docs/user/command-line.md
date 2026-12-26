@@ -1,6 +1,6 @@
 ---
 title: Command line
-product: dcb
+product: dcbuild
 order: 17
 ---
 

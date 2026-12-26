@@ -77,18 +77,18 @@ class ReleaseGitEnvironmentTests(unittest.TestCase):
         self.git("clone", "-q", "--bare", str(tap), str(remote))
         self.git("-C", str(tap), "remote", "set-url", "origin", str(remote))
         (self.root / "dist").mkdir()
-        (self.root / "dist/dcb.rb").write_text("example formula\n")
+        (self.root / "dist/dcbuild.rb").write_text("example formula\n")
         # The shared publisher executes real Git operations with inherited
         # repository overrides removed; both remotes are test-owned.
         channels.publish_homebrew(self.root / "dist", VERSION, tap)
         self.assert_sentinel_unchanged()
         self.assertEqual(
-            self.git("--git-dir=" + str(remote), "show", "main:Formula/dcb.rb"),
+            self.git("--git-dir=" + str(remote), "show", "main:Formula/dcbuild.rb"),
             "example formula",
         )
         # Publication retains the configured release identity.
         self.assertEqual(
-            self.git("-C", str(tap), "log", "-1", "--format=%an"), "dcb release bot"
+            self.git("-C", str(tap), "log", "-1", "--format=%an"), "dcbuild release bot"
         )
 
     def test_handoff_fetch_ignores_inherited_repository(self):

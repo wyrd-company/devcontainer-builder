@@ -1,6 +1,6 @@
 ---
 title: Package and document local Features and Templates
-product: dcb
+product: dcbuild
 order: 12
 ---
 

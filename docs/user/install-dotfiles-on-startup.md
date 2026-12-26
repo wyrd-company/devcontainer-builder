@@ -1,6 +1,6 @@
 ---
 title: Install dotfiles on container startup
-product: dcb
+product: dcbuild
 order: 7
 ---
 

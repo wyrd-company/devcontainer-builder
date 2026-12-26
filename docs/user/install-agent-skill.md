@@ -1,6 +1,6 @@
 ---
 title: Install the bundled agent skill
-product: dcb
+product: dcbuild
 order: 8
 ---
 

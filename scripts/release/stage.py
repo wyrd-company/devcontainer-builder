@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # relationships:
-#   references: [manifest, dcb]
+#   references: [manifest, dcbuild]
 """Stage local npm packages and a Homebrew formula from verified release assets."""
 
 import argparse
@@ -18,29 +18,29 @@ ROOT = Path(__file__).resolve().parents[2]
 def stage_npm(dist, version):
     output = dist / "npm"
     output.mkdir(exist_ok=True)
-    main = output / "dcb"
+    main = output / "dcbuild"
     main.mkdir(exist_ok=True)
     metadata = json.loads((ROOT / "npm/package.json").read_text())
     metadata["version"] = version
     metadata["optionalDependencies"] = {}
     for osname, _, suffix, nodearch in manifest.TARGETS:
-        name = f"dcb-{osname}-{nodearch}"
+        name = f"dcbuild-{osname}-{nodearch}"
         package = output / name
         (package / "bin").mkdir(parents=True, exist_ok=True)
-        archive = dist / f"dcb_{version}_{osname}_{suffix}.tar.gz"
+        archive = dist / f"dcbuild_{version}_{osname}_{suffix}.tar.gz"
         with tarfile.open(archive) as stream:
             # Extract only the binary, never archive paths or symlinks.
-            members = [member for member in stream.getmembers() if member.name == "dcb"]
+            members = [member for member in stream.getmembers() if member.name == "dcbuild"]
             if len(members) != 1 or not members[0].isfile() or members[0].size == 0:
                 raise ValueError(
-                    f"{archive} must contain exactly one regular dcb binary"
+                    f"{archive} must contain exactly one regular dcbuild binary"
                 )
             with (
                 stream.extractfile(members[0]) as source,
-                (package / "bin/dcb").open("wb") as dest,
+                (package / "bin/dcbuild").open("wb") as dest,
             ):
                 shutil.copyfileobj(source, dest)
-        (package / "bin/dcb").chmod(0o755)
+        (package / "bin/dcbuild").chmod(0o755)
         scoped_name = f"@wyrd-company/{name}"
         platform_metadata = {
             key: metadata[key]
@@ -59,7 +59,7 @@ def stage_npm(dist, version):
             version=version,
             os=[osname],
             cpu=[nodearch],
-            files=["bin/dcb", "LICENSE", "README.md"],
+            files=["bin/dcbuild", "LICENSE", "README.md"],
         )
         (package / "package.json").write_text(
             json.dumps(platform_metadata, indent=2) + "\n"
@@ -77,7 +77,7 @@ def stage_npm(dist, version):
     packs.mkdir(exist_ok=True)
     # Pack native packages first; publish ordering uses the same package list.
     packages = [
-        output / f"dcb-{osname}-{nodearch}"
+        output / f"dcbuild-{osname}-{nodearch}"
         for osname, _, _, nodearch in manifest.TARGETS
     ] + [main]
     for package in packages:
@@ -101,7 +101,7 @@ def render_formula(dist, version, checksums):
     lines = [
         "# relationships:",
         "#   references: [manifest]",
-        "class Dcb < Formula",
+        "class Dcbuild < Formula",
         f'  desc "{manifest.PACKAGE["description"]}"',
         f'  homepage "{manifest.PACKAGE["homepage"]}"',
         f'  license "{manifest.PACKAGE["license"]}"',
@@ -109,7 +109,7 @@ def render_formula(dist, version, checksums):
     for osname in ["darwin", "linux"]:
         lines.append(f"  on_{'macos' if osname == 'darwin' else 'linux'} do")
         for _, arch, suffix, _ in (t for t in manifest.TARGETS if t[0] == osname):
-            filename = f"dcb_{version}_{osname}_{suffix}.tar.gz"
+            filename = f"dcbuild_{version}_{osname}_{suffix}.tar.gz"
             lines.extend(
                 [
                     f"    on_{'intel' if arch == 'amd64' else 'arm'} do",
@@ -122,16 +122,16 @@ def render_formula(dist, version, checksums):
     lines.extend(
         [
             "  def install",
-            '    bin.install "dcb"',
+            '    bin.install "dcbuild"',
             "  end",
             "  test do",
-            '    assert_match version.to_s, shell_output("#{bin}/dcb version")',
+            '    assert_match version.to_s, shell_output("#{bin}/dcbuild version")',
             "  end",
             "end",
             "",
         ]
     )
-    (dist / "dcb.rb").write_text("\n".join(lines))
+    (dist / "dcbuild.rb").write_text("\n".join(lines))
 
 
 def stage(dist, version, commit):

@@ -1,6 +1,6 @@
 ---
 title: Pass secrets and ephemeral variables at startup
-product: dcb
+product: dcbuild
 order: 6
 ---
 

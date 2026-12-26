@@ -102,8 +102,8 @@ class ChannelsTests(unittest.TestCase):
         fixture(self.root / "dist")
         (self.root / "dist/release-manifest.json").write_text("{}")
         (self.root / "dist/release-notes.md").write_text("example notes")
-        (self.root / "dist/dcb.rb").write_text(
-            f"class Dcb < Formula\n{self.release_url(VERSION)}end\n"
+        (self.root / "dist/dcbuild.rb").write_text(
+            f"class Dcbuild < Formula\n{self.release_url(VERSION)}end\n"
         )
         self.remote = self.root / "registry"
         (self.remote / "remote").mkdir(parents=True)
@@ -122,8 +122,8 @@ class ChannelsTests(unittest.TestCase):
             "PYTHONDONTWRITEBYTECODE": "1",
         }
         self.names = [
-            f"dcb-{osname}-{nodearch}" for osname, _, _, nodearch in manifest.TARGETS
-        ] + ["dcb"]
+            f"dcbuild-{osname}-{nodearch}" for osname, _, _, nodearch in manifest.TARGETS
+        ] + ["dcbuild"]
         packs = self.root / "dist/npm/tarballs"
         packs.mkdir(parents=True)
         for name in self.names:
@@ -139,7 +139,7 @@ class ChannelsTests(unittest.TestCase):
 
     @staticmethod
     def release_url(version):
-        return f'      url "https://github.com/{manifest.REPOSITORY}/releases/download/{version}/dcb.tar.gz"\n'
+        return f'      url "https://github.com/{manifest.REPOSITORY}/releases/download/{version}/dcbuild.tar.gz"\n'
 
     def save(self):
         (self.remote / "state").write_text(json.dumps(self.state))
@@ -274,7 +274,7 @@ class ChannelsTests(unittest.TestCase):
         self.assertEqual(len(published), 4)
         self.load()
         # A conflict in the last package must be discovered before writing any missing dependency.
-        self.state["npm"] = {f"@wyrd-company/dcb@{VERSION}": "sha512-different"}
+        self.state["npm"] = {f"@wyrd-company/dcbuild@{VERSION}": "sha512-different"}
         self.save()
         count = len(self.calls())
         result = self.execute("npm")
@@ -356,7 +356,7 @@ class ChannelsTests(unittest.TestCase):
         self.assertEqual(len(receipt["accepted"]), 5)
 
     def test_receipt_conflict_prevents_any_publication(self):
-        identity = f"@wyrd-company/dcb@{VERSION}"
+        identity = f"@wyrd-company/dcbuild@{VERSION}"
         (self.root / "dist/npm-publication-receipts.json").write_text(json.dumps({"version": VERSION, "accepted": {identity: "sha512-different"}}))
         result = self.execute("npm")
         self.assertNotEqual(result.returncode, 0)
@@ -371,9 +371,12 @@ class ChannelsTests(unittest.TestCase):
         subprocess.run(["git", "init", "--initial-branch=main", str(tap)], check=True, capture_output=True, env=git_env(fixture=True))
         subprocess.run(["git", "-C", str(tap), "remote", "add", "origin", str(remote)], check=True, env=git_env(fixture=True))
         (tap / "Formula").mkdir()
-        (tap / "Formula/dcb.rb").write_text(self.release_url("0.0.1"))
+        (tap / "Formula/dcbuild.rb").write_text(self.release_url("0.0.1"))
+        legacy_formula = tap / "Formula/dcb.rb"
+        legacy_formula.write_text("published formula for the original package\n")
         channels.publish_homebrew(self.root / "dist", VERSION, tap)
-        self.assertEqual((tap / "Formula/dcb.rb").read_bytes(), (self.root / "dist/dcb.rb").read_bytes())
+        self.assertEqual(legacy_formula.read_text(), "published formula for the original package\n")
+        self.assertEqual((tap / "Formula/dcbuild.rb").read_bytes(), (self.root / "dist/dcbuild.rb").read_bytes())
         first = subprocess.check_output(["git", "-C", str(tap), "rev-parse", "HEAD"], text=True, env=git_env()).strip()
         channels.publish_homebrew(self.root / "dist", VERSION, tap)
         self.assertEqual(subprocess.check_output(["git", "-C", str(remote), "rev-parse", "main"], text=True, env=git_env()).strip(), first)
@@ -445,8 +448,8 @@ class ChannelsTests(unittest.TestCase):
     ):
         tap = self.root / "tap"
         (tap / "Formula").mkdir(parents=True)
-        formula = tap / "Formula/dcb.rb"
-        shutil.copyfile(self.root / "dist/dcb.rb", formula)
+        formula = tap / "Formula/dcbuild.rb"
+        shutil.copyfile(self.root / "dist/dcbuild.rb", formula)
         self.assertEqual(self.execute("homebrew", str(tap)).returncode, 0)
         formula.write_text(f"{self.release_url(VERSION)}# different formula\n")
         self.assertNotEqual(self.execute("homebrew", str(tap)).returncode, 0)
@@ -456,7 +459,7 @@ class ChannelsTests(unittest.TestCase):
     def test_homebrew_newer_version_fails_before_copy_or_git_writes(self):
         tap = self.root / "tap"
         (tap / "Formula").mkdir(parents=True)
-        formula = tap / "Formula/dcb.rb"
+        formula = tap / "Formula/dcbuild.rb"
         for version in ["1.2.4", "1.10.0", "2.0.0"]:
             with self.subTest(version=version):
                 original = f"{self.release_url(version)}# existing formula\n"
@@ -470,7 +473,7 @@ class ChannelsTests(unittest.TestCase):
     def test_homebrew_unknown_version_fails_before_copy_or_git_writes(self):
         tap = self.root / "tap"
         (tap / "Formula").mkdir(parents=True)
-        formula = tap / "Formula/dcb.rb"
+        formula = tap / "Formula/dcbuild.rb"
         for original in [
             "# no release URL\n",
             self.release_url("invalid"),

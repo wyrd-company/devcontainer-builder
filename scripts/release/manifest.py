@@ -12,8 +12,8 @@ VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 REPOSITORY = "wyrd-company/devcontainer-builder"
 PACKAGE = {
-    "name": "dcb",
-    "binary": "dcb",
+    "name": "dcbuild",
+    "binary": "dcbuild",
     "description": "Build and run development containers",
     "homepage": f"https://github.com/{REPOSITORY}",
     "license": "MIT",
@@ -22,7 +22,7 @@ PACKAGE = {
 PUBLISH = {
     "apt": {"suite": "stable", "component": "main"},
     "rpm": {"channel": "stable"},
-    "aur": {"package": "dcb-bin"},
+    "aur": {"package": "dcbuild-bin"},
 }
 TARGETS = [
     ("linux", "amd64", "x86_64", "x64"),
@@ -45,7 +45,7 @@ def sha256(path):
 
 def assets(version):
     return [
-        (kind, fmt, osname, arch, f"dcb_{version}_{osname}_{suffix}.{fmt}")
+        (kind, fmt, osname, arch, f"dcbuild_{version}_{osname}_{suffix}.{fmt}")
         for osname, arch, suffix, _ in TARGETS
         for kind, fmt in [("archive", "tar.gz"), ("package", "deb"), ("package", "rpm")]
         if osname == "linux" or kind == "archive"
@@ -84,7 +84,7 @@ def create(root, version, commit):
     checksums = verify_assets(root, version)
     return {
         "schema_version": 1,
-        "product": "dcb",
+        "product": "dcbuild",
         "version": version,
         "tag": version,
         "source": {"repository": REPOSITORY, "commit": commit},
@@ -111,7 +111,7 @@ def verify_handoff(path, commit, expected_version=None):
     version = version_value(handoff["version"])
     if (
         handoff["tag"] != version
-        or handoff["product"] != "dcb"
+        or handoff["product"] != "dcbuild"
         or handoff["source"] != {"repository": REPOSITORY, "commit": commit}
         or not COMMIT.fullmatch(commit)
         or (expected_version is not None and version != expected_version)

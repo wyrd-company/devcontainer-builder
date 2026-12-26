@@ -15,9 +15,9 @@ def digests(version):
     paths += [
         Path("dist/checksums.txt"),
         Path("dist/release-manifest.json"),
-        Path("dist/dcb.rb"),
+        Path("dist/dcbuild.rb"),
     ]
-    names = [f"dcb-{osname}-{nodearch}" for osname, _, _, nodearch in TARGETS] + ["dcb"]
+    names = [f"dcbuild-{osname}-{nodearch}" for osname, _, _, nodearch in TARGETS] + ["dcbuild"]
     paths += [
         Path("dist/npm/tarballs") / f"wyrd-company-{name}-{version}.tgz"
         for name in names

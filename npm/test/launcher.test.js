@@ -11,7 +11,7 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const test = require("node:test");
 
-const launcher = require("../bin/dcb.js");
+const launcher = require("../bin/dcbuild.js");
 
 function fakeProcess() {
   const processObject = new EventEmitter();
@@ -23,14 +23,14 @@ test("launcher fails with actionable output when native executable is missing", 
   const processObject = fakeProcess();
   const errors = [];
   const child = launcher.run([], {
-    binary: "/missing/dcb-native",
+    binary: "/missing/dcbuild-native",
     error: (message) => errors.push(message),
     exists: () => false,
     processObject,
   });
   assert.equal(child, null);
   assert.equal(processObject.exitCode, 1);
-  assert.match(errors[0], /reinstall @wyrd-company\/dcb/);
+  assert.match(errors[0], /reinstall @wyrd-company\/dcbuild/);
 });
 
 test("launcher forwards arguments and inherited standard streams", () => {
@@ -39,7 +39,7 @@ test("launcher forwards arguments and inherited standard streams", () => {
   child.kill = () => true;
   let invocation;
   launcher.run(["status", "--json"], {
-    binary: "/package/bin/dcb-native",
+    binary: "/package/bin/dcbuild-native",
     exists: () => true,
     platform: "linux",
     processObject,
@@ -49,9 +49,9 @@ test("launcher forwards arguments and inherited standard streams", () => {
     },
   });
   assert.deepEqual(invocation, [
-    "/package/bin/dcb-native",
+    "/package/bin/dcbuild-native",
     ["status", "--json"],
-    { argv0: "dcb", stdio: "inherit" },
+    { argv0: "dcbuild", stdio: "inherit" },
   ]);
   child.emit("exit", 23, null);
   assert.equal(processObject.exitCode, 23);
@@ -63,7 +63,7 @@ test("launcher forwards supported signals and preserves signal exit status", () 
   const signals = [];
   child.kill = (signal) => signals.push(signal);
   launcher.run([], {
-    binary: "/package/bin/dcb-native",
+    binary: "/package/bin/dcbuild-native",
     exists: () => true,
     platform: "linux",
     processObject,
@@ -82,7 +82,7 @@ test("launcher reports native spawn errors", () => {
   const child = new EventEmitter();
   child.kill = () => true;
   launcher.run([], {
-    binary: "/package/bin/dcb-native",
+    binary: "/package/bin/dcbuild-native",
     error: (message) => errors.push(message),
     exists: () => true,
     platform: "win32",
