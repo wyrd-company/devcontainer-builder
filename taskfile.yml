@@ -78,6 +78,10 @@ tasks:
     desc: Compare upstream and Go devcontainers on reference fixtures
     cmds:
       - go run ./test/parity {{.CLI_ARGS}}
+  parity:authoring:
+    desc: Compare the stored Feature authoring results with the upstream CLI (-update rewrites them)
+    cmds:
+      - go test ./test/parity/authoring -count=1 -upstream {{.CLI_ARGS}}
   reference:init:
     desc: Initialize the pinned upstream reference submodules
     cmds:

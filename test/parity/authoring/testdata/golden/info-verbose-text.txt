@@ -1,0 +1,43 @@
+exit 0
+┌────────┐
+│[1mManifest[22m│
+└────────┘
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "config": {
+    "mediaType": "application/vnd.devcontainers",
+    "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "size": 2
+  },
+  "layers": [
+    {
+      "mediaType": "application/vnd.devcontainers.layer.v1+tar",
+      "digest": "sha256:d9e6305ba8543667a8c97c9e0183a12fb8328bb00ce9d931805f1d56fb5d0420",
+      "size": 14
+    }
+  ],
+  "annotations": {
+    "dev.containers.metadata": "{\"id\":\"scene\",\"version\":\"0.1.0\",\"name\":\"Scene\",\"dependsOn\":{\"localhost:<port>/example/collection/shape:2\":{}},\"installsAfter\":[\"localhost:<port>/example/collection/color\"]}"
+  }
+}
+
+┌────────────────────┐
+│[1mCanonical Identifier[22m│
+└────────────────────┘
+localhost:<port>/example/collection/scene@sha256:<scene manifest>
+
+┌──────────────┐
+│[1mPublished Tags[22m│
+└──────────────┘
+0.1.0
+   latest
+┌───────────────────────────────────────────────────┐
+│[1mDependency Tree (Render with https://mermaid.live/)[22m│
+└───────────────────────────────────────────────────┘
+flowchart
+node1[localhost:<port>/example/collection/scene<br/><0><br>aliases: scene]
+node1[localhost:<port>/example/collection/scene<br/><0><br>aliases: scene] --> node2[localhost:<port>/example/collection/shape:2<br/><0><br>aliases: shape]
+node2[localhost:<port>/example/collection/shape:2<br/><0><br>aliases: shape] --> node3[localhost:<port>/example/collection/color:1<br/><0><br>aliases: color, old-color]
+node1[localhost:<port>/example/collection/scene<br/><0><br>aliases: scene] -.-> node3[localhost:<port>/example/collection/color:1<br/><0><br>aliases: color, old-color]
+

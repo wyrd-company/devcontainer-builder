@@ -25,13 +25,13 @@ including inherited help/version on each command. It records short aliases but
 scores each canonical long option once. It never subtracts omissions. Registration
 coverage is distinct from behavior parity and does not use these dispositions.
 The pinned `up` table has **44 explicit options**, plus inherited help/version.
-Registered option coverage is **204/253 (80.63%)**;
+Registered option coverage is **224/253 (88.54%)**;
 registration includes the three implemented session-folder pairs.
 
 ## Dispositions
 
-- implemented: **196**.
-- implement: **41**.
+- implemented: **224**.
+- implement: **13**.
 - not applicable by design: **15**.
 - needs Bob's decision: **1**.
 
@@ -133,20 +133,16 @@ containerCollectionsOCI.ts:562.
 ## Commands and positional arguments
 
 All 18 upstream leaf commands are included below, with the root and two command
-groups. `dcb features` resolves/stages a configuration; it does not cover upstream's
-feature authoring commands other than `features package`,
-`features generate-docs`, `features info`, and `features resolve-dependencies`.
-The `templates` group
+groups. `dcb features` resolves/stages a configuration, and its subcommands cover
+upstream's `features` commands. The `templates` group
 supports metadata and generate-docs. `outdated` reports Feature versions.
-`upgrade` generates Feature lockfiles. The other upstream `features` children are absent.
+`upgrade` generates Feature lockfiles.
 
 Positional arguments are part of each command unit but do not add flag score units:
 `build [path]` maps to `build --workspace-folder`; `exec <cmd> [args..]` maps to
-`exec <cmd> [args..]` (an explicit `--` also works). Missing units must also
-implement `features test [target]`
-(deprecated target; project-folder preferred),
-`features publish <target>`,
-`templates publish <target>`.
+`exec <cmd> [args..]` (an explicit `--` also works). `features test [target]`
+keeps the deprecated target; project-folder is preferred. Missing units must also
+implement `templates publish <target>`.
 Mode choices for feature info are manifest, tags, dependencies and verbose.
 Command-shape differences alone are not an omission under the epic contract.
 
@@ -252,6 +248,7 @@ no stdout result and invocation-error exit 1. Tests: `TestGenerateDocumentationP
 `TestFeaturesDocumentationCommand`, `TestFeaturesDocumentationOptionalStringValues`,
 `TestGenerateDocumentationStringOptions`, `TestFeaturesDocumentationGroupedAndCamelFlags`,
 `TestGenerateDocumentationDeferredValues`, `TestFeaturesDocumentationDeferredValues`.
+`TestGenerateDocs` in `test/parity/authoring` compares the READMEs with upstream.
 
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
@@ -265,6 +262,8 @@ no stdout result and invocation-error exit 1. Tests: `TestGenerateDocumentationP
 | --version | --version | implemented | sibling-unit | Prints the version in place of the command. Source: devContainersSpecCLI.ts (.version). |
 
 ### features info
+
+`TestInfo` in `test/parity/authoring` compares every mode and format with upstream.
 
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
@@ -283,7 +282,8 @@ An ID cannot place an archive outside the output directory.
 Nonempty `legacyIds` adds `currentId` in packaged metadata without source edits.
 The CLI retains dcb's JSON-result contract. `TestPackageSingle`,
 `TestPackageCollection`, `TestPackageOutput`, and `TestFeaturesPackageCommand`
-cover the behavior; the external pinned-CLI workflow comparison checks artifacts.
+cover the behavior; `TestPackage` in `test/parity/authoring` compares the archives
+and collection metadata with upstream.
 
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
@@ -295,13 +295,30 @@ cover the behavior; the external pinned-CLI workflow comparison checks artifacts
 
 ### features publish
 
+`features.Publish` packages the target, pushes each version that the registry
+does not have and replaces the collection metadata at `<namespace>:latest`. The
+config, layers, annotations and semantic tags follow containerCollectionsOCIPush.ts
+and publishCommandImpl.ts; `legacyIds` publish the same artifact again. Success
+writes upstream's JSON object keyed by Feature ID to stdout. Operation failures
+write no stdout and exit 1; an invalid invocation writes a JSON error and exits 2. Credentials come from `DEVCONTAINERS_OCI_AUTH`, the Docker
+client configuration, then `GITHUB_TOKEN` for ghcr.io unless
+`GITHUB_HOST` names another host, as upstream; the platform
+default credential helper is not tried without a Docker configuration that names
+one. Unlike upstream, credentials are not sent to an upload location on another
+origin, an HTTPS registry's plain-HTTP location and any plain-HTTP token realm are
+refused, `"tags": null` means no published versions, and an empty registry is an
+invalid invocation. As upstream, a version whose own tag exists is skipped even
+when a failed run left out its latest tag or legacy IDs. `TestPublish` and
+`TestPublishFailures` in `test/parity/authoring` compare exit status, stdout, tags
+and manifests with upstream on local registries.
+
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
-| --registry (-r) | none | implement | feature-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:12. |
-| --namespace (-n) | none | implement | feature-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:13. |
-| --log-level | none | implement | feature-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:14. |
-| --help | none | implement | feature-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: yargs built-in help. |
-| --version | version command | implement | sibling-unit | dcb registers --version on every command; this command is not implemented yet. Source: devContainersSpecCLI.ts (.version). |
+| --registry (-r) | --registry (-r) | implemented | feature-publish | Defaults to ghcr.io. Source: collectionCommonUtils/publish.ts:12. |
+| --namespace (-n) | --namespace (-n) | implemented | feature-publish | Required. Source: collectionCommonUtils/publish.ts:13. |
+| --log-level | --log-level | implemented | feature-publish | Uses the shared diagnostic levels. Source: collectionCommonUtils/publish.ts:14. |
+| --help | --help | implemented | feature-publish | Describes the target and publication flags. Source: yargs built-in help. |
+| --version | --version | implemented | sibling-unit | The inherited version flag runs in place of publication. Source: devContainersSpecCLI.ts (.version). |
 
 ### features resolve-dependencies
 
@@ -311,7 +328,8 @@ The graph shares the `features info` node serialization and hashes. Installation
 rounds preserve hard and soft dependencies, aliases, duplicates, scalar options,
 lockfile integrity and override priorities. Cycles print the graph before failure.
 `TestResolveDependencies*` and `TestFeatureDependenciesCommand` cover the workflow;
-the fresh external differential harness compares exact stdout and exit status.
+`TestResolveDependencies` in `test/parity/authoring` compares stdout and exit status
+with upstream.
 
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
@@ -322,23 +340,40 @@ the fresh external differential harness compares exact stdout and exit status.
 
 ### features test
 
+`features.Test` runs the tests in upstream's order: test.sh of every Feature in one
+container, each Feature's scenarios and duplicate.sh, then `test/_global`. Containers
+come from the `up` and `exec` commands with upstream's `devcontainer.is_test_run=true`
+label, and cleanup removes every container with that label, as upstream, including
+one of another run on the same daemon. `dcb` adds `--preserve-other-test-containers`,
+which limits cleanup to the containers of this run, so that runs can share a daemon.
+Bob approved the extension and upstream's default; it removes no option and is not
+counted in the dispositions above. The test library script is upstream's. The
+report and script output go to stdout without a `dcb` result, and any failure exits 1.
+Unlike upstream, cleanup also removes the generated folders and, for containers of
+this run, anonymous volumes and the rest of a Compose project. Feature IDs and
+scenario names cannot leave the `src` and test folders, and writes to a workspace
+folder do not follow links out of it.
+A `scenarios.json` can have trailing commas, and scripts get no terminal. An invalid
+flag combination exits 2. `TestRunRefusals` and the Docker test `TestRun` in
+`test/parity/authoring` compare the whole of stdout and the exit status with upstream.
+
 | Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
-| --project-folder (-p) | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:14. |
-| --features (-f) | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:15. |
-| --filter | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:16. |
-| --global-scenarios-only | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:17. |
-| --skip-scenarios | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:18. |
-| --skip-autogenerated | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:19. |
-| --skip-duplicated | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:20. |
-| --permit-randomization | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:21. |
-| --base-image (-i) | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:22. |
-| --remote-user (-u) | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:23. |
-| --log-level | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:24. |
-| --preserve-test-containers | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:25. |
-| --quiet (-q) | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: featuresCLI/test.ts:26. |
-| --help | none | implement | feature-tests | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: yargs built-in help. |
-| --version | version command | implement | sibling-unit | dcb registers --version on every command; this command is not implemented yet. Source: devContainersSpecCLI.ts (.version). |
+| --project-folder (-p) | --project-folder (-p) | implemented | feature-tests | Defaults to the current folder and wins over the deprecated target. Source: featuresCLI/test.ts:14. |
+| --features (-f) | --features (-f) | implemented | feature-tests | Takes space-separated values and repeats. Source: featuresCLI/test.ts:15. |
+| --filter | --filter | implemented | feature-tests | Selects scenarios by substring. Source: featuresCLI/test.ts:16. |
+| --global-scenarios-only | --global-scenarios-only | implemented | feature-tests | Refused with --features and --skip-scenarios, as upstream. Source: featuresCLI/test.ts:17. |
+| --skip-scenarios | --skip-scenarios | implemented | feature-tests | Skips Feature scenarios; the global scenarios run, as upstream. Source: featuresCLI/test.ts:18. |
+| --skip-autogenerated | --skip-autogenerated | implemented | feature-tests | Skips test.sh. Source: featuresCLI/test.ts:19. |
+| --skip-duplicated | --skip-duplicated | implemented | feature-tests | Skips duplicate.sh. Source: featuresCLI/test.ts:20. |
+| --permit-randomization | --permit-randomization | implemented | feature-tests | Picks duplicate option values at random. Source: featuresCLI/test.ts:21. |
+| --base-image (-i) | --base-image (-i) | implemented | feature-tests | Defaults to ubuntu:focal. Source: featuresCLI/test.ts:22. |
+| --remote-user (-u) | --remote-user (-u) | implemented | feature-tests | Sets remoteUser outside scenarios. Source: featuresCLI/test.ts:23. |
+| --log-level | --log-level | implemented | feature-tests | Applies to the test containers. Source: featuresCLI/test.ts:24. |
+| --preserve-test-containers | --preserve-test-containers | implemented | feature-tests | Keeps containers and workspace folders. Source: featuresCLI/test.ts:25. |
+| --quiet (-q) | --quiet (-q) | implemented | feature-tests | Hides build and startup logs. Source: featuresCLI/test.ts:26. |
+| --help | --help | implemented | feature-tests | Describes the tests and flags. Source: yargs built-in help. |
+| --version | --version | implemented | sibling-unit | The inherited version flag runs in place of the tests. Source: devContainersSpecCLI.ts (.version). |
 
 ### outdated
 

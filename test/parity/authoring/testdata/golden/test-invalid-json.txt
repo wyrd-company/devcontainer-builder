@@ -1,0 +1,12 @@
+exit 1
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+
+📊 Scenarios:         <collection>/test/_global
+
+⚠️ <parse error>
+[-] Failed to parse scenarios.json at <collection>/test/_global/scenarios.json

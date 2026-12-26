@@ -1,0 +1,17 @@
+exit 1
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+>  baseImage:         ubuntu:focal
+>  Target Folder:     <collection>
+>  features:          greet
+
+🏃 Starting test(s)...
+
+🧪 Starting 'greet' tests...
+🧪 Executing scenarios for feature 'greet'...
+>  Running scenario:  unwritten
+[-] No scenario test script found at path '<collection>/test/greet/unwritten.sh'.  Either add a script to the test folder, or remove from scenarios.json.

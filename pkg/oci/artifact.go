@@ -4,21 +4,25 @@
 package oci
 
 import (
+	"context"
 	"crypto/sha256"
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 )
 
 // ReadArtifact returns the original manifest bytes and canonical registry digest.
 // A digest reference verifies the bytes even when the registry supplies a header.
 func (c *Client) ReadArtifact(ref Reference) ([]byte, string, error) {
-	target := manifestURL(ref)
-	if strings.HasPrefix(ref.Registry, "localhost:") || ref.Registry == "localhost" {
-		target = strings.Replace(target, "https:", "http:", 1)
+	return c.readArtifact(context.Background(), ref)
+}
+
+func (c *Client) readArtifact(ctx context.Context, ref Reference) ([]byte, string, error) {
+	reference := ref.Tag
+	if ref.Digest != "" {
+		reference = ref.Digest
 	}
-	req, err := http.NewRequest(http.MethodGet, target, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, registryURL(ref, "manifests/"+reference), nil)
 	if err != nil {
 		return nil, "", err
 	}
@@ -29,7 +33,7 @@ func (c *Client) ReadArtifact(ref Reference) ([]byte, string, error) {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode > 299 {
-		return nil, "", c.refused(ref, fmt.Errorf("manifest: %s", resp.Status))
+		return nil, "", c.refused(ref, fmt.Errorf("manifest: %s", statusText(resp.StatusCode)))
 	}
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {

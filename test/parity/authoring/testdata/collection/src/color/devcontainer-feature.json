@@ -1,0 +1,25 @@
+{
+    "id": "color",
+    // Comments, HTML characters, non-ASCII text and number spelling reach the
+    // published annotation and collection metadata.
+    "version": "1.2.3",
+    "name": "Sample <color> & \"tone\" – été",
+    "documentationURL": "https://example.com/color?a=1&b=2",
+    "options": {
+        "favorite": {
+            "type": "string",
+            "enum": ["red", "gold", "green"],
+            "default": "red",
+            "description": "Choose a color | tone."
+        },
+        "bright": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use a bright tone."
+        }
+    },
+    "customizations": {
+        "vscode": {"extensions": ["example.color"], "settings": {"scale": 1.50, "10": "b", "2": "a"}}
+    },
+    "legacyIds": ["old-color"]
+}

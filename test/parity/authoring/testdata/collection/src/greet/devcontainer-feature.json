@@ -1,0 +1,14 @@
+{
+    "id": "greet",
+    "version": "0.4.0",
+    "name": "Greeting",
+    "options": {
+        "greeting": {
+            "type": "string",
+            "proposals": ["hey", "hello"],
+            "default": "hey",
+            "description": "Greeting to print"
+        }
+    },
+    "installsAfter": ["ghcr.io/example/collection/color"]
+}

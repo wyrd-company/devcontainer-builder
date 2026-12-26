@@ -10,6 +10,26 @@ import (
 	"github.com/spf13/pflag"
 )
 
+// listOption annotates a flag that takes space-separated values, as yargs's
+// array options do.
+const listOption = "list-option"
+
+// listFlagValue holds a list option. It is nil until the option is given, and
+// an empty value adds no element.
+type listFlagValue struct{ values *[]string }
+
+func (v listFlagValue) String() string { return "" }
+func (v listFlagValue) Type() string   { return "strings" }
+func (v listFlagValue) Set(value string) error {
+	if *v.values == nil {
+		*v.values = []string{}
+	}
+	if value != "" {
+		*v.values = append(*v.values, value)
+	}
+	return nil
+}
+
 // booleanOptionArgs adapts yargs-parser's separated boolean values to pflag's
 // equals form before Cobra selects a command. Only lowercase true and false
 // are consumed (yargs-parser 21.1.1, build/lib/yargs-parser.js:232-246).
@@ -73,6 +93,20 @@ func booleanOptionArgs(root *cobra.Command, args []string) []string {
 				out = append(out, value)
 				continue
 			}
+		}
+		if flag != nil && flag.Annotations[listOption] != nil {
+			// Each value up to the next option is another list element. An
+			// option without one is present with an empty list.
+			if equals {
+				out = append(out, arg)
+			} else if i+1 == len(args) || strings.HasPrefix(args[i+1], "-") {
+				out = append(out, "--"+flag.Name+"=")
+			}
+			for i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+				i++
+				out = append(out, "--"+flag.Name+"="+args[i])
+			}
+			continue
 		}
 		if flag != nil && !equals && i+1 < len(args) {
 			next := args[i+1]

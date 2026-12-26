@@ -1,0 +1,19 @@
+exit 0
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+>  baseImage:         ubuntu:focal
+>  Target Folder:     <collection>
+>  features:          color
+
+🏃 Starting test(s)...
+
+🧪 Starting 'color' tests...
+
+
+
+  ================== TEST REPORT ==================
+

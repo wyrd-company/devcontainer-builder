@@ -118,7 +118,9 @@ Build or inspect build artifacts:
 dcb build --workspace-folder . --image-name example:dev
 dcb generate --workspace-folder . --work-dir ./generated
 dcb features --workspace-folder . --out ./staged-features
+dcb features test --project-folder . --base-image debian:12
 dcb features package ./src --output-folder ./packaged
+dcb features publish ./src -r registry.example.com -n example/collection
 dcb features generate-docs -p ./src -n example/collection
 dcb features resolve-dependencies --workspace-folder .
 dcb features info verbose ghcr.io/example/collection/sample:1
@@ -126,11 +128,25 @@ dcb templates generate-docs -p ./templates
 dcb server --out ./server --platform linux/amd64
 ```
 
+`features test` runs `test/<id>/test.sh`, `scenarios.json` scenarios,
+`duplicate.sh` and the `test/_global` scenarios of a collection in containers.
+Select with `--features a b`, `--filter`, `--global-scenarios-only` and the
+`--skip-*` flags. Stdout is the report, not a JSON result; exit 1 means a test
+failed or a container did not start. It removes every container labelled
+`devcontainer.is_test_run=true`, including those of other runs. When runs share a
+Docker daemon, pass `--preserve-other-test-containers` to each.
+
 `features package <target>` packages local Features without Docker. The target
 is required, and output defaults to `./output`. An existing
 output directory is refused unless `-f` removes it first. Use `-o` to choose the
 output folder. The result contains Feature metadata; archives and
 `devcontainer-collection.json` stay in the output folder.
+
+`features publish <target>` packages local Features and pushes them to
+`<registry>/<namespace>/<id>` with major, minor, full and `latest` tags. It
+changes the registry, so run it only when asked. Published versions are
+skipped. Stdout is one JSON object keyed by Feature ID instead of the normal
+result; publishing failures leave stdout empty and exit 1.
 
 `features generate-docs` writes README.md in visible Feature child folders of
 `--project-folder` (`-p`, default `.`). `--namespace` (`-n`) is required;

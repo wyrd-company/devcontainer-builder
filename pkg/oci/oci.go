@@ -1,12 +1,12 @@
 // relationships:
 //   references: [metadata]
 
-// Package oci is a small read-only OCI Distribution v2 client. It pulls
-// manifests and blobs anonymously or with the registry credentials of the
-// Docker client configuration, through Basic or Bearer-token challenges,
-// which is sufficient for fetching devcontainer features published as OCI
-// artifacts (the "ghcr.io/devcontainers/features/*" namespace, for
-// instance).
+// Package oci is a small OCI Distribution v2 client. It pulls manifests and
+// blobs and pushes single-manifest artifacts, anonymously or with the
+// registry credentials of the Docker client configuration, through Basic or
+// Bearer-token challenges, which is sufficient for fetching and publishing
+// devcontainer features as OCI artifacts (the
+// "ghcr.io/devcontainers/features/*" namespace, for instance).
 //
 // This client does not do content verification beyond digest matching, and
 // is intentionally minimal — it's not a substitute for go-containerregistry
@@ -87,7 +87,8 @@ func ParseReference(ref string) (Reference, error) {
 	return r, nil
 }
 
-// Client performs read operations against an OCI distribution registry.
+// Client performs read and artifact push operations against an OCI
+// distribution registry.
 type Client struct {
 	HTTP *http.Client
 	// Auth supplies registry credentials. When nil, every registry is

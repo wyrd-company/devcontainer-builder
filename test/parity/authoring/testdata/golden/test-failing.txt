@@ -1,0 +1,42 @@
+exit 1
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+>  baseImage:         debian:12-slim
+>  Target Folder:     <collection>
+>  features:          greet
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+<dots>
+
+🚀 Launched container.
+>  containerId:          <container>
+
+🏃 Starting test(s)...
+
+🧪 Starting 'greet' tests...
+
+
+🔄 Testing 'greeting'
+[37m
+
+
+
+
+🧪 Executing scenarios for feature 'greet'...
+⚠️ No scenario file found at '<collection>/test/greet/scenarios.json'. Skipping...
+🧪 Executing duplicate test for feature 'greet'...
+⚠️ Skipping duplicate test for greet because '<collection>/test/greet/duplicate.sh' does not exist.
+🧹 Cleaning up 1 test containers...
+🧹 Removing container <container>...
+
+
+
+  ================== TEST REPORT ==================
+❌ Failed:      'greet'
+

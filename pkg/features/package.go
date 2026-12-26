@@ -5,9 +5,9 @@ package features
 
 import (
 	"archive/tar"
-	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -100,11 +100,15 @@ func Package(ctx context.Context, opts PackageOptions) (*Collection, error) {
 	if len(collection.Features) == 0 {
 		return nil, fmt.Errorf("no Features to package in %q", target)
 	}
-	data, err := json.MarshalIndent(collection, "", "    ")
+	// Published collections carry these bytes, so they follow JSON.stringify.
+	data, err := infoPretty(infoObject(
+		infoField{"sourceInformation", infoObject(infoField{"source", infoJSON(collection.SourceInformation.Source)})},
+		infoField{"features", infoJSON(collection.Features)},
+	), 4)
 	if err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(filepath.Join(out, "devcontainer-collection.json"), data, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(out, "devcontainer-collection.json"), []byte(data), 0o644); err != nil {
 		return nil, err
 	}
 	return collection, nil
@@ -154,27 +158,12 @@ func packageFeature(ctx context.Context, source, out, name string, collection bo
 			meta.Keys = append(meta.Keys, "currentId")
 		}
 		meta.Values["currentId"] = meta.Values["id"]
-		var ordered bytes.Buffer
-		ordered.WriteByte('{')
-		for i, key := range meta.Keys {
-			if i > 0 {
-				ordered.WriteByte(',')
-			}
-			k, _ := json.Marshal(key)
-			ordered.Write(k)
-			ordered.WriteByte(':')
-			value := meta.Values[key]
-			if len(value) == 0 {
-				value = json.RawMessage("null")
-			}
-			ordered.Write(value)
-		}
-		ordered.WriteByte('}')
-		var pretty bytes.Buffer
-		if err := json.Indent(&pretty, ordered.Bytes(), "", "    "); err != nil {
+		// Upstream rewrites the file with JSON.stringify.
+		pretty, err := infoPretty(infoNormalize(orderedJSON(meta)), 4)
+		if err != nil {
 			return nil, err
 		}
-		stripped = pretty.Bytes()
+		stripped = []byte(pretty)
 		// A copied metadata symlink must not send this write back to source.
 		if info, err := os.Lstat(metaPath); err != nil {
 			return nil, err
@@ -210,15 +199,38 @@ func packageFeature(ctx context.Context, source, out, name string, collection bo
 	if !valid {
 		return nil, fmt.Errorf("Feature %q is missing id, version or name", name)
 	}
-	return stripped, nil
+	return infoNormalize(stripped), nil
 }
 
+func orderedJSON(object spec.OrderedMap) json.RawMessage {
+	fields := make([]infoField, 0, len(object.Keys))
+	for _, key := range object.Keys {
+		value := object.Values[key]
+		if len(value) == 0 {
+			value = json.RawMessage("null")
+		}
+		fields = append(fields, infoField{key, value})
+	}
+	return infoObject(fields...)
+}
+
+// packageCopy copies a folder's content into dest, replacing files and links
+// there. It writes through an os.Root, so that a link in dest, which a container
+// can create in a mounted folder, does not lead the copy out of it.
 func packageCopy(ctx context.Context, source, dest string) error {
 	// Follow the selected root, but preserve symlinks inside the Feature.
 	source, err := filepath.EvalSymlinks(source)
 	if err != nil {
 		return err
 	}
+	if err := os.MkdirAll(dest, 0o755); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(dest)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
 	return filepath.WalkDir(source, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -230,37 +242,50 @@ func packageCopy(ctx context.Context, source, dest string) error {
 		if err != nil {
 			return err
 		}
-		target := filepath.Join(dest, rel)
 		info, err := d.Info()
 		if err != nil {
 			return err
 		}
 		switch {
 		case d.IsDir():
-			if err := os.MkdirAll(target, info.Mode().Perm()); err != nil {
+			if err := root.MkdirAll(rel, info.Mode().Perm()); err != nil {
 				return err
 			}
-			return os.Chmod(target, info.Mode())
+			return root.Chmod(rel, info.Mode())
 		case d.Type()&fs.ModeSymlink != 0:
 			link, err := os.Readlink(path)
 			if err != nil {
 				return err
 			}
-			return os.Symlink(link, target)
+			if err := packageReplace(root, rel); err != nil {
+				return err
+			}
+			return root.Symlink(link, rel)
 		case info.Mode().IsRegular():
-			return packageCopyFile(path, target, info.Mode().Perm())
+			if err := packageReplace(root, rel); err != nil {
+				return err
+			}
+			return packageCopyFile(path, root, rel, info.Mode().Perm())
 		}
 		return nil // ncp also ignores sockets, devices and FIFOs.
 	})
 }
 
-func packageCopyFile(source, dest string, mode fs.FileMode) error {
+// packageReplace removes an existing file or link at a copy's destination.
+func packageReplace(root *os.Root, name string) error {
+	if err := root.Remove(name); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return nil
+}
+
+func packageCopyFile(source string, root *os.Root, name string, mode fs.FileMode) error {
 	in, err := os.Open(source)
 	if err != nil {
 		return err
 	}
 	defer in.Close()
-	out, err := os.OpenFile(dest, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
+	out, err := root.OpenFile(name, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
 	if err != nil {
 		return err
 	}

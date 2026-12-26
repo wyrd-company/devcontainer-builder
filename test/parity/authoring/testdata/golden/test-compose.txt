@@ -1,0 +1,54 @@
+exit 0
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+>  baseImage:         ubuntu:focal
+>  Target Folder:     <collection>
+>  features:          color
+
+🏃 Starting test(s)...
+
+🧪 Starting 'color' tests...
+🧪 Executing scenarios for feature 'color'...
+>  Running scenario:  green
+
+📝 Scenario generated: {
+  "dockerComposeFile": "compose.yml",
+  "service": "app",
+  "workspaceFolder": "/work",
+  "features": {
+    "./color": {
+      "favorite": "green",
+      "bright": true
+    }
+  }
+}
+>  workspaceFolder:   <workspace>
+
+⏳ Building test container...
+
+
+🚀 Launched container.
+>  containerId:          <container>
+
+
+🔄 Testing 'green'
+[37m
+color is green, bright is true
+
+
+✅  Passed 'green'!
+
+
+Test Passed!
+🧹 Cleaning up 1 test containers...
+🧹 Removing container <container>...
+
+
+
+  ================== TEST REPORT ==================
+✅ Passed:      'green'
+

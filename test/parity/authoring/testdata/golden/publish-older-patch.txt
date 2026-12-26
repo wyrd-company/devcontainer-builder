@@ -1,0 +1,97 @@
+exit 0
+{"color":{"publishedTags":["1","1.2","1.2.4"],"digest":"sha256:<manifest 7>","version":"1.2.4","publishedLegacyIds":["old-color"]},"greet":{}}
+example/collection:latest sha256:4c6168726ec1f5f05f077a9ff0f983195bce4343966eeba99e8e693ca02c5367
+example/collection/color:1 sha256:<manifest 7>
+example/collection/color:1.2 sha256:<manifest 7>
+example/collection/color:1.2.3 sha256:<manifest 2>
+example/collection/color:1.2.4 sha256:<manifest 7>
+example/collection/color:2 sha256:<manifest 5>
+example/collection/color:2.0 sha256:<manifest 5>
+example/collection/color:2.0.0 sha256:<manifest 5>
+example/collection/color:latest sha256:<manifest 5>
+example/collection/greet:0 sha256:<manifest 3>
+example/collection/greet:0.4 sha256:<manifest 3>
+example/collection/greet:0.4.0 sha256:<manifest 3>
+example/collection/greet:latest sha256:<manifest 3>
+example/collection/old-color:1 sha256:<manifest 7>
+example/collection/old-color:1.2 sha256:<manifest 7>
+example/collection/old-color:1.2.3 sha256:<manifest 2>
+example/collection/old-color:1.2.4 sha256:<manifest 7>
+example/collection/old-color:2 sha256:<manifest 5>
+example/collection/old-color:2.0 sha256:<manifest 5>
+example/collection/old-color:2.0.0 sha256:<manifest 5>
+example/collection/old-color:latest sha256:<manifest 5>
+== example/collection@sha256:4c6168726ec1f5f05f077a9ff0f983195bce4343966eeba99e8e693ca02c5367
+{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{"mediaType":"application/vnd.devcontainers","digest":"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","size":2},"layers":[{"mediaType":"application/vnd.devcontainers.collection.layer.v1+json","digest":"sha256:d783716e086f7b26d005fa6b366dce4374da1e4fc7b9eadaeb5e59901905445e","size":1862,"annotations":{"org.opencontainers.image.title":"devcontainer-collection.json"}}]}
+{
+    "sourceInformation": {
+        "source": "devcontainer-cli"
+    },
+    "features": [
+        {
+            "id": "color",
+            "version": "1.2.4",
+            "name": "Sample <color> & \"tone\" – été",
+            "documentationURL": "https://example.com/color?a=1&b=2",
+            "options": {
+                "favorite": {
+                    "type": "string",
+                    "enum": [
+                        "red",
+                        "gold",
+                        "green"
+                    ],
+                    "default": "red",
+                    "description": "Choose a color | tone."
+                },
+                "bright": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Use a bright tone."
+                }
+            },
+            "customizations": {
+                "vscode": {
+                    "extensions": [
+                        "example.color"
+                    ],
+                    "settings": {
+                        "2": "a",
+                        "10": "b",
+                        "scale": 1.5
+                    }
+                }
+            },
+            "legacyIds": [
+                "old-color"
+            ],
+            "currentId": "color"
+        },
+        {
+            "id": "greet",
+            "version": "0.4.0",
+            "name": "Greeting",
+            "options": {
+                "greeting": {
+                    "type": "string",
+                    "proposals": [
+                        "hey",
+                        "hello"
+                    ],
+                    "default": "hey",
+                    "description": "Greeting to print"
+                }
+            },
+            "installsAfter": [
+                "ghcr.io/example/collection/color"
+            ]
+        }
+    ]
+}
+== example/collection/color@sha256:<manifest 7>
+{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{"mediaType":"application/vnd.devcontainers","digest":"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","size":2},"layers":[{"mediaType":"application/vnd.devcontainers.layer.v1+tar","digest":"sha256:<layer>","size":<layer>,"annotations":{"org.opencontainers.image.title":"devcontainer-feature-color.tgz"}}],"annotations":{"dev.containers.metadata":"{\"id\":\"color\",\"version\":\"1.2.4\",\"name\":\"Sample <color> & \\\"tone\\\" – été\",\"documentationURL\":\"https://example.com/color?a=1&b=2\",\"options\":{\"favorite\":{\"type\":\"string\",\"enum\":[\"red\",\"gold\",\"green\"],\"default\":\"red\",\"description\":\"Choose a color | tone.\"},\"bright\":{\"type\":\"boolean\",\"default\":false,\"description\":\"Use a bright tone.\"}},\"customizations\":{\"vscode\":{\"extensions\":[\"example.color\"],\"settings\":{\"2\":\"a\",\"10\":\"b\",\"scale\":1.5}}},\"legacyIds\":[\"old-color\"],\"currentId\":\"color\"}"}}
+0644 0 ./NOTES.md "" "Notes about **color** with $& and $1.\n"
+0644 0 ./devcontainer-feature.json "" "{\n    \"id\": \"color\",\n    \"version\": \"1.2.4\",\n    \"name\": \"Sample <color> & \\\"tone\\\" – été\",\n    \"documentationURL\": \"https://example.com/color?a=1&b=2\",\n    \"options\": {\n        \"favorite\": {\n            \"type\": \"string\",\n            \"enum\": [\n                \"red\",\n                \"gold\",\n                \"green\"\n            ],\n            \"default\": \"red\",\n            \"description\": \"Choose a color | tone.\"\n        },\n        \"bright\": {\n            \"type\": \"boolean\",\n            \"default\": false,\n            \"description\": \"Use a bright tone.\"\n        }\n    },\n    \"customizations\": {\n        \"vscode\": {\n            \"extensions\": [\n                \"example.color\"\n            ],\n            \"settings\": {\n                \"2\": \"a\",\n                \"10\": \"b\",\n                \"scale\": 1.5\n            }\n        }\n    },\n    \"legacyIds\": [\n        \"old-color\"\n    ],\n    \"currentId\": \"color\"\n}"
+0755 0 ./install.sh "" "#!/bin/sh\nset -e\nprintf '#!/bin/sh\\necho \"color is %s, bright is %s\"\\n' \"$FAVORITE\" \"$BRIGHT\" > \"/usr/local/bin/color-$FAVORITE\"\nchmod 755 \"/usr/local/bin/color-$FAVORITE\"\n"
+0755 5 ./ "" ""
+

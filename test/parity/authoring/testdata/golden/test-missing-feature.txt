@@ -1,0 +1,11 @@
+exit 1
+
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+|    Dev Container Features   |   
+│           <version>           │
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+
+>  baseImage:         ubuntu:focal
+>  Target Folder:     <collection>
+>  features:          absent
+[-] Folder '<collection>/src/absent' does not exist for the 'absent' Feature.

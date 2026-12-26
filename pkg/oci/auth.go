@@ -43,12 +43,17 @@ func (c *Client) do(req *http.Request, ref Reference) (*http.Response, error) {
 		}
 		creds, credErr := c.credentials(ref)
 		c.recordAnonymous(ref, credErr)
-		h, aerr := c.authorize(ref, challenge, creds)
+		h, aerr := c.authorize(req.Context(), ref, challenge, creds)
 		if aerr != nil {
 			return nil, withCredentialError(aerr, credErr)
 		}
 		c.authorization[ref.Registry] = h
 		newReq := req.Clone(req.Context())
+		if req.GetBody != nil {
+			if newReq.Body, err = req.GetBody(); err != nil {
+				return nil, err
+			}
+		}
 		newReq.Header.Set("Authorization", h)
 		resp, err = c.send(newReq, false, ref.Registry)
 		if err == nil && credErr != nil && resp.StatusCode == http.StatusUnauthorized {
@@ -114,7 +119,7 @@ func withCredentialError(err, credErr error) error {
 
 // authorize answers a registry's WWW-Authenticate challenge with an
 // Authorization header value.
-func (c *Client) authorize(ref Reference, challenge string, creds registryauth.Credentials) (string, error) {
+func (c *Client) authorize(ctx context.Context, ref Reference, challenge string, creds registryauth.Credentials) (string, error) {
 	scheme, params, _ := strings.Cut(challenge, " ")
 	switch strings.ToLower(scheme) {
 	case "basic":
@@ -126,7 +131,7 @@ func (c *Client) authorize(ref Reference, challenge string, creds registryauth.C
 		if creds.RegistryToken != "" {
 			return "Bearer " + creds.RegistryToken, nil
 		}
-		tok, err := c.acquireToken(ref, parseChallenge(params), creds)
+		tok, err := c.acquireToken(ctx, ref, parseChallenge(params), creds)
 		if err != nil {
 			return "", err
 		}
@@ -139,7 +144,7 @@ func (c *Client) authorize(ref Reference, challenge string, creds registryauth.C
 // identity token is exchanged through the OAuth2 refresh-token grant;
 // otherwise the request carries the Basic credentials, if any. The realm
 // must be HTTPS, as the registry is.
-func (c *Client) acquireToken(ref Reference, params map[string]string, creds registryauth.Credentials) (string, error) {
+func (c *Client) acquireToken(ctx context.Context, ref Reference, params map[string]string, creds registryauth.Credentials) (string, error) {
 	realm := params["realm"]
 	if realm == "" {
 		return "", fmt.Errorf("registry %s: authentication challenge has no realm", ref.Registry)
@@ -167,7 +172,7 @@ func (c *Client) acquireToken(ref Reference, params map[string]string, creds reg
 		if svc := params["service"]; svc != "" {
 			form.Set("service", svc)
 		}
-		req, err = http.NewRequest(http.MethodPost, u.String(), strings.NewReader(form.Encode()))
+		req, err = http.NewRequestWithContext(ctx, http.MethodPost, u.String(), strings.NewReader(form.Encode()))
 		if err != nil {
 			return "", fmt.Errorf("registry %s: invalid token realm", ref.Registry)
 		}
@@ -179,7 +184,7 @@ func (c *Client) acquireToken(ref Reference, params map[string]string, creds reg
 		}
 		q.Set("scope", scope)
 		u.RawQuery = q.Encode()
-		req, err = http.NewRequest(http.MethodGet, u.String(), nil)
+		req, err = http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 		if err != nil {
 			return "", fmt.Errorf("registry %s: invalid token realm", ref.Registry)
 		}
@@ -233,6 +238,8 @@ func (c *Client) send(req *http.Request, bound bool, registry string) (*http.Res
 				return redirectError("registry " + registry + ": redirect of a credentialed request to another origin refused")
 			}
 			next.Header.Del("Authorization")
+			// An upload location can carry its credentials in the query.
+			next.Header.Del("Referer")
 		}
 		return nil
 	}
