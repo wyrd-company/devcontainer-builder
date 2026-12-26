@@ -142,6 +142,35 @@ func TestComposeObjectRemoveIntegration(t *testing.T) {
 	}
 }
 
+func TestComposeLegacyObjectOwnershipIntegration(t *testing.T) {
+	ctx := context.Background()
+	cli := requireComposeDocker(t, ctx)
+	defer cli.Close()
+	workspace := t.TempDir()
+	project := objectTestProject(workspace)
+	root := filepath.Join(t.TempDir(), "dcb-compose", "objects-legacy")
+	if err := os.MkdirAll(root, 0700); err != nil {
+		t.Fatal(err)
+	}
+	writeNameFile(t, filepath.Join(root, "config"), "old config")
+	record, err := cli.VolumeCreate(ctx, volume.CreateOptions{
+		Name:   "dcb-" + filepath.Base(root),
+		Labels: map[string]string{labelObjectRoot: root, LabelLocalFolder: workspace, LabelProject: project},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cli.VolumeRemove(ctx, record.Name, true) })
+	h := New(cli, Options{})
+	if err := h.Remove(ctx, workspace); err != nil {
+		t.Fatal(err)
+	}
+	assertObjectAbsent(t, root)
+	if _, err := cli.VolumeInspect(ctx, record.Name); !dockerclient.IsErrNotFound(err) {
+		t.Fatalf("legacy volume remains: %v", err)
+	}
+}
+
 func assertObjectAbsent(t *testing.T, path string) {
 	t.Helper()
 	if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {

@@ -70,7 +70,10 @@ func (h *Host) removeObjectRecords(ctx context.Context, records []*volume.Volume
 	for _, record := range records {
 		root := record.Labels[labelObjectRoot]
 		// Only allocator-shaped, absolute private roots are deletion targets.
-		if !filepath.IsAbs(root) || filepath.Clean(root) != root || !strings.HasPrefix(filepath.Base(root), "objects-") || record.Name != "dcbuild-"+filepath.Base(root) {
+		base := filepath.Base(root)
+		// Volume records made by 0.4.0 use the old prefix.
+		if !filepath.IsAbs(root) || filepath.Clean(root) != root || !strings.HasPrefix(base, "objects-") ||
+			(record.Name != "dcbuild-"+base && record.Name != "dcb-"+base) {
 			return errorf("invalid materialized object ownership record")
 		}
 		if err := os.RemoveAll(root); err != nil {
