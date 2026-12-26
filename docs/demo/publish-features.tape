@@ -14,22 +14,13 @@ Set TypingSpeed 30ms
 Set WaitTimeout 60s
 
 Hide
-# The prompt that the first Wait needs appears only when this registry started, so
-# the tape stops before it writes or publishes anything when the port is in use.
-Type `DEMO_REGISTRY=$(docker run -d --rm -p 127.0.0.1:5055:5000 registry:2) && until curl -fs http://localhost:5055/v2/ >/dev/null; do sleep 0.2; done && export PS1="$ " && clear`
+# The % prompt appears only when this registry started, and the $ prompt only when
+# every step of the setup worked. Otherwise the tape stops at a Wait, before it
+# calls dcb.
+Type `DEMO_REGISTRY=$(docker run -d --rm -p 127.0.0.1:5055:5000 registry:2) && until curl -fs http://localhost:5055/v2/ >/dev/null; do sleep 0.2; done && export PS1="% " && clear`
 Enter
-Wait+Line /^\$$/
-Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-pub.XXXXXX) && mkdir -p "$DEMO_ROOT/collection/src/hello"`
-Enter
-Type `cat <<'EOF' > "$DEMO_ROOT/collection/src/hello/devcontainer-feature.json"`
-Enter
-Type `{"id":"hello","version":"1.0.0","name":"Hello Feature","description":"Prints a greeting."}`
-Enter
-Type `EOF`
-Enter
-Type `printf '#!/bin/sh\necho hello\n' > "$DEMO_ROOT/collection/src/hello/install.sh" && chmod +x "$DEMO_ROOT/collection/src/hello/install.sh"`
-Enter
-Type `cd "$DEMO_ROOT/collection" && clear`
+Wait+Line /^%$/
+Type `DEMO_ROOT=$(mktemp -d /tmp/dcb-pub.XXXXXX) && mkdir -p "$DEMO_ROOT/collection/src/hello" && cd "$DEMO_ROOT/collection" && echo '{"id":"hello","version":"1.0.0","name":"Hello Feature","description":"Prints a greeting."}' > src/hello/devcontainer-feature.json && printf '#!/bin/sh\necho hello\n' > src/hello/install.sh && chmod +x src/hello/install.sh && export PS1="$ " && clear`
 Enter
 Wait+Line /^\$$/
 Show
