@@ -400,7 +400,7 @@ func testObject(data []byte) (spec.OrderedMap, error) {
 func (r *testRun) newWorkspace() (string, error) {
 	if r.folder == "" {
 		var err error
-		if r.folder, err = os.MkdirTemp("", "dcb-features-test-"); err != nil {
+		if r.folder, err = os.MkdirTemp("", "dcbuild-features-test-"); err != nil {
 			return "", err
 		}
 	}

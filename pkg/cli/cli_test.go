@@ -55,7 +55,7 @@ func TestHelpContract(t *testing.T) {
 				t.Errorf("help does not describe %s:\n%s", command, help)
 			}
 		}
-		for _, text := range []string{"--workspace-folder", "--config", "--log-format", "--log-level", "dcb up", "dcb exec", "Exit codes:"} {
+		for _, text := range []string{"--workspace-folder", "--config", "--log-format", "--log-level", "dcbuild up", "dcbuild exec", "Exit codes:"} {
 			if !strings.Contains(help, text) {
 				t.Errorf("help missing %q", text)
 			}
@@ -135,14 +135,14 @@ func TestBundledSkills(t *testing.T) {
 	result, _ := invoke(t, 0, "skills")
 	skill := result["skills"].([]any)[0].(map[string]any)
 	content := skill["content"].(string)
-	for _, text := range []string{"name: dcb", "description:", "--workspace-folder", "--log-format", "stderr", "run-user-commands", "dcb exec", "Help is plain text on stdout", "Invocations except help and exec", "Capture\nstdout", "phasesRun", "type: diagnostic", "type: output"} {
+	for _, text := range []string{"name: dcbuild", "description:", "--workspace-folder", "--log-format", "stderr", "run-user-commands", "dcbuild exec", "Help is plain text on stdout", "Invocations except help and exec", "Capture\nstdout", "phasesRun", "type: diagnostic", "type: output"} {
 		if !strings.Contains(content, text) {
 			t.Errorf("skill missing %q", text)
 		}
 	}
 	dir := t.TempDir()
 	result, _ = invoke(t, 0, "skills", "install", "--dir", dir)
-	path := filepath.Join(dir, "dcb", "SKILL.md")
+	path := filepath.Join(dir, "dcbuild", "SKILL.md")
 	installed, err := os.ReadFile(path)
 	if err != nil || string(installed) != content {
 		t.Fatalf("installed skill differs: %v", err)
@@ -150,9 +150,9 @@ func TestBundledSkills(t *testing.T) {
 	if result["installed"].([]any)[0] != path {
 		t.Fatalf("installed=%v", result)
 	}
-	result, _ = invoke(t, 0, "skills", "dcb", "--list")
+	result, _ = invoke(t, 0, "skills", "dcbuild", "--list")
 	skill = result["skills"].([]any)[0].(map[string]any)
-	if skill["name"] != "dcb" || skill["content"] != nil {
+	if skill["name"] != "dcbuild" || skill["content"] != nil {
 		t.Fatalf("list=%v", result)
 	}
 }
@@ -164,7 +164,7 @@ func TestVersion(t *testing.T) {
 	}
 }
 
-// Upstream accepts devcontainer --version; dcb gives the same result as dcb version.
+// Upstream accepts devcontainer --version; dcbuild gives the same result as dcbuild version.
 func TestVersionFlagMatchesVersionCommand(t *testing.T) {
 	run := func(args ...string) string {
 		var stdout, stderr bytes.Buffer
@@ -252,7 +252,7 @@ func TestCommandHelpPlainText(t *testing.T) {
 	for _, command := range []string{"up", "build", "exec", "generate", "read-configuration", "run-user-commands", "set-up", "inspect", "down", "features", "server", "skills", "version"} {
 		t.Run(command, func(t *testing.T) {
 			help, logs := invokeHelp(t, command, "--help")
-			if !strings.Contains(help, "dcb "+command) || logs != "" {
+			if !strings.Contains(help, "dcbuild "+command) || logs != "" {
 				t.Fatalf("help=%q logs=%q", help, logs)
 			}
 		})
@@ -277,7 +277,7 @@ func TestExecOperationError(t *testing.T) {
 					t.Fatalf("code=%d out=%q logs=%q", code, out.String(), logs.String())
 				}
 				if format == "text" {
-					if !strings.HasPrefix(logs.String(), "dcb: error: ") {
+					if !strings.HasPrefix(logs.String(), "dcbuild: error: ") {
 						t.Fatalf("unmarked error diagnostic=%q", logs.String())
 					}
 				} else {
@@ -285,7 +285,7 @@ func TestExecOperationError(t *testing.T) {
 					if err := json.Unmarshal(logs.Bytes(), &record); err != nil || record["type"] != "diagnostic" || record["level"] != "error" {
 						t.Fatalf("error diagnostic=%q (%v)", logs.String(), err)
 					}
-					if !strings.Contains(record["text"], missing) || strings.Contains(record["text"], "dcb: error: ") {
+					if !strings.Contains(record["text"], missing) || strings.Contains(record["text"], "dcbuild: error: ") {
 						t.Fatalf("error message=%q", record["text"])
 					}
 				}
@@ -342,7 +342,7 @@ func TestCommandOutputIgnoresDiagnosticLevel(t *testing.T) {
 func TestVerboseDiagnostics(t *testing.T) {
 	for _, level := range []string{"info", "debug", "trace"} {
 		_, logs := invoke(t, 0, "version", "--log-level", level)
-		if strings.Contains(logs, "running dcb version") != (level != "info") {
+		if strings.Contains(logs, "running dcbuild version") != (level != "info") {
 			t.Fatalf("%s start diagnostics=%q", level, logs)
 		}
 		if strings.Contains(logs, "arguments:") != (level == "trace") {

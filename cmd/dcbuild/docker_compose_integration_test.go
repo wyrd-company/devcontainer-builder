@@ -46,7 +46,7 @@ func TestDockerComposeCLI(t *testing.T) {
 		t.Fatal(err)
 	}
 	bin := hostBuildBinary(t)
-	tag := fmt.Sprintf("dcb-test/cli-compose:%d", time.Now().UnixNano())
+	tag := fmt.Sprintf("dcbuild-test/cli-compose:%d", time.Now().UnixNano())
 	alias := tag + "-alias"
 	t.Cleanup(func() {
 		_, _ = cli.ImageRemove(context.Background(), tag, imagetypes.RemoveOptions{})
@@ -300,7 +300,7 @@ func TestDockerComposeObjectCleanupCLI(t *testing.T) {
 				if m.Destination == "/sample" || m.Destination == "/run/secrets/token" {
 					paths = append(paths, m.Source)
 					root = filepath.Dir(filepath.Dir(m.Source))
-					want := filepath.Join(os.TempDir(), "dcb-compose")
+					want := filepath.Join(os.TempDir(), "dcbuild-compose")
 					if selected {
 						want = parent
 					}

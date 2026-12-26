@@ -102,7 +102,7 @@ func TestComposeObjectRecreateCleanupIntegration(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			record := "dcb-" + filepath.Base(oldRoot)
+			record := "dcbuild-" + filepath.Base(oldRoot)
 			holder := ""
 			if strings.HasPrefix(scenario, "external-") || scenario == "prefix-neighbor" || scenario == "cleanup-error" {
 				mounts := []mount.Mount{{Type: mount.TypeBind, Source: oldRoot, Target: "/held", ReadOnly: true}}

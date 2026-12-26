@@ -73,7 +73,7 @@ func TestFeatureInstallIntegration(t *testing.T) {
 		"--tty=false",
 		"--",
 		"sh", "-c",
-		`id -un; id -u devuser; cat /usr/local/share/dcb-smoke-install.txt; cat /tmp/dcb-smoke-entrypoint.txt; cat /tmp/dcb-smoke-hooks.log`,
+		`id -un; id -u devuser; cat /usr/local/share/dcbuild-smoke-install.txt; cat /tmp/dcbuild-smoke-entrypoint.txt; cat /tmp/dcbuild-smoke-hooks.log`,
 	)
 	want := strings.Join([]string{
 		// Remote user and the non-default userUid option of common-utils,
@@ -152,7 +152,7 @@ func TestDockerFeatureWiringCLI(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(configDir, "devcontainer.json"), []byte(body), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			tag := fmt.Sprintf("dcb-test/feature-wiring-%s:%d", mode, time.Now().UnixNano())
+			tag := fmt.Sprintf("dcbuild-test/feature-wiring-%s:%d", mode, time.Now().UnixNano())
 			t.Cleanup(func() {
 				_ = hostRunCommandAllowError(bin, "down", "--workspace-folder", workspace)
 				removeImage(t, tag)

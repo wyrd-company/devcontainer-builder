@@ -41,7 +41,7 @@ func TestEnsureImagePrivateRegistryIntegration(t *testing.T) {
 	}
 	reg := dockertest.StartAuthRegistry(t, ctx, cli)
 	dockertest.EnsureImage(t, ctx, cli, "alpine:3.20")
-	ref := fmt.Sprintf("%s/dcb-test/private-pull:%d", reg.Addr, time.Now().UnixNano())
+	ref := fmt.Sprintf("%s/dcbuild-test/private-pull:%d", reg.Addr, time.Now().UnixNano())
 	t.Cleanup(func() { dockertest.RemoveImage(t, context.Background(), cli, ref) })
 	auth := registryauth.New(reg.StaticAuthConfig(t))
 

@@ -124,7 +124,7 @@ var commandConfigCases = func() []includeCase {
 			e["HOME"] = nil
 			return e
 		}},
-		{name: "command-include-unknown-account", setup: commandPairs("include.path", "~no-such-user-for-dcb-tests/inc.cfg"), unknownAccount: true},
+		{name: "command-include-unknown-account", setup: commandPairs("include.path", "~no-such-user-for-dcbuild-tests/inc.cfg"), unknownAccount: true},
 		{name: "command-prefix-relative-syntax", gitPrefix: true, setup: func(t *testing.T, f includeFixture) map[string]*string {
 			return commandPairs("include.path", "%(prefix)/"+prefixRest(f.prefix, prefixTarget(t, f, globalConfigBroken)))(t, f)
 		}},

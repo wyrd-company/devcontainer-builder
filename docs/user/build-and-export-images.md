@@ -4,7 +4,7 @@ product: dcb
 order: 3
 ---
 
-Use `dcb build` to turn a `devcontainer.json` and its Features into a container image, load it into Docker, push it to a registry, or export it through BuildKit exporters. Every flag and default is listed in [Command line](command-line.md#dcb-build).
+Use `dcb build` to turn a `devcontainer.json` and its Features into a container image, load it into Docker, push it to a registry, or export it through BuildKit exporters. Every flag and default is listed in [Command line](command-line.md#dcbuild-build).
 
 ![Terminal recording showing dcb generate inspecting staged build output and dcb build loading a Dockerfile devcontainer image into Docker.](assets/build-and-export.gif)
 

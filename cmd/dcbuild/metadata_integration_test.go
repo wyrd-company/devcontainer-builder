@@ -54,7 +54,7 @@ func TestMetadataPrebuiltCLIIntegration(t *testing.T) {
 	if err := os.WriteFile(path, []byte(initial), 0644); err != nil {
 		t.Fatal(err)
 	}
-	tag := fmt.Sprintf("dcb-cli-metadata-test:%d", time.Now().UnixNano())
+	tag := fmt.Sprintf("dcbuild-cli-metadata-test:%d", time.Now().UnixNano())
 	t.Cleanup(func() { _, _ = cli.ImageRemove(context.Background(), tag, imagetypes.RemoveOptions{Force: true}) })
 	// The workspace is unique to this test; cleanup verifies the discovery label
 	// before removing each exact daemon-provided container ID.

@@ -96,7 +96,7 @@ func (w *logWriter) diagnostic(level, text string) error {
 	text = w.mask.String(text)
 	if !w.json {
 		if level == "error" {
-			text = "dcb: error: " + text
+			text = "dcbuild: error: " + text
 		}
 		_, err := io.WriteString(w.dst, text+"\n")
 		return err

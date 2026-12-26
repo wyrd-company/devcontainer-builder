@@ -37,7 +37,7 @@ func TestDockerHostIntegration(t *testing.T) {
 	cli := hostRequireDocker(t, ctx)
 	t.Cleanup(func() { _ = cli.Close() })
 
-	imageRef := os.Getenv("DCB_HOST_TEST_IMAGE")
+	imageRef := os.Getenv("DCBUILD_HOST_TEST_IMAGE")
 	if imageRef == "" {
 		imageRef = "alpine:3.20"
 	}
@@ -50,7 +50,7 @@ func TestDockerHostIntegration(t *testing.T) {
 		_ = hostRunCommandAllowError(bin, "down", "--workspace-folder", workspace)
 	})
 
-	cmdEnv := append(os.Environ(), "DCB_HOST_VALUE=local-value")
+	cmdEnv := append(os.Environ(), "DCBUILD_HOST_VALUE=local-value")
 
 	upResult := hostRunCommand(t, cmdEnv, bin,
 		"up",
@@ -201,7 +201,7 @@ func TestDockerHostUpPullsMissingImage(t *testing.T) {
 
 	registry := dockertest.StartRegistry(t, ctx, cli)
 	dockertest.EnsureImage(t, ctx, cli, "alpine:3.20")
-	imageRef := fmt.Sprintf("%s/dcb-test/pull:%d", registry, time.Now().UnixNano())
+	imageRef := fmt.Sprintf("%s/dcbuild-test/pull:%d", registry, time.Now().UnixNano())
 	hostPublishTestImage(t, ctx, cli, "alpine:3.20", imageRef)
 
 	bin := hostBuildBinary(t)
@@ -210,7 +210,7 @@ func TestDockerHostUpPullsMissingImage(t *testing.T) {
 		_ = hostRunCommandAllowError(bin, "down", "--workspace-folder", workspace)
 	})
 
-	hostRunCommand(t, append(os.Environ(), "DCB_HOST_VALUE=local-value"), bin,
+	hostRunCommand(t, append(os.Environ(), "DCBUILD_HOST_VALUE=local-value"), bin,
 		"up",
 		"--workspace-folder", workspace,
 		"--update-remote-user-uid-default", "off",
@@ -335,7 +335,7 @@ func hostRequireBindableWorkspace(t *testing.T, ctx context.Context, cli *docker
 
 func hostBuildBinary(t *testing.T) string {
 	t.Helper()
-	bin := filepath.Join(t.TempDir(), "dcb")
+	bin := filepath.Join(t.TempDir(), "dcbuild")
 	hostRunCommand(t, os.Environ(), "go", "build", "-o", bin, ".")
 	return bin
 }
@@ -367,7 +367,7 @@ func hostPrepareWorkspace(t *testing.T, imageRef string) string {
   "updateRemoteUserUID": false,
   "containerEnv": {
     "BASE_ENV": "container-value",
-    "FROM_LOCAL": "${localEnv:DCB_HOST_VALUE}",
+    "FROM_LOCAL": "${localEnv:DCBUILD_HOST_VALUE}",
     "FROM_ID": "${devcontainerId}",
     "WORKSPACE_IN_CONTAINER": "${containerWorkspaceFolder}",
     "WORKSPACE_ON_HOST": "${localWorkspaceFolder}"
@@ -375,7 +375,7 @@ func hostPrepareWorkspace(t *testing.T, imageRef string) string {
   "remoteEnv": {
     "REMOTE_STATIC": "remote-value",
     "REMOTE_FROM_CONTAINER": "${containerEnv:BASE_ENV}",
-    "REMOTE_FROM_LOCAL": "${localEnv:DCB_HOST_VALUE}",
+    "REMOTE_FROM_LOCAL": "${localEnv:DCBUILD_HOST_VALUE}",
     "REMOTE_FROM_ID": "${devcontainerId}",
     "REMOTE_WORKSPACE": "${containerWorkspaceFolder}"
   },
@@ -509,7 +509,7 @@ func hostWriteJSONArtifact(t *testing.T, name string, v any) {
 
 func hostWriteArtifact(t *testing.T, name string, data []byte) {
 	t.Helper()
-	dir := os.Getenv("DCB_ARTIFACT_DIR")
+	dir := os.Getenv("DCBUILD_ARTIFACT_DIR")
 	if dir == "" {
 		return
 	}

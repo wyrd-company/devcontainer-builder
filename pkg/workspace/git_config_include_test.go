@@ -209,23 +209,23 @@ var includeCases = append(append(append([]includeCase{
 		env["HOME"] = globalValue("rel")
 		return env
 	}},
-	{name: "global-tilde-unknown-user", setup: includeGlobal(includeLine("~no-such-user-for-dcb-tests/inc.cfg"), nil), unknownAccount: true},
+	{name: "global-tilde-unknown-user", setup: includeGlobal(includeLine("~no-such-user-for-dcbuild-tests/inc.cfg"), nil), unknownAccount: true},
 	{name: "global-tilde-user", setup: func(t *testing.T, f includeFixture) map[string]*string {
 		account, err := user.Current()
 		if err != nil {
 			t.Skipf("no account entry: %v", err)
 		}
-		return includeGlobal(includeLine("~"+account.Username+"/no-such-folder-for-dcb-tests/inc.cfg"), nil)(t, f)
+		return includeGlobal(includeLine("~"+account.Username+"/no-such-folder-for-dcbuild-tests/inc.cfg"), nil)(t, f)
 	}, ok: true},
-	{name: "global-prefix", setup: includeGlobal(includeLine("%(prefix)/no-such-folder-for-dcb-tests/inc.cfg"), map[string]string{
+	{name: "global-prefix", setup: includeGlobal(includeLine("%(prefix)/no-such-folder-for-dcbuild-tests/inc.cfg"), map[string]string{
 		// Git reads the path below its build prefix, not below the
 		// including file's folder.
-		"global/%(prefix)/no-such-folder-for-dcb-tests/inc.cfg": globalConfigBroken,
+		"global/%(prefix)/no-such-folder-for-dcbuild-tests/inc.cfg": globalConfigBroken,
 	}), ok: true},
-	{name: "global-prefix-relative-anchor", setup: includeGlobal(includeLine("%(prefix)/no-such-folder-for-dcb-tests/inc.cfg"), map[string]string{
+	{name: "global-prefix-relative-anchor", setup: includeGlobal(includeLine("%(prefix)/no-such-folder-for-dcbuild-tests/inc.cfg"), map[string]string{
 		// The rest of a %(prefix)/ path does not start at the including
 		// file's folder either.
-		"global/no-such-folder-for-dcb-tests/inc.cfg": globalConfigBroken,
+		"global/no-such-folder-for-dcbuild-tests/inc.cfg": globalConfigBroken,
 	}), ok: true},
 	{name: "global-prefix-absolute-valid", setup: func(t *testing.T, f includeFixture) map[string]*string {
 		// Git keeps an absolute rest as it is, whatever its build prefix.

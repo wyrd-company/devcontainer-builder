@@ -119,7 +119,7 @@ func TestReadMergedConfigurationAdditionalFeatures(t *testing.T) {
 	invoke(t, 2, "read-configuration", "--workspace-folder", workspace, "--additional-features", `[`)
 
 	// With a container, its metadata is the source; a feature that does not
-	// exist would fail if dcb resolved the additional features.
+	// exist would fail if dcbuild resolved the additional features.
 	withContainer = true
 	result, _ = invoke(t, 0, "read-configuration", "--workspace-folder", workspace, "--include-merged-configuration", "--additional-features", `{"./missing":{}}`)
 	merged = result["mergedConfiguration"].(map[string]any)

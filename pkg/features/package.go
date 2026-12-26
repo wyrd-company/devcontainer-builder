@@ -135,7 +135,7 @@ func packageFeature(ctx context.Context, source, out, name string, collection bo
 		return nil, err
 	}
 	// Snapshot before creating an archive, including when output is inside source.
-	tmp, err := os.MkdirTemp("", "dcb-package-")
+	tmp, err := os.MkdirTemp("", "dcbuild-package-")
 	if err != nil {
 		return nil, err
 	}

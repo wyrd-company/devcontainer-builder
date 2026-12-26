@@ -6,7 +6,7 @@ snapshot:
   version_template: '{{ .Env.RELEASE_VERSION }}'
 builds:
   - id: dcb
-    main: ./cmd/dcb
+    main: ./cmd/dcbuild
     binary: dcb
     mod_timestamp: "{{ .CommitTimestamp }}"
     env: [ CGO_ENABLED=0 ]

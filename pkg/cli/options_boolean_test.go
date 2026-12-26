@@ -82,7 +82,7 @@ func TestBooleanOptionNonLiteralsAndBoundaries(t *testing.T) {
 		{"flag", []string{"up", "--prebuild", "--skip-post-create", "false"}, []string{"up", "--prebuild", "--skip-post-create=false"}},
 		{"exec-boundary", []string{"exec", "--tty", "false", "--", "--tty", "true", "--help", "false"}, []string{"exec", "--tty=false", "--", "--tty", "true", "--help", "false"}},
 		{"nonboolean-literal", []string{"up", "--config", "true"}, []string{"up", "--config", "true"}},
-		{"positional-command", []string{"skills", "dcb", "install", "--list", "false"}, []string{"skills", "dcb", "install", "--list=false"}},
+		{"positional-command", []string{"skills", "dcbuild", "install", "--list", "false"}, []string{"skills", "dcbuild", "install", "--list=false"}},
 		{"short-help", []string{"up", "-h", "false"}, []string{"up", "-h=false"}},
 		{"nonboolean-value", []string{"read-configuration", "--config", "--include-merged-configuration", "false"}, []string{"read-configuration", "--config", "--include-merged-configuration", "false"}},
 		{"nonboolean-command", []string{"--log-level", "up", "version", "--help", "false"}, []string{"--log-level", "up", "version", "--help=false"}},
@@ -150,9 +150,9 @@ func TestBooleanOptionHelpUnchanged(t *testing.T) {
 // Supply the locked yargs-parser 21.1.1 entry point to run a live differential
 // check without adding a Node dependency to the Go unit suite.
 func TestBooleanOptionYargsParserParity(t *testing.T) {
-	parser := os.Getenv("DCB_TEST_YARGS_PARSER")
+	parser := os.Getenv("DCBUILD_TEST_YARGS_PARSER")
 	if parser == "" {
-		t.Skip("set DCB_TEST_YARGS_PARSER to the locked yargs-parser entry point")
+		t.Skip("set DCBUILD_TEST_YARGS_PARSER to the locked yargs-parser entry point")
 	}
 	corpus := [][]string{{"--flag"}, {"--flag=true"}, {"--flag=false"}, {"--flag", "true"}, {"--flag", "false"}}
 	for _, token := range []string{"TRUE", "FALSE", "True", "False", "1", "0", "yes", "no", "on", "off", "", "example", "true ", " false"} {

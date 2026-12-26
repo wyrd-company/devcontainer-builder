@@ -51,7 +51,7 @@ func TestEngineBuildRuntimeConfigurationSubstitution(t *testing.T) {
 	if err := dc.Features.UnmarshalJSON([]byte(`{"./feature":{}}`)); err != nil {
 		t.Fatal(err)
 	}
-	tag := fmt.Sprintf("dcb-substitution-test:%d", time.Now().UnixNano())
+	tag := fmt.Sprintf("dcbuild-substitution-test:%d", time.Now().UnixNano())
 	t.Cleanup(func() { _, _ = cli.ImageRemove(context.Background(), tag, imagetypes.RemoveOptions{Force: true}) })
 	opts := Options{Spec: dc, Workspace: dir, LocalEnv: map[string]string{"BUILD_CONTAINER_USER": "sample", "BUILD_REMOTE_USER": "other", "VALUE": "selected", "LITERAL": "${localEnv:VALUE}"}, Docker: cli, WorkDir: t.TempDir(), Tags: []string{tag}, Load: true, SkipFeatureAutoMapping: true, Stdout: io.Discard, Stderr: os.Stderr}
 	_, err := New().Build(ctx, opts)

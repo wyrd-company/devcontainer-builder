@@ -206,7 +206,7 @@ func TestCleanupRemovesOnlyRunNamedResources(t *testing.T) {
 			r.command(context.Background(), "docker", args...)
 		}
 	})
-	// dcb names a derived image from the workspace path, not the folder name.
+	// dcbuild names a derived image from the workspace path, not the folder name.
 	r2, f := discoveryRunner(t)
 	workspace, err := r.prepare(f, "go")
 	if err != nil {
@@ -216,7 +216,7 @@ func TestCleanupRemovesOnlyRunNamedResources(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{dcbImage(workspace), dcbImage(foreignWorkspace)} {
+	for _, name := range []string{dcbuildImage(workspace), dcbuildImage(foreignWorkspace)} {
 		if _, err := r.command(ctx, "docker", "image", "tag", "alpine:3.20", name); err != nil {
 			t.Fatal(err)
 		}
@@ -234,7 +234,7 @@ func TestCleanupRemovesOnlyRunNamedResources(t *testing.T) {
 	}
 	for _, c := range created {
 		_, err := r.command(ctx, "docker", c.kind, "inspect", c.name)
-		if strings.Contains(c.name, owned) && !strings.Contains(c.name, "x"+owned) || c.name == dcbImage(workspace) {
+		if strings.Contains(c.name, owned) && !strings.Contains(c.name, "x"+owned) || c.name == dcbuildImage(workspace) {
 			if err == nil {
 				t.Errorf("owned %s not removed: %s", c.kind, c.name)
 			}

@@ -62,11 +62,11 @@ type Runner struct {
 	derived           map[string]bool // image names derived from this run's workspaces
 }
 
-// dcbImage is the image name dcb up gives a derived image without
+// dcbuildImage is the image name dcbuild up gives a derived image without
 // --image-name (defaultImage in pkg/cli). The workspace path is unique to the run.
-func dcbImage(workspace string) string {
+func dcbuildImage(workspace string) string {
 	id := sha256.Sum256([]byte(workspace))
-	return fmt.Sprintf("dcb-%x:latest", id[:8])
+	return fmt.Sprintf("dcbuild-%x:latest", id[:8])
 }
 
 func (r *Runner) label() string { return ownershipLabel + "=" + r.runID }
@@ -194,7 +194,7 @@ func (r *Runner) prepare(f Fixture, side string) (string, error) {
 	if r.derived == nil {
 		r.derived = map[string]bool{}
 	}
-	r.derived[dcbImage(workspace)] = true
+	r.derived[dcbuildImage(workspace)] = true
 	return workspace, os.WriteFile(path, body, 0644)
 }
 

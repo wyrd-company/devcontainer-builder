@@ -58,7 +58,7 @@ esac
 if [ "$1" = list ]; then
   if [ "$LIST_SCENARIO" = list-failure ]; then exit 29; fi
   if [ "$LIST_SCENARIO" = empty-list ]; then exit 0; fi
-  printf '%s\n' github.com/wyrd-company/devcontainer-builder/cmd/dcb github.com/wyrd-company/devcontainer-builder/pkg/builder github.com/wyrd-company/devcontainer-builder/test/parity
+  printf '%s\n' github.com/wyrd-company/devcontainer-builder/cmd/dcbuild github.com/wyrd-company/devcontainer-builder/pkg/builder github.com/wyrd-company/devcontainer-builder/test/parity
   exit 0
 fi
 printf '%s\n' "$*" >> "$RECORD_DIR/go"
@@ -184,7 +184,7 @@ exit "$GO_EXIT"
 							if suite == "cli-users" && shard.name != "users" {
 								continue
 							}
-							want = append(want, "test -timeout 20m -v -tags docker_integration ./cmd/dcb -run "+shard.pattern.String()+" -count=1")
+							want = append(want, "test -timeout 20m -v -tags docker_integration ./cmd/dcbuild -run "+shard.pattern.String()+" -count=1")
 							if fail {
 								break
 							}

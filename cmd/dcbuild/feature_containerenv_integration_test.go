@@ -104,7 +104,7 @@ func TestFeatureContainerEnvIntegration(t *testing.T) {
 		"--tty=false",
 		"--",
 		"sh", "-c",
-		`cat /usr/local/share/dcb-env-chain.txt; go version; command -v chmod`,
+		`cat /usr/local/share/dcbuild-env-chain.txt; go version; command -v chmod`,
 	)
 	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 	wantInstall := []string{

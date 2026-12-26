@@ -21,8 +21,8 @@ import (
 	"github.com/wyrd-company/devcontainer-builder/pkg/registryauth"
 )
 
-// TestDockerHostUpPullsPrivateImage covers dcb up on an image that only a
-// registry requiring credentials has: dcb reads DOCKER_CONFIG, gets the
+// TestDockerHostUpPullsPrivateImage covers dcbuild up on an image that only a
+// registry requiring credentials has: dcbuild reads DOCKER_CONFIG, gets the
 // credentials from a credential helper, and pulls the image. The image is
 // a test-owned tag in a test-owned registry.
 func TestDockerHostUpPullsPrivateImage(t *testing.T) {
@@ -36,7 +36,7 @@ func TestDockerHostUpPullsPrivateImage(t *testing.T) {
 
 	reg := dockertest.StartAuthRegistry(t, ctx, cli)
 	dockertest.EnsureImage(t, ctx, cli, "alpine:3.20")
-	imageRef := fmt.Sprintf("%s/dcb-test/private-up:%d", reg.Addr, time.Now().UnixNano())
+	imageRef := fmt.Sprintf("%s/dcbuild-test/private-up:%d", reg.Addr, time.Now().UnixNano())
 	t.Cleanup(func() { dockertest.RemoveImage(t, context.Background(), cli, imageRef) })
 	if err := cli.ImageTag(ctx, "alpine:3.20", imageRef); err != nil {
 		t.Fatalf("tag %s: %v", imageRef, err)
@@ -63,19 +63,19 @@ func TestDockerHostUpPullsPrivateImage(t *testing.T) {
 	t.Cleanup(func() {
 		_ = hostRunCommandAllowError(bin, "down", "--workspace-folder", workspace)
 	})
-	config, log := reg.HelperConfig(t, "dcbtest")
+	config, log := reg.HelperConfig(t, "dcbuildtest")
 	cmd := exec.Command(bin, "up", "--workspace-folder", workspace, "--update-remote-user-uid-default", "off")
-	cmd.Env = append(os.Environ(), "DOCKER_CONFIG="+config, "DCB_HOST_VALUE=local-value")
+	cmd.Env = append(os.Environ(), "DOCKER_CONFIG="+config, "DCBUILD_HOST_VALUE=local-value")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
-		t.Fatalf("dcb up: %v\nstdout: %s\nstderr: %s", err, stdout.String(), stderr.String())
+		t.Fatalf("dcbuild up: %v\nstdout: %s\nstderr: %s", err, stdout.String(), stderr.String())
 	}
 	var result map[string]any
 	if err := json.Unmarshal(stdout.Bytes(), &result); err != nil || result["outcome"] != "success" {
-		t.Fatalf("dcb up result %s: %v", stdout.String(), err)
+		t.Fatalf("dcbuild up result %s: %v", stdout.String(), err)
 	}
-	// The helper's stderr reaches neither the JSON result nor dcb's logs.
+	// The helper's stderr reaches neither the JSON result nor dcbuild's logs.
 	if strings.Contains(stdout.String()+stderr.String(), dockertest.HelperStderrMarker) {
 		t.Fatalf("credential helper output surfaced:\nstdout: %s\nstderr: %s", stdout.String(), stderr.String())
 	}

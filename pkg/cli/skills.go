@@ -22,12 +22,12 @@ func (a *application) skillsCommand() *cobra.Command {
 	cmd := &cobra.Command{Use: "skills [name]", Short: "Print bundled agent skills, or list them with --list", Args: cobra.MaximumNArgs(1)}
 	cmd.Flags().BoolVar(&list, "list", false, "List skill names without their content")
 	cmd.RunE = func(_ *cobra.Command, args []string) error {
-		if len(args) > 0 && args[0] != "dcb" {
+		if len(args) > 0 && args[0] != "dcbuild" {
 			return usageError("unknown skill %q", args[0])
 		}
-		skill := map[string]string{"name": "dcb"}
+		skill := map[string]string{"name": "dcbuild"}
 		if !list {
-			body, err := bundledSkills.ReadFile("skills/dcb/SKILL.md")
+			body, err := bundledSkills.ReadFile("skills/dcbuild/SKILL.md")
 			if err != nil {
 				return err
 			}
@@ -43,11 +43,11 @@ func (a *application) skillsCommand() *cobra.Command {
 		if dir == "" {
 			return usageError("--dir must not be empty")
 		}
-		body, err := bundledSkills.ReadFile("skills/dcb/SKILL.md")
+		body, err := bundledSkills.ReadFile("skills/dcbuild/SKILL.md")
 		if err != nil {
 			return err
 		}
-		destination, err := filepath.Abs(filepath.Join(dir, "dcb", "SKILL.md"))
+		destination, err := filepath.Abs(filepath.Join(dir, "dcbuild", "SKILL.md"))
 		if err != nil {
 			return err
 		}

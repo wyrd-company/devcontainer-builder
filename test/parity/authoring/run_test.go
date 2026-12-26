@@ -11,7 +11,7 @@ import (
 )
 
 var (
-	testWorkspace = regexp.MustCompile(`\S*/(devcontainercli/container-features-test|dcb-features-test-\d+)/\d+`)
+	testWorkspace = regexp.MustCompile(`\S*/(devcontainercli/container-features-test|dcbuild-features-test-\d+)/\d+`)
 	testContainer = regexp.MustCompile(`\b[0-9a-f]{12,64}\b`)
 	testParse     = regexp.MustCompile(`(⚠️ .*\n)+\[-\] Failed to parse`)
 	testBanner    = regexp.MustCompile(`│ {11}v\S+`)

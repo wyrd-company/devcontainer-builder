@@ -6,4 +6,4 @@ set -e
   echo "QQ_DEFAULT=$QQ_DEFAULT"
   echo "PATH=$PATH"
   echo "go=$(command -v go)"
-} > /usr/local/share/dcb-env-chain.txt
+} > /usr/local/share/dcbuild-env-chain.txt

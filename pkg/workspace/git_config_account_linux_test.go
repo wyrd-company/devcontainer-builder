@@ -88,8 +88,8 @@ func TestGitRootNamedAccountInclude(t *testing.T) {
 		{name: "service-only-valid", include: "~fixtureacct/valid.cfg", git: true, passwdOnly: true},
 		{name: "service-only-syntax", include: "~fixtureacct/broken.cfg", passwdOnly: true},
 		{name: "service-only-missing", include: "~fixtureacct/missing.cfg", git: true, passwdOnly: true},
-		{name: "unknown-valid", include: "~no-such-user-for-dcb-tests/valid.cfg", passwdOnly: true},
-		{name: "unknown-syntax", include: "~no-such-user-for-dcb-tests/broken.cfg", passwdOnly: true},
+		{name: "unknown-valid", include: "~no-such-user-for-dcbuild-tests/valid.cfg", passwdOnly: true},
+		{name: "unknown-syntax", include: "~no-such-user-for-dcbuild-tests/broken.cfg", passwdOnly: true},
 		{name: "known-valid", include: "valid.cfg", git: true, passwdOnly: true, known: true},
 		{name: "known-syntax", include: "broken.cfg", known: true},
 		{name: "home-valid", include: "~/valid.cfg", git: true, passwdOnly: true},
@@ -128,7 +128,7 @@ func TestGitRootNamedAccountInclude(t *testing.T) {
 				}
 			}
 			cmd := exec.Command(os.Args[0], "-test.run=^TestGitRootNamedAccountHelper$")
-			cmd.Dir, cmd.Env = folder, append(fixtureEnv, "DCB_TEST_ACCOUNT_HELPER=1")
+			cmd.Dir, cmd.Env = folder, append(fixtureEnv, "DCBUILD_TEST_ACCOUNT_HELPER=1")
 			out, err := cmd.Output()
 			if err != nil {
 				t.Fatalf("helper: %v %s", err, out)
@@ -185,7 +185,7 @@ func accountHelperOutput(t *testing.T, out []byte) accountHelperResult {
 // its working folder, for TestGitRootNamedAccountInclude, in a process that
 // the account lookup fixture is preloaded into.
 func TestGitRootNamedAccountHelper(t *testing.T) {
-	if os.Getenv("DCB_TEST_ACCOUNT_HELPER") != "1" {
+	if os.Getenv("DCBUILD_TEST_ACCOUNT_HELPER") != "1" {
 		t.Skip("subprocess helper")
 	}
 	folder, err := os.Getwd()

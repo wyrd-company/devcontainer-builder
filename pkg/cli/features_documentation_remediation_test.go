@@ -11,7 +11,7 @@ import (
 )
 
 // Golden bytes and invocation outcomes were captured from the pinned command.
-// dcb retains its established exit 2 for invocation errors.
+// dcbuild retains its established exit 2 for invocation errors.
 func TestFeaturesDocumentationOptionalStringValues(t *testing.T) {
 	data, err := os.ReadFile("testdata/documentation_flags.json")
 	if err != nil {

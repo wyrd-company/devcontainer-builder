@@ -106,7 +106,7 @@ func TestDockerComposeIntegration(t *testing.T) {
 		PrimaryImage:       primary.Image,
 		ImageBuilt:         primary.BuildResult != nil,
 		LocalEnv: map[string]string{
-			"DCB_COMPOSE_VALUE": "from-local-env",
+			"DCBUILD_COMPOSE_VALUE": "from-local-env",
 		},
 	}
 	first, err := h.Up(ctx, req)
@@ -395,7 +395,7 @@ RUN mkdir -p /usr/local/share && echo helper > /usr/local/share/compose-helper
   "service": "app",
   "workspaceFolder": "/workspace",
   "remoteEnv": {
-    "FROM_LOCAL": "${localEnv:DCB_COMPOSE_VALUE}"
+    "FROM_LOCAL": "${localEnv:DCBUILD_COMPOSE_VALUE}"
   },
   "onCreateCommand": "test -f /host-bind/setup-done && test -f /host-bind/healthy-ready && mkdir -p /tmp/watch-sync && printf 'onCreate:%s\n' \"$FROM_LOCAL\" >> lifecycle.log",
   "postStartCommand": "printf 'postStart\n' >> lifecycle.log",
@@ -695,7 +695,7 @@ func writeJSONArtifact(t *testing.T, name string, v any) {
 
 func writeArtifact(t *testing.T, name string, data []byte) {
 	t.Helper()
-	dir := os.Getenv("DCB_ARTIFACT_DIR")
+	dir := os.Getenv("DCBUILD_ARTIFACT_DIR")
 	if dir == "" {
 		return
 	}

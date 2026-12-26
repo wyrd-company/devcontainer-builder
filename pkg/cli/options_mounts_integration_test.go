@@ -26,7 +26,7 @@ const (
 	mountsRoleKey = "example.test/mounts-role"
 )
 
-// execOutput runs dcb exec and returns the container command's stdout.
+// execOutput runs dcbuild exec and returns the container command's stdout.
 func execOutput(t *testing.T, args ...string) string {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
@@ -56,7 +56,7 @@ func TestMountOptionsDockerIntegration(t *testing.T) {
 	repo, app := gitWorkspace(t, `{"image":"alpine:3.20","updateRemoteUserUID":false}`)
 	sum := sha256.Sum256([]byte(repo))
 	unique := fmt.Sprintf("%x", sum[:6])
-	volumeName := "dcb-mounts-" + unique
+	volumeName := "dcbuild-mounts-" + unique
 	// Remove only what this test created: containers with its unique label or
 	// a workspace label below its folder (a defect may drop the id labels), and
 	// its named volume.

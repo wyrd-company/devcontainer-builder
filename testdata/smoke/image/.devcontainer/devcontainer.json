@@ -4,7 +4,7 @@
   "remoteUser": "nobody",
   "workspaceFolder": "/workspaces/smoke-image",
   "containerEnv": {
-    "DCB_SMOKE": "image"
+    "DCBUILD_SMOKE": "image"
   },
-  "onCreateCommand": "printf image-smoke > /tmp/dcb-smoke-image"
+  "onCreateCommand": "printf image-smoke > /tmp/dcbuild-smoke-image"
 }

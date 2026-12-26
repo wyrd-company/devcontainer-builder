@@ -42,7 +42,7 @@ func testComposeMissingPrimary(t *testing.T, trustRegistry bool) {
 	}
 	t.Cleanup(func() { http.DefaultTransport = previousTransport })
 	dockertest.EnsureImage(t, ctx, cli, "alpine:3.20")
-	ref := fmt.Sprintf("%s/dcb-test/compose-pull:%d", reg.Addr, time.Now().UnixNano())
+	ref := fmt.Sprintf("%s/dcbuild-test/compose-pull:%d", reg.Addr, time.Now().UnixNano())
 	t.Cleanup(func() { dockertest.RemoveImage(t, context.Background(), cli, ref) })
 	auth := registryauth.New(reg.StaticAuthConfig(t))
 	if err := cli.ImageTag(ctx, "alpine:3.20", ref); err != nil {

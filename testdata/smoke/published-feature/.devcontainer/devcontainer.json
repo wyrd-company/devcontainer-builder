@@ -15,5 +15,5 @@
       "upgradePackages": false
     }
   },
-  "postCreateCommand": "echo devcontainer.json >> /tmp/dcb-smoke-hooks.log"
+  "postCreateCommand": "echo devcontainer.json >> /tmp/dcbuild-smoke-hooks.log"
 }

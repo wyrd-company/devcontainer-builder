@@ -37,7 +37,7 @@ func TestGitDirFIFORejectsWithoutReading(t *testing.T) {
 			name = "explicit"
 		}
 		t.Run(name, func(t *testing.T) {
-			env := append(testgit.Env(), "DCB_TEST_GIT_DIR_FIFO_HELPER=1")
+			env := append(testgit.Env(), "DCBUILD_TEST_GIT_DIR_FIFO_HELPER=1")
 			if explicit {
 				env = append(env, "GIT_DIR="+fifo)
 			} else {
@@ -72,7 +72,7 @@ func TestGitDirFIFORejectsWithoutReading(t *testing.T) {
 }
 
 func TestGitDirFIFOHelper(t *testing.T) {
-	if os.Getenv("DCB_TEST_GIT_DIR_FIFO_HELPER") != "1" {
+	if os.Getenv("DCBUILD_TEST_GIT_DIR_FIFO_HELPER") != "1" {
 		t.Skip("subprocess helper")
 	}
 	folder, err := os.Getwd()
@@ -100,7 +100,7 @@ func TestGitCommonDirectoryFIFORejectsWithoutReading(t *testing.T) {
 			if err := unix.Mkfifo(filepath.Join(repo, ".git", "commondir"), 0600); err != nil {
 				t.Fatal(err)
 			}
-			env := append(testgit.Env(), "DCB_TEST_GIT_DIR_FIFO_HELPER=1")
+			env := append(testgit.Env(), "DCBUILD_TEST_GIT_DIR_FIFO_HELPER=1")
 			if explicit {
 				env = append(env, "GIT_DIR="+filepath.Join(repo, ".git"))
 			}

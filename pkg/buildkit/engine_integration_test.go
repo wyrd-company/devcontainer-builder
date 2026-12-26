@@ -116,8 +116,8 @@ func TestDaemonPushIntegration(t *testing.T) {
 	registry := dockertest.StartRegistry(t, ctx, cli)
 
 	stamp := time.Now().UnixNano()
-	tag := fmt.Sprintf("%s/dcb-test/push:%d", registry, stamp)
-	unreachable := fmt.Sprintf("127.0.0.1:1/dcb-test/push:%d", stamp)
+	tag := fmt.Sprintf("%s/dcbuild-test/push:%d", registry, stamp)
+	unreachable := fmt.Sprintf("127.0.0.1:1/dcbuild-test/push:%d", stamp)
 	for _, ref := range []string{tag, unreachable} {
 		ref := ref
 		t.Cleanup(func() {

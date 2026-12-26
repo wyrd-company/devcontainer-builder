@@ -219,8 +219,8 @@ func TestLockfilePublicationFailureCleansStaging(t *testing.T) {
 }
 
 func TestLockfileCreationRespectsUmask(t *testing.T) {
-	if os.Getenv("DCB_LOCKFILE_UMASK_HELPER") == "1" {
-		config := filepath.Join(os.Getenv("DCB_LOCKFILE_UMASK_DIR"), "devcontainer.json")
+	if os.Getenv("DCBUILD_LOCKFILE_UMASK_HELPER") == "1" {
+		config := filepath.Join(os.Getenv("DCBUILD_LOCKFILE_UMASK_DIR"), "devcontainer.json")
 		state, err := ReadLockfile(config, true, false)
 		if err != nil {
 			t.Fatal(err)
@@ -235,7 +235,7 @@ func TestLockfileCreationRespectsUmask(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := fmt.Sprintf("%03o", info.Mode().Perm()); got != os.Getenv("DCB_LOCKFILE_UMASK_EXPECTED") {
+		if got := fmt.Sprintf("%03o", info.Mode().Perm()); got != os.Getenv("DCBUILD_LOCKFILE_UMASK_EXPECTED") {
 			t.Fatalf("mode=%s", got)
 		}
 		return
@@ -251,7 +251,7 @@ func TestLockfileCreationRespectsUmask(t *testing.T) {
 	for _, tc := range []struct{ mask, mode string }{{"077", "600"}, {"002", "664"}} {
 		t.Run(tc.mask, func(t *testing.T) {
 			cmd := exec.Command(sh, "-c", `umask "$1"; exec "$2" -test.run '^TestLockfileCreationRespectsUmask$'`, "sh", tc.mask, binary)
-			cmd.Env = append(os.Environ(), "DCB_LOCKFILE_UMASK_HELPER=1", "DCB_LOCKFILE_UMASK_DIR="+t.TempDir(), "DCB_LOCKFILE_UMASK_EXPECTED="+tc.mode)
+			cmd.Env = append(os.Environ(), "DCBUILD_LOCKFILE_UMASK_HELPER=1", "DCBUILD_LOCKFILE_UMASK_DIR="+t.TempDir(), "DCBUILD_LOCKFILE_UMASK_EXPECTED="+tc.mode)
 			if output, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("umask %s: %v\n%s", tc.mask, err, output)
 			}

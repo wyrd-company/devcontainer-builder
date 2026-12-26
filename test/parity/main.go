@@ -85,7 +85,7 @@ func runParity(ctx context.Context, root, output string, optionsOnly bool) error
 	if err := os.MkdirAll(output, 0755); err != nil {
 		return err
 	}
-	report := Report{Adapter: DCBAdapter{}.Name(), Options: optionCoverage(root)}
+	report := Report{Adapter: DCBUILDAdapter{}.Name(), Options: optionCoverage(root)}
 	if !report.Options.Complete {
 		if err := writeReport(output, report); err != nil {
 			return err

@@ -286,7 +286,7 @@ func metadataCLI(t *testing.T, ctx context.Context, args ...string) map[string]a
 	t.Helper()
 	var out, logs bytes.Buffer
 	if code := command.Run(ctx, args, "test", strings.NewReader(""), &out, &logs); code != 0 {
-		t.Fatalf("dcb %v exit %d: %s %s", args, code, out.String(), logs.String())
+		t.Fatalf("dcbuild %v exit %d: %s %s", args, code, out.String(), logs.String())
 	}
 	var result map[string]any
 	if err := json.Unmarshal(out.Bytes(), &result); err != nil {

@@ -86,7 +86,7 @@ func Publish(ctx context.Context, client *oci.Client, opts PublishOptions) (Publ
 	if client == nil {
 		client = oci.NewClient()
 	}
-	dir, err := os.MkdirTemp("", "dcb-publish-")
+	dir, err := os.MkdirTemp("", "dcbuild-publish-")
 	if err != nil {
 		return result, err
 	}

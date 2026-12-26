@@ -115,12 +115,12 @@ func TestUpgradeValidationAndFailureWrites(t *testing.T) {
 }
 
 // Run complete pinned upstream invocations against the same TLS registry and
-// compare their output and file effects. Set DCB_UPSTREAM_CLI to an installed
+// compare their output and file effects. Set DCBUILD_UPSTREAM_CLI to an installed
 // build of the read-only pinned reference CLI.
 func TestUpgradeUpstreamRegistryDifferential(t *testing.T) {
-	upstream := os.Getenv("DCB_UPSTREAM_CLI")
+	upstream := os.Getenv("DCBUILD_UPSTREAM_CLI")
 	if upstream == "" {
-		t.Skip("DCB_UPSTREAM_CLI not supplied")
+		t.Skip("DCBUILD_UPSTREAM_CLI not supplied")
 	}
 	reg := newFakeRegistry(t)
 	dep := reg.host() + "/collection/beta:1"

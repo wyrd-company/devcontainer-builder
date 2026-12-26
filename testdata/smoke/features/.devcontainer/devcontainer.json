@@ -4,7 +4,7 @@
   "workspaceFolder": "/workspaces/smoke-features",
   "features": {
     "./features/marker": {
-      "marker": "/usr/local/share/dcb-smoke-feature"
+      "marker": "/usr/local/share/dcbuild-smoke-feature"
     }
   }
 }

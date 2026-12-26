@@ -154,7 +154,7 @@ func buildObjects() ([]runtime.Object, error) {
 }
 
 func loadComposeProject() (*composetypes.Project, error) {
-	dir, err := os.MkdirTemp("", "dcb-k8s-render-*")
+	dir, err := os.MkdirTemp("", "dcbuild-k8s-render-*")
 	if err != nil {
 		return nil, err
 	}

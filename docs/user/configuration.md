@@ -50,11 +50,11 @@ Every top-level `devcontainer.json` property modeled by `pkg/spec.DevContainer` 
 | `dockerComposeFile` | `string \| string[]` |  | `dockerComposeFile` selects one or more Docker Compose files relative to devcontainer.json, or an empty array for workspace discovery. |
 | `dockerFile` | `string` |  | `dockerFile` is the top-level legacy path to a Dockerfile relative to devcontainer.json. |
 | `features` | `object` |  | `features` maps OCI references or local paths to Dev Container Feature option objects, installed as separate cached build steps. |
-| `forwardPorts` | `array` |  | `forwardPorts` lists ports intended for editor port forwarding (not published by dcb, matching upstream). |
+| `forwardPorts` | `array` |  | `forwardPorts` lists ports intended for editor port forwarding (not published by dcbuild, matching upstream). |
 | `hostRequirements` | `object` |  | `hostRequirements` declares minimum CPU, memory, storage, and GPU requirements for the host. |
 | `image` | `string` |  | `image` selects a prebuilt container image for single-container mode. |
 | `init` | `boolean` | `false` | `init` runs an init process inside the container when true. |
-| `initializeCommand` | `string \| string[] \| object` |  | `initializeCommand` runs on the host in the local workspace folder on every dcb up before image build or container startup. |
+| `initializeCommand` | `string \| string[] \| object` |  | `initializeCommand` runs on the host in the local workspace folder on every dcbuild up before image build or container startup. |
 | `mounts` | `array` |  | `mounts` adds extra bind, volume, or tmpfs mounts as Docker CSV strings or upstream mount objects with type, source, and target. |
 | `name` | `string` |  | `name` is a human-readable name for the dev container configuration. |
 | `onCreateCommand` | `string \| string[] \| object` |  | `onCreateCommand` runs in the container once on initial container creation. |
@@ -66,18 +66,18 @@ Every top-level `devcontainer.json` property modeled by `pkg/spec.DevContainer` 
 | `postCreateCommand` | `string \| string[] \| object` |  | `postCreateCommand` runs in the container once after updateContentCommand and before dotfiles installation. |
 | `postStartCommand` | `string \| string[] \| object` |  | `postStartCommand` runs in the container after each container start, including the first. |
 | `privileged` | `boolean` | `false` | `privileged` starts the container in privileged mode when true. |
-| `remoteEnv` | `object` |  | `remoteEnv` sets environment variables for lifecycle commands and dcb exec (values must be strings or null). |
-| `remoteUser` | `string` | Container user | `remoteUser` selects the container user for lifecycle commands and dcb exec (defaults to the container user). |
-| `runArgs` | `string[]` |  | `runArgs` passes Docker run flags that dcb translates to Docker Engine API or Kubernetes Pod settings. |
+| `remoteEnv` | `object` |  | `remoteEnv` sets environment variables for lifecycle commands and dcbuild exec (values must be strings or null). |
+| `remoteUser` | `string` | Container user | `remoteUser` selects the container user for lifecycle commands and dcbuild exec (defaults to the container user). |
+| `runArgs` | `string[]` |  | `runArgs` passes Docker run flags that dcbuild translates to Docker Engine API or Kubernetes Pod settings. |
 | `runServices` | `string[]` |  | `runServices` limits which Docker Compose services start in addition to the primary service and its dependencies. |
 | `securityOpt` | `string[]` |  | `securityOpt` sets container security options such as seccomp or apparmor profiles. |
 | `service` | `string` |  | `service` selects the primary Docker Compose service that runs dev container lifecycle commands. |
 | `shutdownAction` | `string` | Accepted: `none`, `stopContainer`, `stopCompose` | `shutdownAction` records the intended shutdown behavior (none, stopContainer in single-container mode, or stopCompose in Compose mode). `dcb down` always stops and removes the container. |
-| `updateContentCommand` | `string \| string[] \| object` |  | `updateContentCommand` runs in the container after onCreateCommand and reruns under dcb up --prebuild. |
-| `updateRemoteUserUID` | `boolean` | `true` on Linux (`--update-remote-user-uid-default on`), disabled by default on macOS | `updateRemoteUserUID` controls whether dcb up remaps a non-root remoteUser's UID and GID to match the local host user. |
+| `updateContentCommand` | `string \| string[] \| object` |  | `updateContentCommand` runs in the container after onCreateCommand and reruns under dcbuild up --prebuild. |
+| `updateRemoteUserUID` | `boolean` | `true` on Linux (`--update-remote-user-uid-default on`), disabled by default on macOS | `updateRemoteUserUID` controls whether dcbuild up remaps a non-root remoteUser's UID and GID to match the local host user. |
 | `userEnvProbe` | `string` | Default `loginInteractiveShell`; accepted: `none`, `interactiveShell`, `loginShell`, `loginInteractiveShell` | `userEnvProbe` sets the shell mode used to probe the container user's environment (none, interactiveShell, loginShell, or loginInteractiveShell). |
 | `waitFor` | `string` | Default `updateContentCommand`; accepted: `initializeCommand`, `onCreateCommand`, `updateContentCommand`, `postCreateCommand`, `postStartCommand`, `postAttachCommand` | `waitFor` names the lifecycle hook to wait for when --skip-non-blocking-commands is set (default: updateContentCommand). |
-| `workspaceFolder` | `string` | `/workspaces/<name>` (single-container), `/` (Compose) | `workspaceFolder` sets the working directory inside the container for lifecycle commands and dcb exec (defaults to /workspaces/`<name>` in single-container mode or / in Compose mode). |
+| `workspaceFolder` | `string` | `/workspaces/<name>` (single-container), `/` (Compose) | `workspaceFolder` sets the working directory inside the container for lifecycle commands and dcbuild exec (defaults to /workspaces/`<name>` in single-container mode or / in Compose mode). |
 | `workspaceMount` | `string` | Bind-mount Git root or workspace folder (single-container); empty string disables | `workspaceMount` overrides the default workspace bind mount in single-container mode; an explicitly empty string disables the default mount. |
 
 ## `build` object properties

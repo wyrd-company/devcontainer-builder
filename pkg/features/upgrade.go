@@ -143,7 +143,7 @@ func (r *Resolver) Upgrade(ctx context.Context, o UpgradeOptions) ([]byte, error
 	if err != nil {
 		return nil, err
 	}
-	stage, err := os.MkdirTemp("", "dcb-upgrade-")
+	stage, err := os.MkdirTemp("", "dcbuild-upgrade-")
 	if err != nil {
 		return nil, err
 	}

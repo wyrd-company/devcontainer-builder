@@ -111,7 +111,7 @@ func TestTestRunsTheCollection(t *testing.T) {
 	if got := strings.Join(host.configs, "\n"); got != strings.Join(configs, "\n") {
 		t.Errorf("configurations:\n%s\nwant:\n%s", got, strings.Join(configs, "\n"))
 	}
-	if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "dcb-features-test-*")); len(left) != 0 {
+	if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "dcbuild-features-test-*")); len(left) != 0 {
 		t.Errorf("workspace folders remain: %v", left)
 	}
 }
@@ -138,7 +138,7 @@ func TestTestReportsFailures(t *testing.T) {
 	if err != nil || !strings.Contains(stdout.String(), "Failed to remove container container-1: busy") || !strings.Contains(stdout.String(), "✅ Passed:      'b'") {
 		t.Fatalf("failed cleanup: %v\n%s", err, stdout.String())
 	}
-	if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "dcb-features-test-*")); len(left) != 0 {
+	if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "dcbuild-features-test-*")); len(left) != 0 {
 		t.Errorf("workspace folders remain: %v", left)
 	}
 
@@ -240,7 +240,7 @@ func TestTestRefusesPathsOutsideTheCollection(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), " is not ") || len(host.calls) != 0 {
 			t.Errorf("%s: %v, calls %v", scenarios, err, host.calls)
 		}
-		if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "dcb-features-test-*")); len(left) != 0 {
+		if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "dcbuild-features-test-*")); len(left) != 0 {
 			t.Errorf("workspace folders remain: %v", left)
 		}
 	}

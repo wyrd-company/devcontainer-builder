@@ -33,7 +33,7 @@ func TestDaemonPrivateRegistryIntegration(t *testing.T) {
 	reg := dockertest.StartAuthRegistry(t, ctx, cli)
 
 	stamp := time.Now().UnixNano()
-	base := fmt.Sprintf("%s/dcb-test/private-base:%d", reg.Addr, stamp)
+	base := fmt.Sprintf("%s/dcbuild-test/private-base:%d", reg.Addr, stamp)
 	derived := fmt.Sprintf("devcontainer-builder/buildkit-it-private:%d", stamp)
 	for _, ref := range []string{base, derived} {
 		ref := ref
@@ -71,7 +71,7 @@ func TestDaemonPrivateRegistryIntegration(t *testing.T) {
 	if err := build(anonymous); err == nil || !strings.Contains(err.Error(), "401 Unauthorized") {
 		t.Fatalf("build from the private image without credentials: err = %v, want 401 Unauthorized", err)
 	}
-	helperDir, log := reg.HelperConfig(t, "dcbtest")
+	helperDir, log := reg.HelperConfig(t, "dcbuildtest")
 	if err := build(registryauth.New(helperDir)); err != nil {
 		t.Fatalf("build from the private image with a credential helper: %v", err)
 	}

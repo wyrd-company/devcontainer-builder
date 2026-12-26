@@ -60,7 +60,7 @@ func RemoveImage(t testing.TB, ctx context.Context, cli *dockerclient.Client, re
 func StartRegistry(t testing.TB, ctx context.Context, cli *dockerclient.Client) string {
 	t.Helper()
 	EnsureImage(t, ctx, cli, RegistryImage)
-	name := fmt.Sprintf("dcb-test-registry-%d", time.Now().UnixNano())
+	name := fmt.Sprintf("dcbuild-test-registry-%d", time.Now().UnixNano())
 	resp, err := cli.ContainerCreate(ctx,
 		&container.Config{Image: RegistryImage, ExposedPorts: nat.PortSet{"5000/tcp": {}}},
 		&container.HostConfig{PortBindings: nat.PortMap{"5000/tcp": {{HostIP: "127.0.0.1"}}}},

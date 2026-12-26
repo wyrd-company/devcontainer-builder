@@ -1,4 +1,4 @@
-// Command dcb builds and manages development containers through the Engine API.
+// Command dcbuild builds and manages development containers through the Engine API.
 // relationships:
 //
 //	references: [CONTRIBUTING]

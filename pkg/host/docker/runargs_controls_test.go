@@ -294,7 +294,7 @@ func TestNativeControlGrammar(t *testing.T) {
 		var controls runControls
 		_, err := applyRunArgsControls([]string{"--umask=" + input}, &container.Config{}, &container.HostConfig{}, &controls)
 		if (err == nil) != (nativeErr == nil) {
-			t.Fatalf("umask %q DCB %v native %v", input, err, nativeErr)
+			t.Fatalf("umask %q DCBUILD %v native %v", input, err, nativeErr)
 		}
 		if err == nil && (controls.Umask == nil || *controls.Umask != *mask.Value()) {
 			t.Fatalf("umask %q value lost", input)
@@ -303,7 +303,7 @@ func TestNativeControlGrammar(t *testing.T) {
 		nativeErr = stub.Set(input)
 		_, err = applyRunArgs([]string{"--kernel-memory=" + input}, &container.Config{}, &container.HostConfig{})
 		if (err == nil) != (nativeErr == nil) {
-			t.Fatalf("kernel memory %q DCB %v native %v", input, err, nativeErr)
+			t.Fatalf("kernel memory %q DCBUILD %v native %v", input, err, nativeErr)
 		}
 	}
 }

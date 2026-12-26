@@ -1,4 +1,4 @@
-// Package cli composes the devcontainer libraries into the dcb command surface.
+// Package cli composes the devcontainer libraries into the dcbuild command surface.
 // Run normally writes one JSON result line; outdated emits its version report.
 // Help is plain text on stdout. Exec passes child streams through unchanged.
 // Diagnostics and other build/lifecycle output use stderr.
@@ -99,7 +99,7 @@ func Run(ctx context.Context, args []string, version string, stdin io.Reader, st
 		}
 		a.result["outcome"] = "error"
 		a.result["message"] = err.Error()
-		a.result["description"] = "dcb could not complete the requested command"
+		a.result["description"] = "dcbuild could not complete the requested command"
 		var conflict *dockercompose.ProjectConflictError
 		if errors.As(err, &conflict) {
 			a.result["composeProjectName"] = conflict.Project
@@ -139,15 +139,15 @@ func (a *application) command() *cobra.Command {
 	var showVersion bool
 	printVersion := func(_ *cobra.Command, _ []string) error { a.result["version"] = a.version; return nil }
 	root := &cobra.Command{
-		Use: "dcb", Short: "Build and manage development containers",
+		Use: "dcbuild", Short: "Build and manage development containers",
 		Long:         "Build and manage development containers through the Docker Engine API.\n\nInvocations except help, exec, outdated, upgrade, features info, features resolve-dependencies, features test, and features publish normally write one JSON result line to stdout. Archive exports to stdout write only archive bytes. Help is plain text.\nExec passes child stdout/stderr through unchanged without a result line; other logs and command output use stderr.\nExit codes: 0 success, 1 operation failure, 2 invalid invocation; exec propagates the command exit code.\nUse -- before a container command's own flags.",
-		Example:      "  dcb up --workspace-folder .\n  dcb build --workspace-folder . --image-name example:dev\n  dcb exec --workspace-folder . -- sh -c 'id && pwd'\n  dcb read-configuration --workspace-folder .\n  dcb skills install --dir .agents/skills",
+		Example:      "  dcbuild up --workspace-folder .\n  dcbuild build --workspace-folder . --image-name example:dev\n  dcbuild exec --workspace-folder . -- sh -c 'id && pwd'\n  dcbuild read-configuration --workspace-folder .\n  dcbuild skills install --dir .agents/skills",
 		SilenceUsage: true, SilenceErrors: true,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 	}
 	// Upstream accepts --version on every command, in place of the command.
-	root.PersistentFlags().BoolVar(&showVersion, "version", false, "Print the dcb version in place of the command (same result as dcb version)")
+	root.PersistentFlags().BoolVar(&showVersion, "version", false, "Print the dcbuild version in place of the command (same result as dcbuild version)")
 	root.CompletionOptions.DisableDefaultCmd = true
 	root.SetOut(io.Discard)
 	root.SetErr(io.Discard)
@@ -185,7 +185,7 @@ func (a *application) command() *cobra.Command {
 		return nil
 	}
 	root.AddCommand(a.buildCommand(false), a.buildCommand(true), a.upCommand(), a.execCommand(), a.readCommand(), a.lifecycleCommand("run-user-commands"), a.lifecycleCommand("set-up"), a.manageCommand(false), a.manageCommand(true), a.featuresCommand(), a.templatesCommand(), a.outdatedCommand(), a.upgradeCommand(), a.serverCommand(), a.skillsCommand())
-	root.AddCommand(&cobra.Command{Use: "version", Short: "Print the dcb version", Args: cobra.NoArgs, RunE: printVersion})
+	root.AddCommand(&cobra.Command{Use: "version", Short: "Print the dcbuild version", Args: cobra.NoArgs, RunE: printVersion})
 	a.terminalFlags(root)
 	a.featureControlFlags(root)
 	wrapActions(root, a)

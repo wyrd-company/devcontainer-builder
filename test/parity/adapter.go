@@ -19,13 +19,13 @@ type Adapter interface {
 	Up(ctx context.Context, r *Runner, workspace string, args []string) ([]byte, error)
 }
 
-type DCBAdapter struct{ Binary string }
+type DCBUILDAdapter struct{ Binary string }
 
-func (DCBAdapter) Name() string { return "dcb (native BuildKit, JSON result)" }
+func (DCBUILDAdapter) Name() string { return "dcbuild (native BuildKit, JSON result)" }
 
-// Up passes only the options upstream up receives. dcb up builds a derived
+// Up passes only the options upstream up receives. dcbuild up builds a derived
 // image for --image-name or --label even when the configuration needs none.
-func (a DCBAdapter) Up(ctx context.Context, r *Runner, workspace string, args []string) ([]byte, error) {
+func (a DCBUILDAdapter) Up(ctx context.Context, r *Runner, workspace string, args []string) ([]byte, error) {
 	body, err := r.command(ctx, a.Binary, append([]string{"up", "--workspace-folder", workspace}, args...)...)
 	if err != nil {
 		return body, err
@@ -35,10 +35,10 @@ func (a DCBAdapter) Up(ctx context.Context, r *Runner, workspace string, args []
 	}
 	err = json.Unmarshal(body, &result)
 	if bytes.Count(body, []byte("\n")) != 1 || err != nil {
-		return body, fmt.Errorf("dcb up must emit exactly one JSON result line")
+		return body, fmt.Errorf("dcbuild up must emit exactly one JSON result line")
 	}
 	if result.Outcome != "success" {
-		return body, fmt.Errorf("dcb up reported outcome %q", result.Outcome)
+		return body, fmt.Errorf("dcbuild up reported outcome %q", result.Outcome)
 	}
 	return body, nil
 }
@@ -51,8 +51,8 @@ func (a UpstreamAdapter) Up(ctx context.Context, r *Runner, workspace string, ar
 }
 
 func buildAdapter(ctx context.Context, r *Runner) (Adapter, error) {
-	a := DCBAdapter{Binary: filepath.Join(r.temp, "dcb")}
-	if _, err := r.command(ctx, "go", "build", "-o", a.Binary, "./cmd/dcb"); err != nil {
+	a := DCBUILDAdapter{Binary: filepath.Join(r.temp, "dcbuild")}
+	if _, err := r.command(ctx, "go", "build", "-o", a.Binary, "./cmd/dcbuild"); err != nil {
 		return nil, err
 	}
 	return a, nil

@@ -132,7 +132,7 @@ func TestComposeProjectIdentityIntegration(t *testing.T) {
 			for _, m := range inspect.Mounts {
 				if m.Destination == "/sample" {
 					objectDir = filepath.Dir(filepath.Dir(m.Source))
-					found = filepath.Dir(objectDir) == filepath.Join(os.TempDir(), "dcb-compose")
+					found = filepath.Dir(objectDir) == filepath.Join(os.TempDir(), "dcbuild-compose")
 				}
 			}
 			if !found {

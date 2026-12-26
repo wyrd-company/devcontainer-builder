@@ -195,7 +195,7 @@ func writeIdentityWorkspace(t *testing.T, workspace, service string) string {
 
 func identityObjectDir(project string) string {
 	hash := sha256.Sum256([]byte(project))
-	return filepath.Join(os.TempDir(), "dcb-compose", hex.EncodeToString(hash[:8]))
+	return filepath.Join(os.TempDir(), "dcbuild-compose", hex.EncodeToString(hash[:8]))
 }
 
 // All objects carry this fixture's run-unique project label. Cleanup is separate

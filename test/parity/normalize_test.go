@@ -135,7 +135,7 @@ func TestMissingToolsSkipWithReport(t *testing.T) {
 	if err := json.Unmarshal(body, &r); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(r.Skipped, "node") || r.Total != 0 || r.Adapter != (DCBAdapter{}).Name() || !r.Options.Complete {
+	if !strings.Contains(r.Skipped, "node") || r.Total != 0 || r.Adapter != (DCBUILDAdapter{}).Name() || !r.Options.Complete {
 		t.Fatalf("skip report: %+v", r)
 	}
 }
@@ -373,10 +373,10 @@ func TestPrepareWorkspaceNamesAreRunUnique(t *testing.T) {
 	}
 }
 
-// Pinned with TestDefaultImageName in pkg/cli, so that a renamed dcb default
+// Pinned with TestDefaultImageName in pkg/cli, so that a renamed dcbuild default
 // image fails a test instead of leaking from parity runs.
-func TestDCBImageMatchesDefaultImage(t *testing.T) {
-	if got := dcbImage("/workspace"); got != "dcb-c52ddf65534b7b46:latest" {
+func TestDCBUILDImageMatchesDefaultImage(t *testing.T) {
+	if got := dcbuildImage("/workspace"); got != "dcbuild-c52ddf65534b7b46:latest" {
 		t.Fatal(got)
 	}
 }
@@ -456,7 +456,7 @@ func TestPrepareGoPreservesNativeBuildOptions(t *testing.T) {
 	}
 }
 
-func TestDCBAdapterNativeInvocation(t *testing.T) {
+func TestDCBUILDAdapterNativeInvocation(t *testing.T) {
 	bin := t.TempDir()
 	calls := filepath.Join(bin, "calls")
 	script := filepath.Join(bin, "cli")
@@ -469,7 +469,7 @@ func TestDCBAdapterNativeInvocation(t *testing.T) {
 	}
 	defer log.Close()
 	r := &Runner{root: t.TempDir(), runID: "sample", env: append(os.Environ(), "PARITY_ADAPTER_CALLS="+calls), log: log}
-	if _, err := (DCBAdapter{Binary: script}).Up(context.Background(), r, "/workspace", []string{"--additional-features", "{}"}); err != nil {
+	if _, err := (DCBUILDAdapter{Binary: script}).Up(context.Background(), r, "/workspace", []string{"--additional-features", "{}"}); err != nil {
 		t.Fatal(err)
 	}
 	body, err := os.ReadFile(calls)
@@ -480,15 +480,15 @@ func TestDCBAdapterNativeInvocation(t *testing.T) {
 	if strings.Contains(args, "--engine\n") || strings.Contains(args, "--skip-vscode-server\n") || strings.Contains(args, "--vscode-server\n") {
 		t.Fatal("obsolete flag or opt-in server flag sent to native CLI")
 	}
-	// Upstream up has no --image-name or --label; either makes dcb build a
+	// Upstream up has no --image-name or --label; either makes dcbuild build a
 	// derived image that an image-only configuration does not need. Only the
 	// fixture's own up arguments follow the workspace.
 	if args != "up\n--workspace-folder\n/workspace\n--additional-features\n{}\n" {
-		t.Fatalf("dcb up received options upstream up does not: %q", args)
+		t.Fatalf("dcbuild up received options upstream up does not: %q", args)
 	}
 }
 
-func TestDCBAdapterResultBoundary(t *testing.T) {
+func TestDCBUILDAdapterResultBoundary(t *testing.T) {
 	for _, tc := range []struct {
 		name, body, exit string
 		fail             bool
@@ -503,7 +503,7 @@ func TestDCBAdapterResultBoundary(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
-			script := filepath.Join(dir, "dcb")
+			script := filepath.Join(dir, "dcbuild")
 			if err := os.WriteFile(script, []byte("#!/bin/sh\nprintf '%s' \"$PARITY_RESULT\"\nexit \"$PARITY_EXIT\"\n"), 0o755); err != nil {
 				t.Fatal(err)
 			}
@@ -513,7 +513,7 @@ func TestDCBAdapterResultBoundary(t *testing.T) {
 			}
 			defer log.Close()
 			r := &Runner{root: dir, runID: "sample", env: append(os.Environ(), "PARITY_RESULT="+tc.body, "PARITY_EXIT="+tc.exit), log: log}
-			body, err := (DCBAdapter{Binary: script}).Up(context.Background(), r, "/workspace", nil)
+			body, err := (DCBUILDAdapter{Binary: script}).Up(context.Background(), r, "/workspace", nil)
 			if (err != nil) != tc.fail {
 				t.Fatalf("adapter error=%v, want failure=%v", err, tc.fail)
 			}
@@ -524,7 +524,7 @@ func TestDCBAdapterResultBoundary(t *testing.T) {
 	}
 }
 
-func TestBuildAdapterUsesOnlyDCB(t *testing.T) {
+func TestBuildAdapterUsesOnlyDCBUILD(t *testing.T) {
 	dir := t.TempDir()
 	calls := filepath.Join(dir, "calls")
 	if err := os.WriteFile(filepath.Join(dir, "go"), []byte("#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$PARITY_ADAPTER_CALLS\"\n"), 0o755); err != nil {
@@ -541,15 +541,15 @@ func TestBuildAdapterUsesOnlyDCB(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, ok := adapter.(DCBAdapter)
-	if !ok || got.Binary != filepath.Join(r.temp, "dcb") {
+	got, ok := adapter.(DCBUILDAdapter)
+	if !ok || got.Binary != filepath.Join(r.temp, "dcbuild") {
 		t.Fatalf("adapter=%+v", adapter)
 	}
 	body, err := os.ReadFile(calls)
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := "build\n-o\n" + got.Binary + "\n./cmd/dcb\n"
+	expected := "build\n-o\n" + got.Binary + "\n./cmd/dcbuild\n"
 	if string(body) != expected {
 		t.Fatalf("binary build calls=%q, want %q", body, expected)
 	}

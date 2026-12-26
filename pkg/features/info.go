@@ -326,7 +326,7 @@ func (n *infoNode) load(c *oci.Client, merge bool) (json.RawMessage, error) {
 	if annotation := manifest.Annotations["dev.containers.metadata"]; annotation != "" {
 		meta = collectiondocs.StringifyJSONCValue([]byte(annotation))
 	} else {
-		dir, e := os.MkdirTemp("", "dcb-feature-info-")
+		dir, e := os.MkdirTemp("", "dcbuild-feature-info-")
 		if e != nil {
 			return nil, e
 		}
@@ -403,7 +403,7 @@ func (n *infoNode) loadTarball(c *oci.Client, merge bool) (json.RawMessage, erro
 	if !merge {
 		return nil, nil
 	}
-	dir, err := os.MkdirTemp("", "dcb-feature-info-")
+	dir, err := os.MkdirTemp("", "dcbuild-feature-info-")
 	if err != nil {
 		return nil, err
 	}

@@ -60,7 +60,7 @@ func LoadProject(ctx context.Context, in LoadInputs) (*types.Project, error) {
 	}
 	if len(in.Override) > 0 {
 		configFiles = append(configFiles, types.ConfigFile{
-			Filename: "<dcb-override>",
+			Filename: "<dcbuild-override>",
 			Content:  in.Override,
 		})
 	}

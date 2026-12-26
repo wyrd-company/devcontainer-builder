@@ -262,7 +262,7 @@ func digestVersion(client *oci.Client, ref oci.Reference) (string, error) {
 		if len(manifest.Layers) == 0 {
 			return "", fmt.Errorf("Feature manifest has no layer")
 		}
-		dir, err := os.MkdirTemp("", "dcb-outdated-")
+		dir, err := os.MkdirTemp("", "dcbuild-outdated-")
 		if err != nil {
 			return "", err
 		}

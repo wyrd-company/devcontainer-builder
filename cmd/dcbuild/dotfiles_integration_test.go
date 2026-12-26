@@ -76,7 +76,7 @@ func newDotfilesFixture(t *testing.T, bin, features string, compose bool) dotfil
 	if err := os.WriteFile(filepath.Join(configDir, "devcontainer.json"), []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	f := dotfilesFixture{workspace: workspace, tag: fmt.Sprintf("dcb-test/dotfiles:%d", time.Now().UnixNano()), bin: bin}
+	f := dotfilesFixture{workspace: workspace, tag: fmt.Sprintf("dcbuild-test/dotfiles:%d", time.Now().UnixNano()), bin: bin}
 	t.Cleanup(func() {
 		_ = hostRunCommandAllowError(bin, "down", "--workspace-folder", workspace)
 		removeImage(t, f.tag)
@@ -108,7 +108,7 @@ func (f dotfilesFixture) createRepo(t *testing.T) {
 	}
 }
 
-// run invokes dcb and returns stdout, stderr and the exit code.
+// run invokes dcbuild and returns stdout, stderr and the exit code.
 func (f dotfilesFixture) run(t *testing.T, args ...string) (map[string]any, string, int) {
 	t.Helper()
 	cmd := exec.Command(f.bin, args...)
@@ -210,7 +210,7 @@ func TestDotfilesLifecycle(t *testing.T) {
 }
 
 // TestDotfilesFailureRetries: as upstream, a failed install does not fail up;
-// dcb warns and releases the marker, so the next up installs.
+// dcbuild warns and releases the marker, so the next up installs.
 func TestDotfilesFailureRetries(t *testing.T) {
 	bin := dotfilesBinary(t)
 	f := newDotfilesFixture(t, bin, `{"./git":{}}`, false)

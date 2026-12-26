@@ -43,8 +43,8 @@ func TestEngineBuildIntegration(t *testing.T) {
 	fixtures := []struct {
 		name, fixture, path, want string
 	}{
-		{"dockerfile", "dockerfile", "/usr/local/share/dcb-smoke-dockerfile", "dockerfile-smoke"},
-		{"image-feature", "features", "/usr/local/share/dcb-smoke-feature", "feature-smoke"},
+		{"dockerfile", "dockerfile", "/usr/local/share/dcbuild-smoke-dockerfile", "dockerfile-smoke"},
+		{"image-feature", "features", "/usr/local/share/dcbuild-smoke-feature", "feature-smoke"},
 	}
 
 	root := repoRoot(t)
@@ -62,7 +62,7 @@ func TestEngineBuildIntegration(t *testing.T) {
 					Workspace:       filepath.Join(root, "testdata", "smoke", fx.fixture),
 					Tags:            []string{tag},
 					Load:            true,
-					Labels:          map[string]string{"org.example.dcb-it": fx.name},
+					Labels:          map[string]string{"org.example.dcbuild-it": fx.name},
 					BuildKitAddress: ep.address,
 					Docker:          cli,
 					Progress:        "plain",
@@ -89,8 +89,8 @@ func TestEngineBuildIntegration(t *testing.T) {
 				if err != nil {
 					t.Fatalf("inspect %s: %v", tag, err)
 				}
-				if got := inspect.Config.Labels["org.example.dcb-it"]; got != fx.name {
-					t.Fatalf("label org.example.dcb-it = %q, want %q", got, fx.name)
+				if got := inspect.Config.Labels["org.example.dcbuild-it"]; got != fx.name {
+					t.Fatalf("label org.example.dcbuild-it = %q, want %q", got, fx.name)
 				}
 				if got := readImageFile(t, ctx, cli, tag, fx.path); strings.TrimSpace(got) != fx.want {
 					t.Fatalf("%s = %q, want %q", fx.path, got, fx.want)
@@ -174,7 +174,7 @@ func TestBuildOptionsLabelsEngine(t *testing.T) {
 	writeFile(t, filepath.Join(dir, "Dockerfile"), "FROM scratch\nCOPY payload /payload\nLABEL sample=base preserved=base\n")
 	writeFile(t, filepath.Join(dir, "payload"), "sample")
 	dc := &spec.DevContainer{Path: filepath.Join(dir, "devcontainer.json"), Build: &spec.Build{Dockerfile: "Dockerfile", Options: []string{"--label=sample=first", "--label=sample=last", "--label=bare", "--label=explicit=config"}}}
-	tag := fmt.Sprintf("dcb-label-test:%d", time.Now().UnixNano())
+	tag := fmt.Sprintf("dcbuild-label-test:%d", time.Now().UnixNano())
 	t.Cleanup(func() { _, _ = cli.ImageRemove(context.Background(), tag, imagetypes.RemoveOptions{Force: true}) })
 	_, err := New().Build(ctx, Options{Spec: dc, Workspace: dir, WorkDir: t.TempDir(), Docker: cli, Tags: []string{tag}, Load: true, SkipImageMetaResolve: true, Labels: map[string]string{"explicit": "library"}, Progress: "plain", Stdout: io.Discard, Stderr: io.Discard})
 	if err != nil {
@@ -200,7 +200,7 @@ func TestScratchOnlyBuildEngine(t *testing.T) {
 	writeFile(t, filepath.Join(dir, "Dockerfile"), "FROM scratch\nLABEL sample=base preserved=base\n")
 	writeFile(t, filepath.Join(dir, "payload"), "sample")
 	dc := &spec.DevContainer{Path: filepath.Join(dir, "devcontainer.json"), Build: &spec.Build{Dockerfile: "Dockerfile", Options: []string{"--label=sample=first", "--label=sample=last", "--label=bare", "--label=explicit=config"}}}
-	tag := fmt.Sprintf("dcb-scratch-test:%d", time.Now().UnixNano())
+	tag := fmt.Sprintf("dcbuild-scratch-test:%d", time.Now().UnixNano())
 	t.Cleanup(func() { _, _ = cli.ImageRemove(context.Background(), tag, imagetypes.RemoveOptions{Force: true}) })
 	_, err := New().Build(ctx, Options{Spec: dc, Workspace: dir, WorkDir: t.TempDir(), Docker: cli, Tags: []string{tag}, Load: true, SkipImageMetaResolve: true, Labels: map[string]string{"explicit": "library"}, Progress: "plain", Stdout: io.Discard, Stderr: io.Discard})
 	if err != nil {
@@ -226,7 +226,7 @@ func TestBuildOptionsArgsEngine(t *testing.T) {
 	writeFile(t, filepath.Join(dir, "Dockerfile"), "FROM scratch\nARG VALUE=default\nARG KEEP=default\nLABEL sample=$VALUE keep=$KEEP\n")
 	dc := &spec.DevContainer{Path: filepath.Join(dir, "devcontainer.json"), Build: &spec.Build{Dockerfile: "Dockerfile", Args: map[string]string{"VALUE": "config", "KEEP": "config"}, Options: []string{"--build-arg=VALUE=first", "--build-arg=VALUE=option"}}}
 	for _, explicit := range []map[string]string{nil, {"VALUE": "library"}} {
-		tag := fmt.Sprintf("dcb-build-args-test:%d", time.Now().UnixNano())
+		tag := fmt.Sprintf("dcbuild-build-args-test:%d", time.Now().UnixNano())
 		t.Cleanup(func() { _, _ = cli.ImageRemove(context.Background(), tag, imagetypes.RemoveOptions{Force: true}) })
 		_, err := New().Build(ctx, Options{Spec: dc, Workspace: dir, WorkDir: t.TempDir(), Docker: cli, Tags: []string{tag}, Load: true, SkipImageMetaResolve: true, BuildArgs: explicit, Stdout: io.Discard, Stderr: io.Discard})
 		if err != nil {
@@ -270,7 +270,7 @@ func TestBuildOptionsTargetEngine(t *testing.T) {
 				t.Fatal(err)
 			}
 			dc.ContainerEnv = map[string]any{"OVERLAY": "present"}
-			tag := fmt.Sprintf("dcb-target-test:%d", time.Now().UnixNano())
+			tag := fmt.Sprintf("dcbuild-target-test:%d", time.Now().UnixNano())
 			t.Cleanup(func() { _, _ = cli.ImageRemove(context.Background(), tag, imagetypes.RemoveOptions{Force: true}) })
 			_, err := New().Build(ctx, Options{Spec: &dc, Workspace: dir, WorkDir: t.TempDir(), Docker: cli, Tags: []string{tag}, Load: true, SkipFeatureAutoMapping: true, SkipImageMetaResolve: true, Labels: map[string]string{"explicit": "kept"}, Stdout: io.Discard, Stderr: io.Discard})
 			if err != nil {

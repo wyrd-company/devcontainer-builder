@@ -29,7 +29,7 @@ func TestComposeMissingServiceImageIntegration(t *testing.T) {
 	t.Cleanup(func() { _ = cli.Close() })
 	reg := dockertest.StartAuthRegistry(t, ctx, cli)
 	dockertest.EnsureImage(t, ctx, cli, "alpine:3.20")
-	ref := fmt.Sprintf("%s/dcb-test/compose-service:%d", reg.Addr, time.Now().UnixNano())
+	ref := fmt.Sprintf("%s/dcbuild-test/compose-service:%d", reg.Addr, time.Now().UnixNano())
 	t.Cleanup(func() { dockertest.RemoveImage(t, context.Background(), cli, ref) })
 	auth := registryauth.New(reg.StaticAuthConfig(t))
 	if err := cli.ImageTag(ctx, "alpine:3.20", ref); err != nil {

@@ -1,17 +1,17 @@
 ---
-name: dcb
+name: dcbuild
 description: >-
-  Build and manage development containers with dcb, inspect configuration,
+  Build and manage development containers with dcbuild, inspect configuration,
   run container commands and lifecycle hooks, or stage features and
   VS Code server archives.
 relationships:
   references: [CONTRIBUTING]
 ---
 
-# Development containers with dcb
+# Development containers with dcbuild
 
-Use `dcb --help` to read command descriptions, common flags, and examples.
-Help is plain text on stdout. Use `dcb <command> --help`
+Use `dcbuild --help` to read command descriptions, common flags, and examples.
+Help is plain text on stdout. Use `dcbuild <command> --help`
 for command flags. Use `--workspace-folder` for the local workspace and
 `--config` for an explicit devcontainer.json. `--override-config` supplies
 alternate content while relative paths stay based on `--config` (or the
@@ -68,16 +68,16 @@ including invalid exec invocations. Other operation failures exit 1.
 `exec` passes the child's stdout and stderr through unchanged in text and JSON
 log modes, emits no result line, and returns the child's exit code. Capture
 stdout to capture command output. With `--tty`, the terminal combines child
-streams on stdout. If dcb fails before or outside the child, stdout is empty,
-stderr carries a dcb error, and dcb exits 1. A child exit code of 1 is
+streams on stdout. If dcbuild fails before or outside the child, stdout is empty,
+stderr carries a dcbuild error, and dcbuild exits 1. A child exit code of 1 is
 ambiguous;
-dcb marks its text-mode error diagnostic on stderr with `dcb: error: `.
+dcbuild marks its text-mode error diagnostic on stderr with `dcbuild: error: `.
 In JSON mode, the error record has `type: diagnostic`, `level: error`, and the
-message in `text` without the text-mode prefix. These identify dcb diagnostics;
+message in `text` without the text-mode prefix. These identify dcbuild diagnostics;
 a child can also print the same marker or record.
 
 Diagnostics and other build/lifecycle output go to stderr. `--log-format json`
-encodes dcb diagnostics as `type: diagnostic` with `level` and `text` fields.
+encodes dcbuild diagnostics as `type: diagnostic` with `level` and `text` fields.
 Child exec output remains raw. Build/lifecycle output uses `type: output` with
 `text`, independently of `--log-level`. Text mode writes that output unchanged.
 `--log-level` filters diagnostics at trace, debug, info, warn, error, or off.
@@ -88,12 +88,12 @@ trace also includes the command arguments.
 Start and inspect a container:
 
 ```sh
-dcb read-configuration --workspace-folder .
-dcb up --workspace-folder .
-dcb exec --workspace-folder . sh -c 'id && pwd'
-dcb exec --workspace-folder . -- sh -c 'id && pwd'
-dcb inspect --workspace-folder .
-dcb down --workspace-folder .
+dcbuild read-configuration --workspace-folder .
+dcbuild up --workspace-folder .
+dcbuild exec --workspace-folder . sh -c 'id && pwd'
+dcbuild exec --workspace-folder . -- sh -c 'id && pwd'
+dcbuild inspect --workspace-folder .
+dcbuild down --workspace-folder .
 ```
 
 For `exec`, configuration `remoteEnv` wins over a `--remote-env KEY=VALUE`
@@ -115,17 +115,17 @@ quoting. An omitted string mount type defaults to volume. Invalid options fail.
 Build or inspect build artifacts:
 
 ```sh
-dcb build --workspace-folder . --image-name example:dev
-dcb generate --workspace-folder . --work-dir ./generated
-dcb features --workspace-folder . --out ./staged-features
-dcb features test --project-folder . --base-image debian:12
-dcb features package ./src --output-folder ./packaged
-dcb features publish ./src -r registry.example.com -n example/collection
-dcb features generate-docs -p ./src -n example/collection
-dcb features resolve-dependencies --workspace-folder .
-dcb features info verbose ghcr.io/example/collection/sample:1
-dcb templates generate-docs -p ./templates
-dcb server --out ./server --platform linux/amd64
+dcbuild build --workspace-folder . --image-name example:dev
+dcbuild generate --workspace-folder . --work-dir ./generated
+dcbuild features --workspace-folder . --out ./staged-features
+dcbuild features test --project-folder . --base-image debian:12
+dcbuild features package ./src --output-folder ./packaged
+dcbuild features publish ./src -r registry.example.com -n example/collection
+dcbuild features generate-docs -p ./src -n example/collection
+dcbuild features resolve-dependencies --workspace-folder .
+dcbuild features info verbose ghcr.io/example/collection/sample:1
+dcbuild templates generate-docs -p ./templates
+dcbuild server --out ./server --platform linux/amd64
 ```
 
 `features test` runs `test/<id>/test.sh`, `scenarios.json` scenarios,
@@ -249,10 +249,10 @@ stderr
 and the result. An unreadable or malformed
 secrets file exits `1` and names the path, not the content.
 
-`dcb version` and `dcb --version` return the version. `dcb skills --list`
-lists bundled skills; `dcb skills dcb` prints this skill in the result's
+`dcbuild version` and `dcbuild --version` return the version. `dcbuild skills --list`
+lists bundled skills; `dcbuild skills dcbuild` prints this skill in the result's
 `skills[].content`.
-`dcb skills install --dir .agents/skills` writes `dcb/SKILL.md` below the
+`dcbuild skills install --dir .agents/skills` writes `dcbuild/SKILL.md` below the
 chosen directory.
 
 `up` and `set-up` accept `--include-configuration` and
@@ -273,7 +273,7 @@ set-up, and up to place private feature/build staging inside a selected host
 folder. Explicit `--work-dir` overrides build staging. Existing contents stay
 intact. Compose up also stores inline configs and environment-backed
 configs/secrets there
-(default: `$TMPDIR/dcb-compose`). Down discovers their private directories from
+(default: `$TMPDIR/dcbuild-compose`). Down discovers their private directories from
 Docker ownership records without repeating the folder option or supplying the
 source configuration. It removes materialized copies, preserves file-backed
 sources, and reports cleanup errors for retry. Successful recreation removes old
@@ -327,7 +327,7 @@ from
 
 ## Report Feature versions
 
-Use `dcb outdated --workspace-folder .` for a text table, or add
+Use `dcbuild outdated --workspace-folder .` for a text table, or add
 `--output-format json` for a `features` report with current, wanted,
 wantedMajor,
 latest, and latestMajor fields. Unavailable JSON fields are omitted. The report
@@ -360,7 +360,7 @@ follow runArgs, as in the upstream CLI.
 `--umask` uses Docker octal parsing and the final value, including explicit
 zero.
 Creation confirms the value in daemon inspection before start. If the daemon
-omits or changes it, dcb removes the new container and reports an error.
+omits or changes it, dcbuild removes the new container and reports an error.
 `--kernel-memory` validates Docker memory-size syntax and has no effect, as in
 the native Docker CLI's deprecated flag.
 
@@ -552,7 +552,7 @@ and feature users also resolve configuration variables. Configuration keys stay
 literal. Explicit command-line or library build arguments apply last and stay
 literal. Runtime contributions keep their authored values for the host phase.
 
-Use `dcb up --no-start` to create before binding external resources. It returns
+Use `dcbuild up --no-start` to create before binding external resources. It returns
 `started: false` and skips container setup and lifecycle. Run ordinary `up` to
 start the same container. `initializeCommand` runs on the host on each invocation.
 Bind sources must exist for devcontainer mounts; do not replace them with `-v`.

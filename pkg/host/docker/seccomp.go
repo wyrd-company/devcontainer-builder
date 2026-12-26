@@ -13,7 +13,7 @@ import (
 // The Engine reads a seccomp option's value as the profile itself, so a path sent unchanged
 // fails container start with "Decoding seccomp profile failed". "unconfined" and "builtin"
 // name built-in profiles and pass through, as does a value that is already a JSON profile, which
-// earlier dcb releases sent unchanged and the Engine accepts. The file is read where dcb runs, as
+// earlier releases sent unchanged and the Engine accepts. The file is read where dcbuild runs, as
 // with docker run.
 func loadSeccompProfiles(opts []string) ([]string, error) {
 	if len(opts) == 0 {

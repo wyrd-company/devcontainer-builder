@@ -1,6 +1,6 @@
 // Package authoring compares the Feature authoring commands with the pinned
 // upstream CLI. The golden files under testdata/golden hold upstream's normalized
-// results. By default the tests run dcb against them and need neither Node nor
+// results. By default the tests run dcbuild against them and need neither Node nor
 // Docker. With -upstream they run the upstream CLI instead, and -update writes
 // its results. Registries are in-process servers on localhost.
 // relationships:
@@ -36,7 +36,7 @@ import (
 )
 
 var (
-	upstream = flag.Bool("upstream", false, "run the upstream CLI through npx instead of dcb")
+	upstream = flag.Bool("upstream", false, "run the upstream CLI through npx instead of dcbuild")
 	update   = flag.Bool("update", false, "with -upstream, write the golden files")
 )
 

@@ -63,14 +63,14 @@ func StartAuthRegistry(t testing.TB, ctx context.Context, cli *dockerclient.Clie
 		"auth/htpasswd":      []byte(RegistryUsername + ":" + string(hash) + "\n"),
 	})
 
-	name := fmt.Sprintf("dcb-test-auth-registry-%d", time.Now().UnixNano())
+	name := fmt.Sprintf("dcbuild-test-auth-registry-%d", time.Now().UnixNano())
 	resp, err := cli.ContainerCreate(ctx,
 		&container.Config{
 			Image:        RegistryImage,
 			ExposedPorts: nat.PortSet{"5000/tcp": {}},
 			Env: []string{
 				"REGISTRY_AUTH=htpasswd",
-				"REGISTRY_AUTH_HTPASSWD_REALM=dcb-test",
+				"REGISTRY_AUTH_HTPASSWD_REALM=dcbuild-test",
 				"REGISTRY_AUTH_HTPASSWD_PATH=/auth/htpasswd",
 				"REGISTRY_HTTP_TLS_CERTIFICATE=/certs/registry.crt",
 				"REGISTRY_HTTP_TLS_KEY=/certs/registry.key",
@@ -239,7 +239,7 @@ func selfSignedCert(t testing.TB) (certPEM, keyPEM []byte) {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(time.Now().UnixNano()),
-		Subject:               pkix.Name{CommonName: "dcb test registry"},
+		Subject:               pkix.Name{CommonName: "dcbuild test registry"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(24 * time.Hour),
 		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,

@@ -110,19 +110,19 @@ func TestSessionAuth_RegistryTokenOverBuildKitSession(t *testing.T) {
 	}
 
 	// Exercise the SDK's real session transport between the CLI and BuildKit.
-	dcbConn, daemonConn := net.Pipe()
+	dcbuildConn, daemonConn := net.Pipe()
 	workers, sessionCtx := errgroup.WithContext(ctx)
 	workers.Go(func() error {
 		return bkSession.Run(sessionCtx, func(_ context.Context, _ string, metadata map[string][]string) (net.Conn, error) {
 			workers.Go(func() error {
 				return manager.HandleConn(sessionCtx, daemonConn, metadata)
 			})
-			return dcbConn, nil
+			return dcbuildConn, nil
 		})
 	})
 	defer func() {
 		cancel()
-		_ = dcbConn.Close()
+		_ = dcbuildConn.Close()
 		_ = daemonConn.Close()
 		if err := workers.Wait(); err != nil {
 			t.Errorf("BuildKit session: %v", err)

@@ -41,14 +41,14 @@ func TestBuildRegistryAuthIntegration(t *testing.T) {
 	reg := dockertest.StartAuthRegistry(t, ctx, cli)
 	stamp := time.Now().UnixNano()
 
-	base := fmt.Sprintf("%s/dcb-test/auth-base:%d", reg.Addr, stamp)
+	base := fmt.Sprintf("%s/dcbuild-test/auth-base:%d", reg.Addr, stamp)
 	pushPrivate(t, ctx, cli, reg, "busybox:1.36", base)
-	reg.PushArtifact(t, "dcb-test/features/marker", "1", "application/vnd.devcontainers", []byte("{}"),
+	reg.PushArtifact(t, "dcbuild-test/features/marker", "1", "application/vnd.devcontainers", []byte("{}"),
 		"application/vnd.devcontainers.layer.v1+tar",
 		featureLayer(t, `{"id":"marker","version":"1.0.0"}`))
 	ws := t.TempDir()
 	writeFile(t, filepath.Join(ws, ".devcontainer", "devcontainer.json"),
-		`{"image":"`+base+`","features":{"`+reg.Addr+`/dcb-test/features/marker:1":{}}}`)
+		`{"image":"`+base+`","features":{"`+reg.Addr+`/dcbuild-test/features/marker:1":{}}}`)
 	staticDir := reg.StaticAuthConfig(t)
 	var buildIn func(t *testing.T, ws string, auth buildkit.RegistryAuth) (string, error)
 	var buildWith func(t *testing.T, ws string, auth buildkit.RegistryAuth, mutate func(*Options)) (string, error)
@@ -66,7 +66,7 @@ func TestBuildRegistryAuthIntegration(t *testing.T) {
 	}
 	buildWith = func(t *testing.T, ws string, auth buildkit.RegistryAuth, mutate func(*Options)) (log string, err error) {
 		t.Helper()
-		helperDir, helperLog := reg.HelperConfig(t, "dcbmarker")
+		helperDir, helperLog := reg.HelperConfig(t, "dcbuildmarker")
 		t.Setenv("DOCKER_CONFIG", helperDir)
 		tag := fmt.Sprintf("devcontainer-builder/registryauth-it:%d", time.Now().UnixNano())
 		t.Cleanup(func() { dockertest.RemoveImage(t, context.Background(), cli, tag) })
@@ -129,7 +129,7 @@ func TestBuildRegistryAuthIntegration(t *testing.T) {
 		}
 	})
 	t.Run("NewWithoutHelpers refuses a helper host", func(t *testing.T) {
-		helperDir, _ := reg.HelperConfig(t, "dcbmarker")
+		helperDir, _ := reg.HelperConfig(t, "dcbuildmarker")
 		for name, dir := range map[string]string{"with a feature": ws, "base image only": baseOnly} {
 			log, err := buildIn(t, dir, registryauth.NewWithoutHelpers(helperDir))
 			if !errors.Is(err, registryauth.ErrHelpersDisabled) {
@@ -142,7 +142,7 @@ func TestBuildRegistryAuthIntegration(t *testing.T) {
 		}
 	})
 	t.Run("NewWithoutHelpers error stays typed through BuildKit", func(t *testing.T) {
-		helperDir, _ := reg.HelperConfig(t, "dcbmarker")
+		helperDir, _ := reg.HelperConfig(t, "dcbuildmarker")
 		skipRead := func(o *Options) { o.SkipImageMetaResolve = true }
 		log, err := buildWith(t, baseOnly, registryauth.NewWithoutHelpers(helperDir), skipRead)
 		if !errors.Is(err, registryauth.ErrHelpersDisabled) {

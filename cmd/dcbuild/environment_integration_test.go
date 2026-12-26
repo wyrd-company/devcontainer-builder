@@ -32,7 +32,7 @@ const environmentSecret = `sample"secret<7f3c>`
 
 // environmentHook records each lifecycle environment without writing a
 // secret: secret values are stored as digests. It also prints the secret, so
-// that stderr shows whether dcb masks lifecycle output.
+// that stderr shows whether dcbuild masks lifecycle output.
 const environmentHook = `printf '%s|%s|%s|%s|%s\n' "$SAMPLE_REMOTE" "$SAMPLE_SHARED" "$SAMPLE_CONFIG" ` +
 	`"$(printf %s "$SAMPLE_SECRET" | sha256sum | cut -d' ' -f1)" "$(printf %s "$SAMPLE_OVERRIDDEN" | sha256sum | cut -d' ' -f1)" > /tmp/sample-env; ` +
 	`echo "lifecycle-secret=$SAMPLE_SECRET"`
@@ -114,7 +114,7 @@ func newEnvironmentFixture(t *testing.T, bin string, compose bool) *environmentF
 	if err := os.WriteFile(secretsPath, secrets, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	f := &environmentFixture{bin: bin, workspace: workspace, tag: fmt.Sprintf("dcb-test/environment:%d", time.Now().UnixNano()), secrets: secretsPath, outputs: map[string][]byte{}}
+	f := &environmentFixture{bin: bin, workspace: workspace, tag: fmt.Sprintf("dcbuild-test/environment:%d", time.Now().UnixNano()), secrets: secretsPath, outputs: map[string][]byte{}}
 	t.Cleanup(func() {
 		if err := hostRunCommandAllowError(bin, "down", "--workspace-folder", workspace); err != nil {
 			t.Logf("down: %v", err)
@@ -124,7 +124,7 @@ func newEnvironmentFixture(t *testing.T, bin string, compose bool) *environmentF
 	return f
 }
 
-// run invokes dcb, requires success, and keeps stdout and stderr for the scan.
+// run invokes dcbuild, requires success, and keeps stdout and stderr for the scan.
 func (f *environmentFixture) run(t *testing.T, name string, args ...string) (map[string]any, string) {
 	t.Helper()
 	cmd := exec.Command(f.bin, args...)
@@ -204,7 +204,7 @@ func TestEnvironmentOptions(t *testing.T) {
 }
 
 // assertConfigurationWithoutSecret checks the configuration snapshots of a
-// result. dcb masks every result string that equals a secret, so the mask
+// result. dcbuild masks every result string that equals a secret, so the mask
 // must be absent too: a masked value would mean the secret reached them.
 func assertConfigurationWithoutSecret(t *testing.T, result map[string]any) {
 	t.Helper()

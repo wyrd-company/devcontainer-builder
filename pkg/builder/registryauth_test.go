@@ -163,13 +163,13 @@ fi
 printf 'credentials not found in native keychain'
 exit 1
 `
-	writeFile(t, filepath.Join(bin, "docker-credential-dcbmarker"), script)
-	if err := os.Chmod(filepath.Join(bin, "docker-credential-dcbmarker"), 0o755); err != nil {
+	writeFile(t, filepath.Join(bin, "docker-credential-dcbuildmarker"), script)
+	if err := os.Chmod(filepath.Join(bin, "docker-credential-dcbuildmarker"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	dir := t.TempDir()
-	writeFile(t, filepath.Join(dir, "config.json"), `{"credsStore":"dcbmarker"}`)
+	writeFile(t, filepath.Join(dir, "config.json"), `{"credsStore":"dcbuildmarker"}`)
 	t.Setenv("DOCKER_CONFIG", dir)
 	t.Setenv("DOCKER_AUTH_CONFIG", "")
 	return log

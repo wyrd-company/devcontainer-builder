@@ -5,7 +5,7 @@
   "options": {
     "marker": {
       "type": "string",
-      "default": "/usr/local/share/dcb-smoke-feature"
+      "default": "/usr/local/share/dcbuild-smoke-feature"
     }
   }
 }

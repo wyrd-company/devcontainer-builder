@@ -34,7 +34,7 @@ func TestDockerRootEntrypointWithRemoteUser(t *testing.T) {
 				if err := json.Unmarshal(body, &config); err != nil {
 					t.Fatal(err)
 				}
-				tag := fmt.Sprintf("dcb-test/image-user:%d", time.Now().UnixNano())
+				tag := fmt.Sprintf("dcbuild-test/image-user:%d", time.Now().UnixNano())
 				baseTag := tag + "-base"
 				t.Cleanup(func() {
 					_ = hostRunCommandAllowError(bin, "down", "--workspace-folder", workspace)
@@ -82,7 +82,7 @@ func TestDockerRootEntrypointWithRemoteUser(t *testing.T) {
 						}
 					}
 					buildArgs := []string{"build", "-t", tag, "-f", dfPath}
-					if syntax := os.Getenv("DCB_TEST_DOCKERFILE_SYNTAX"); syntax != "" {
+					if syntax := os.Getenv("DCBUILD_TEST_DOCKERFILE_SYNTAX"); syntax != "" {
 						buildArgs = append(buildArgs, "--build-arg", "BUILDKIT_SYNTAX="+syntax)
 					}
 					runDocker(t, append(buildArgs, filepath.Join(workDir, "context"))...)

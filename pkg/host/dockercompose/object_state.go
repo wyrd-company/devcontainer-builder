@@ -24,7 +24,7 @@ const labelObjectRoot = "devcontainer.compose.objects"
 func (h *Host) allocateObjects(ctx context.Context, project, workspace string) (string, error) {
 	parent := h.opts.UserDataFolder
 	if parent == "" {
-		parent = filepath.Join(os.TempDir(), "dcb-compose")
+		parent = filepath.Join(os.TempDir(), "dcbuild-compose")
 	}
 	root, err := datafolder.NewStaging(parent, "objects-")
 	if err != nil {
@@ -44,13 +44,13 @@ func (h *Host) allocateObjects(ctx context.Context, project, workspace string) (
 // unless the daemon returned the exact ownership we requested.
 func (h *Host) publishObjectOwnership(ctx context.Context, root, project, workspace string) error {
 	record, err := h.client.VolumeCreate(ctx, volume.CreateOptions{
-		Name:   "dcb-" + filepath.Base(root),
+		Name:   "dcbuild-" + filepath.Base(root),
 		Labels: map[string]string{labelObjectRoot: root, LabelLocalFolder: workspace, LabelProject: project},
 	})
 	if err != nil {
 		return errorf("record materialized object ownership: %w", err)
 	}
-	if record.Name != "dcb-"+filepath.Base(root) || record.Labels[labelObjectRoot] != root || record.Labels[LabelLocalFolder] != workspace || record.Labels[LabelProject] != project {
+	if record.Name != "dcbuild-"+filepath.Base(root) || record.Labels[labelObjectRoot] != root || record.Labels[LabelLocalFolder] != workspace || record.Labels[LabelProject] != project {
 		return errorf("materialized object ownership collision")
 	}
 	return nil
@@ -70,7 +70,7 @@ func (h *Host) removeObjectRecords(ctx context.Context, records []*volume.Volume
 	for _, record := range records {
 		root := record.Labels[labelObjectRoot]
 		// Only allocator-shaped, absolute private roots are deletion targets.
-		if !filepath.IsAbs(root) || filepath.Clean(root) != root || !strings.HasPrefix(filepath.Base(root), "objects-") || record.Name != "dcb-"+filepath.Base(root) {
+		if !filepath.IsAbs(root) || filepath.Clean(root) != root || !strings.HasPrefix(filepath.Base(root), "objects-") || record.Name != "dcbuild-"+filepath.Base(root) {
 			return errorf("invalid materialized object ownership record")
 		}
 		if err := os.RemoveAll(root); err != nil {

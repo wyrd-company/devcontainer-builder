@@ -52,31 +52,31 @@ type DevContainer struct {
 	Features OrderedMap `json:"features,omitempty"`
 	// OverrideFeature prioritizes specific Feature identifiers ahead of the default dependency installation order.
 	OverrideFeature []string `json:"overrideFeatureInstallOrder,omitempty"`
-	// RemoteUser selects the container user for lifecycle commands and dcb exec (defaults to the container user).
+	// RemoteUser selects the container user for lifecycle commands and dcbuild exec (defaults to the container user).
 	RemoteUser string `json:"remoteUser,omitempty"`
 	// ContainerUser selects the container user for PID 1 and Feature entrypoints (defaults to Compose user, image USER, or root).
 	ContainerUser string `json:"containerUser,omitempty"`
-	// UpdateRemoteEnv sets environment variables for lifecycle commands and dcb exec (values must be strings or null).
+	// UpdateRemoteEnv sets environment variables for lifecycle commands and dcbuild exec (values must be strings or null).
 	UpdateRemoteEnv map[string]any `json:"remoteEnv,omitempty"`
 	// ContainerEnv sets environment variables on the container itself (values must be strings).
 	ContainerEnv map[string]any `json:"containerEnv,omitempty"`
-	// WorkspaceFolder sets the working directory inside the container for lifecycle commands and dcb exec (defaults to /workspaces/<name> in single-container mode or / in Compose mode).
+	// WorkspaceFolder sets the working directory inside the container for lifecycle commands and dcbuild exec (defaults to /workspaces/<name> in single-container mode or / in Compose mode).
 	WorkspaceFolder string `json:"workspaceFolder,omitempty"`
 	// WorkspaceMount overrides the default workspace bind mount in single-container mode; an explicitly empty string disables the default mount.
 	WorkspaceMount string `json:"workspaceMount,omitempty"`
 	// Mounts adds extra bind, volume, or tmpfs mounts as Docker CSV strings or upstream mount objects with type, source, and target.
 	Mounts []any `json:"mounts,omitempty"`
-	// ForwardPorts lists ports intended for editor port forwarding (not published by dcb, matching upstream).
+	// ForwardPorts lists ports intended for editor port forwarding (not published by dcbuild, matching upstream).
 	ForwardPorts []any `json:"forwardPorts,omitempty"`
 	// AppPort publishes ports from the container; numeric values bind to 127.0.0.1 and strings use Docker publish syntax.
 	AppPort any `json:"appPort,omitempty"`
-	// UpdateRemoteUserUID controls whether dcb up remaps a non-root remoteUser's UID and GID to match the local host user.
+	// UpdateRemoteUserUID controls whether dcbuild up remaps a non-root remoteUser's UID and GID to match the local host user.
 	UpdateRemoteUserUID *bool `json:"updateRemoteUserUID,omitempty"`
-	// Initialize runs on the host in the local workspace folder on every dcb up before image build or container startup.
+	// Initialize runs on the host in the local workspace folder on every dcbuild up before image build or container startup.
 	Initialize Command `json:"initializeCommand,omitempty"`
 	// OnCreate runs in the container once on initial container creation.
 	OnCreate Command `json:"onCreateCommand,omitempty"`
-	// UpdateContent runs in the container after onCreateCommand and reruns under dcb up --prebuild.
+	// UpdateContent runs in the container after onCreateCommand and reruns under dcbuild up --prebuild.
 	UpdateContent Command `json:"updateContentCommand,omitempty"`
 	// PostCreate runs in the container once after updateContentCommand and before dotfiles installation.
 	PostCreate Command `json:"postCreateCommand,omitempty"`
@@ -92,7 +92,7 @@ type DevContainer struct {
 	CapAdd []string `json:"capAdd,omitempty"`
 	// SecurityOpt sets container security options such as seccomp or apparmor profiles.
 	SecurityOpt []string `json:"securityOpt,omitempty"`
-	// RunArgs passes Docker run flags that dcb translates to Docker Engine API or Kubernetes Pod settings.
+	// RunArgs passes Docker run flags that dcbuild translates to Docker Engine API or Kubernetes Pod settings.
 	RunArgs []string `json:"runArgs,omitempty"`
 	// Customizations stores tool-specific metadata preserved in devcontainer.metadata and merged configuration results.
 	Customizations map[string]any `json:"customizations,omitempty"`

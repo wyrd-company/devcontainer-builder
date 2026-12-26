@@ -16,7 +16,7 @@ For a runnable walkthrough, see [Go library tutorial](go-library-tutorial.md). F
 | --- | --- |
 | [`pkg/builder`](#pkgbuilder) | Package builder is the top-level orchestrator. |
 | [`pkg/buildkit`](#pkgbuildkit) | Package buildkit drives image builds via direct integration with the BuildKit Go client. |
-| [`pkg/cli`](#pkgcli) | Package cli composes the devcontainer libraries into the dcb command surface. |
+| [`pkg/cli`](#pkgcli) | Package cli composes the devcontainer libraries into the dcbuild command surface. |
 | [`pkg/dockerfile`](#pkgdockerfile) | Package dockerfile generates a Dockerfile that wraps a devcontainer base image (or upstream Dockerfile) with feature install scripts and a pre-staged VS Code server. |
 | [`pkg/features`](#pkgfeatures) | Package features resolves and stages devcontainer features so they can be copied into a build context and executed during image build. |
 | [`pkg/host/docker`](#pkghostdocker) | Package docker brings a devcontainer up against a Docker Engine by talking to the engine API directly — no `docker` CLI shell-out, so the package is safely embeddable in services and operators. |
@@ -198,7 +198,7 @@ Package buildkit drives image builds via direct integration with the BuildKit Go
 
 Import path: `github.com/wyrd-company/devcontainer-builder/pkg/cli`
 
-Package cli composes the devcontainer libraries into the dcb command surface. Run normally writes one JSON result line; outdated emits its version report. Help is plain text on stdout. Exec passes child streams through unchanged. Diagnostics and other build/lifecycle output use stderr.
+Package cli composes the devcontainer libraries into the dcbuild command surface. Run normally writes one JSON result line; outdated emits its version report. Help is plain text on stdout. Exec passes child streams through unchanged. Diagnostics and other build/lifecycle output use stderr.
 
 | Kind | Signature | Summary |
 | --- | --- | --- |
@@ -326,7 +326,7 @@ Package features resolves and stages devcontainer features so they can be copied
 | field | `Option.Type string` | Type is the expected option value type (such as "string" or "boolean"). (json `type`) |
 | field | `Option.Default any` | Default is the fallback option value used when none is configured. (json `default`) |
 | field | `Option.Description string` | Description explains the purpose of the option. (json `description`) |
-| field | `Option.Enum []string` | Enum lists the allowed string values declared by the Feature metadata (not enforced by dcb). (json `enum`) |
+| field | `Option.Enum []string` | Enum lists the allowed string values declared by the Feature metadata (not enforced by dcbuild). (json `enum`) |
 | field | `Option.Proposals []string` | Proposals suggests recommended values for the option without restricting input. (json `proposals`) |
 | struct | `type PackageOptions struct` | PackageOptions selects local Feature sources and the packaging destination. Empty Target and OutputDir mean the current folder and ./output, respectively. |
 | field | `PackageOptions.Target string` | Target is the feature or collection directory to package (defaults to "."). |
@@ -1183,19 +1183,19 @@ Package spec contains types and parsers for the devcontainer specification as do
 | field | `DevContainer.OverrideCommand *bool` | OverrideCommand overrides the image or service command with a keepalive loop (defaults to true in single-container mode and false in Compose mode). (json `overrideCommand`) |
 | field | `DevContainer.Features OrderedMap` | Features maps OCI references or local paths to Dev Container Feature option objects, installed as separate cached build steps. (json `features`) |
 | field | `DevContainer.OverrideFeature []string` | OverrideFeature prioritizes specific Feature identifiers ahead of the default dependency installation order. (json `overrideFeatureInstallOrder`) |
-| field | `DevContainer.RemoteUser string` | RemoteUser selects the container user for lifecycle commands and dcb exec (defaults to the container user). (json `remoteUser`) |
+| field | `DevContainer.RemoteUser string` | RemoteUser selects the container user for lifecycle commands and dcbuild exec (defaults to the container user). (json `remoteUser`) |
 | field | `DevContainer.ContainerUser string` | ContainerUser selects the container user for PID 1 and Feature entrypoints (defaults to Compose user, image USER, or root). (json `containerUser`) |
-| field | `DevContainer.UpdateRemoteEnv map[string]any` | UpdateRemoteEnv sets environment variables for lifecycle commands and dcb exec (values must be strings or null). (json `remoteEnv`) |
+| field | `DevContainer.UpdateRemoteEnv map[string]any` | UpdateRemoteEnv sets environment variables for lifecycle commands and dcbuild exec (values must be strings or null). (json `remoteEnv`) |
 | field | `DevContainer.ContainerEnv map[string]any` | ContainerEnv sets environment variables on the container itself (values must be strings). (json `containerEnv`) |
-| field | `DevContainer.WorkspaceFolder string` | WorkspaceFolder sets the working directory inside the container for lifecycle commands and dcb exec (defaults to /workspaces/`<name>` in single-container mode or / in Compose mode). (json `workspaceFolder`) |
+| field | `DevContainer.WorkspaceFolder string` | WorkspaceFolder sets the working directory inside the container for lifecycle commands and dcbuild exec (defaults to /workspaces/`<name>` in single-container mode or / in Compose mode). (json `workspaceFolder`) |
 | field | `DevContainer.WorkspaceMount string` | WorkspaceMount overrides the default workspace bind mount in single-container mode; an explicitly empty string disables the default mount. (json `workspaceMount`) |
 | field | `DevContainer.Mounts []any` | Mounts adds extra bind, volume, or tmpfs mounts as Docker CSV strings or upstream mount objects with type, source, and target. (json `mounts`) |
-| field | `DevContainer.ForwardPorts []any` | ForwardPorts lists ports intended for editor port forwarding (not published by dcb, matching upstream). (json `forwardPorts`) |
+| field | `DevContainer.ForwardPorts []any` | ForwardPorts lists ports intended for editor port forwarding (not published by dcbuild, matching upstream). (json `forwardPorts`) |
 | field | `DevContainer.AppPort any` | AppPort publishes ports from the container; numeric values bind to 127.0.0.1 and strings use Docker publish syntax. (json `appPort`) |
-| field | `DevContainer.UpdateRemoteUserUID *bool` | UpdateRemoteUserUID controls whether dcb up remaps a non-root remoteUser's UID and GID to match the local host user. (json `updateRemoteUserUID`) |
-| field | `DevContainer.Initialize Command` | Initialize runs on the host in the local workspace folder on every dcb up before image build or container startup. (json `initializeCommand`) |
+| field | `DevContainer.UpdateRemoteUserUID *bool` | UpdateRemoteUserUID controls whether dcbuild up remaps a non-root remoteUser's UID and GID to match the local host user. (json `updateRemoteUserUID`) |
+| field | `DevContainer.Initialize Command` | Initialize runs on the host in the local workspace folder on every dcbuild up before image build or container startup. (json `initializeCommand`) |
 | field | `DevContainer.OnCreate Command` | OnCreate runs in the container once on initial container creation. (json `onCreateCommand`) |
-| field | `DevContainer.UpdateContent Command` | UpdateContent runs in the container after onCreateCommand and reruns under dcb up --prebuild. (json `updateContentCommand`) |
+| field | `DevContainer.UpdateContent Command` | UpdateContent runs in the container after onCreateCommand and reruns under dcbuild up --prebuild. (json `updateContentCommand`) |
 | field | `DevContainer.PostCreate Command` | PostCreate runs in the container once after updateContentCommand and before dotfiles installation. (json `postCreateCommand`) |
 | field | `DevContainer.PostStart Command` | PostStart runs in the container after each container start, including the first. (json `postStartCommand`) |
 | field | `DevContainer.PostAttach Command` | PostAttach runs in the container on each attach unless --skip-post-attach is set. (json `postAttachCommand`) |
@@ -1203,7 +1203,7 @@ Package spec contains types and parsers for the devcontainer specification as do
 | field | `DevContainer.Privileged *bool` | Privileged starts the container in privileged mode when true. (json `privileged`) |
 | field | `DevContainer.CapAdd []string` | CapAdd adds Linux kernel capabilities to the container. (json `capAdd`) |
 | field | `DevContainer.SecurityOpt []string` | SecurityOpt sets container security options such as seccomp or apparmor profiles. (json `securityOpt`) |
-| field | `DevContainer.RunArgs []string` | RunArgs passes Docker run flags that dcb translates to Docker Engine API or Kubernetes Pod settings. (json `runArgs`) |
+| field | `DevContainer.RunArgs []string` | RunArgs passes Docker run flags that dcbuild translates to Docker Engine API or Kubernetes Pod settings. (json `runArgs`) |
 | field | `DevContainer.Customizations map[string]any` | Customizations stores tool-specific metadata preserved in devcontainer.metadata and merged configuration results. (json `customizations`) |
 | field | `DevContainer.Path string` | Path is the on-disk location the spec was loaded from. Not part of the JSON document itself. |
 | field | `DevContainer.Raw json.RawMessage` | Raw retains the original (jsonc-stripped) bytes for round-trip needs. |

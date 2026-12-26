@@ -1,8 +1,8 @@
 //go:build docker_integration
 
-// Package buildcontext runs dcb build and dcb up on Dockerfile configurations
+// Package buildcontext runs dcbuild build and dcbuild up on Dockerfile configurations
 // that copy from their build context. It is a separate package so that its
-// Docker work has its own test budget beside cmd/dcb.
+// Docker work has its own test budget beside cmd/dcbuild.
 package buildcontext
 
 import (
@@ -48,7 +48,7 @@ func writeBuildContextWorkspace(t *testing.T, layout buildContextLayout, dockerf
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(workspace) })
-	if syntax := os.Getenv("DCB_TEST_DOCKERFILE_SYNTAX"); syntax != "" {
+	if syntax := os.Getenv("DCBUILD_TEST_DOCKERFILE_SYNTAX"); syntax != "" {
 		dockerfile = "# syntax=" + syntax + "\n" + dockerfile
 	}
 	config := map[string]any{"build": map[string]any{"dockerfile": "Dockerfile", "context": layout.context}}
@@ -84,7 +84,7 @@ func mustJSON(t *testing.T, v any) string {
 }
 
 // TestDockerBuildContextIntegration builds a Dockerfile that copies its whole
-// context through dcb build, for each context placement. The kept file must
+// context through dcbuild build, for each context placement. The kept file must
 // come from the configured context and the ignored file must be absent.
 func TestDockerBuildContextIntegration(t *testing.T) {
 	bin := prepare(t)
@@ -93,7 +93,7 @@ func TestDockerBuildContextIntegration(t *testing.T) {
 		t.Run(layout.name, func(t *testing.T) {
 			workspace := writeBuildContextWorkspace(t, layout, "FROM scratch\nCOPY . /context/\n", nil)
 			out := t.TempDir()
-			runDCB(t, bin, "build", "--workspace-folder", workspace, "--skip-features", "--output", out, "--progress", "plain")
+			runDCBUILD(t, bin, "build", "--workspace-folder", workspace, "--skip-features", "--output", out, "--progress", "plain")
 			assertContextCopy(t, out, layout)
 		})
 	}
@@ -117,7 +117,7 @@ func TestDockerBuildContextIntegration(t *testing.T) {
 			}
 		}
 		out := t.TempDir()
-		runDCB(t, bin, "build", "--workspace-folder", workspace, "--output", out, "--progress", "plain")
+		runDCBUILD(t, bin, "build", "--workspace-folder", workspace, "--output", out, "--progress", "plain")
 		assertContextCopy(t, out, layout)
 		if got, err := os.ReadFile(filepath.Join(out, "usr", "local", "share", "feature-marker")); err != nil || string(got) != "feature-marker\n" {
 			t.Fatalf("feature marker = %q, %v; want feature-marker", got, err)
@@ -137,14 +137,14 @@ func assertContextCopy(t *testing.T, root string, layout buildContextLayout) {
 }
 
 // TestDockerUpBuildContextIntegration covers the same context placements
-// through dcb up, reading the copied files inside the running container.
+// through dcbuild up, reading the copied files inside the running container.
 func TestDockerUpBuildContextIntegration(t *testing.T) {
 	bin := prepare(t)
 
 	for _, layout := range buildContextLayouts {
 		t.Run(layout.name, func(t *testing.T) {
 			workspace := writeBuildContextWorkspace(t, layout, "FROM alpine:3.20\nCOPY . /context/\n", nil)
-			tag := fmt.Sprintf("dcb-test/build-context-%s:%d", layout.name, time.Now().UnixNano())
+			tag := fmt.Sprintf("dcbuild-test/build-context-%s:%d", layout.name, time.Now().UnixNano())
 			t.Cleanup(func() {
 				if out, err := exec.Command(bin, "down", "--workspace-folder", workspace).CombinedOutput(); err != nil {
 					t.Logf("down: %v\n%s", err, out)
@@ -153,8 +153,8 @@ func TestDockerUpBuildContextIntegration(t *testing.T) {
 					t.Logf("remove image %s: %v\n%s", tag, err, out)
 				}
 			})
-			runDCB(t, bin, "up", "--workspace-folder", workspace, "--image-name", tag, "--update-remote-user-uid-default", "never")
-			out := runDCB(t, bin, "exec", "--workspace-folder", workspace, "--", "sh", "-c",
+			runDCBUILD(t, bin, "up", "--workspace-folder", workspace, "--image-name", tag, "--update-remote-user-uid-default", "never")
+			out := runDCBUILD(t, bin, "exec", "--workspace-folder", workspace, "--", "sh", "-c",
 				"cat /context/kept.txt; if test -e /context/ignored.txt; then echo ignored-present; else echo ignored-absent; fi")
 			if got, want := strings.TrimSpace(string(out)), "kept-"+layout.name+"\nignored-absent"; got != want {
 				t.Fatalf("container context files = %q, want %q", got, want)
@@ -172,7 +172,7 @@ func repoRoot(t *testing.T) string {
 	return root
 }
 
-// prepare checks Docker, makes the base image available and builds dcb.
+// prepare checks Docker, makes the base image available and builds dcbuild.
 func prepare(t *testing.T) string {
 	t.Helper()
 	if testing.Short() {
@@ -189,31 +189,31 @@ func prepare(t *testing.T) string {
 			t.Fatalf("pull alpine:3.20: %v\n%s", err, out)
 		}
 	}
-	bin := filepath.Join(t.TempDir(), "dcb")
-	cmd := exec.Command("go", "build", "-o", bin, "./cmd/dcb")
+	bin := filepath.Join(t.TempDir(), "dcbuild")
+	cmd := exec.Command("go", "build", "-o", bin, "./cmd/dcbuild")
 	cmd.Dir = repoRoot(t)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("build dcb: %v\n%s", err, out)
+		t.Fatalf("build dcbuild: %v\n%s", err, out)
 	}
 	return bin
 }
 
-// runDCB runs dcb and returns its stdout. Except for exec, stdout must be
+// runDCBUILD runs dcbuild and returns its stdout. Except for exec, stdout must be
 // one JSON success result.
-func runDCB(t *testing.T, bin string, args ...string) []byte {
+func runDCBUILD(t *testing.T, bin string, args ...string) []byte {
 	t.Helper()
 	cmd := exec.Command(bin, args...)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
-	t.Logf("dcb %s\n%s", strings.Join(args, " "), out)
+	t.Logf("dcbuild %s\n%s", strings.Join(args, " "), out)
 	if err != nil {
-		t.Fatalf("dcb %s: %v\nstdout: %s\nstderr: %s", args[0], err, out, stderr.String())
+		t.Fatalf("dcbuild %s: %v\nstdout: %s\nstderr: %s", args[0], err, out, stderr.String())
 	}
 	if args[0] != "exec" {
 		var result map[string]any
 		if json.Unmarshal(out, &result) != nil || result["outcome"] != "success" || bytes.Count(out, []byte("\n")) != 1 {
-			t.Fatalf("dcb %s result: %s\nstderr: %s", args[0], out, stderr.String())
+			t.Fatalf("dcbuild %s result: %s\nstderr: %s", args[0], out, stderr.String())
 		}
 	}
 	return out

@@ -63,7 +63,7 @@ func TestMetadataPrebuiltIntegration(t *testing.T) {
 				}
 			}
 			if mode == "generated-dockerfile" {
-				baseTag := fmt.Sprintf("dcb-metadata-base:%d", time.Now().UnixNano())
+				baseTag := fmt.Sprintf("dcbuild-metadata-base:%d", time.Now().UnixNano())
 				t.Cleanup(func() { _, _ = cli.ImageRemove(context.Background(), baseTag, imagetypes.RemoveOptions{Force: true}) })
 				baseDir := t.TempDir()
 				label, err := metadata.DockerfileLabel([]metadata.Entry{{ID: "base", PostCreate: spec.Command{Shell: "printf 'base\\n' >> /tmp/sample-hooks"}}})
@@ -86,7 +86,7 @@ func TestMetadataPrebuiltIntegration(t *testing.T) {
 			if err := os.WriteFile(specPath, raw, 0644); err != nil {
 				t.Fatal(err)
 			}
-			tag := fmt.Sprintf("dcb-metadata-test-%s:%d", mode, time.Now().UnixNano())
+			tag := fmt.Sprintf("dcbuild-metadata-test-%s:%d", mode, time.Now().UnixNano())
 			t.Cleanup(func() {
 				if _, err := cli.ImageRemove(context.Background(), tag, imagetypes.RemoveOptions{Force: true}); err != nil {
 					t.Logf("remove image: %v", err)

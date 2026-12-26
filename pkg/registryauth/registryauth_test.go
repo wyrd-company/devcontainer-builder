@@ -189,8 +189,8 @@ func TestFromEnvironment_ReadsDockerConfigPerStore(t *testing.T) {
 }
 
 func TestCredentials_CredsStoreHelper(t *testing.T) {
-	log := fakeHelper(t, "dcbtest", "registry.example.test", `{"ServerURL":"registry.example.test","Username":"testuser","Secret":"testpassword"}`)
-	dir := writeConfig(t, `{"credsStore":"dcbtest"}`)
+	log := fakeHelper(t, "dcbuildtest", "registry.example.test", `{"ServerURL":"registry.example.test","Username":"testuser","Secret":"testpassword"}`)
+	dir := writeConfig(t, `{"credsStore":"dcbuildtest"}`)
 	got, err := New(dir).Credentials("registry.example.test")
 	if err != nil {
 		t.Fatal(err)
@@ -204,8 +204,8 @@ func TestCredentials_CredsStoreHelper(t *testing.T) {
 }
 
 func TestCredentials_HelperTokenUsernameIsIdentityToken(t *testing.T) {
-	fakeHelper(t, "dcbtest", "registry.example.test", `{"ServerURL":"registry.example.test","Username":"<token>","Secret":"test-refresh-token"}`)
-	dir := writeConfig(t, `{"credsStore":"dcbtest"}`)
+	fakeHelper(t, "dcbuildtest", "registry.example.test", `{"ServerURL":"registry.example.test","Username":"<token>","Secret":"test-refresh-token"}`)
+	dir := writeConfig(t, `{"credsStore":"dcbuildtest"}`)
 	got, err := New(dir).Credentials("registry.example.test")
 	if err != nil {
 		t.Fatal(err)
@@ -216,8 +216,8 @@ func TestCredentials_HelperTokenUsernameIsIdentityToken(t *testing.T) {
 }
 
 func TestCredentials_CredHelpersTakePrecedence(t *testing.T) {
-	fakeHelper(t, "dcbtest", "registry.example.test", `{"ServerURL":"registry.example.test","Username":"helperuser","Secret":"helperpassword"}`)
-	dir := writeConfig(t, `{"credsStore":"absent","credHelpers":{"registry.example.test":"dcbtest"},"auths":{"registry.example.test":{"auth":"`+basicAuth("fileuser", "filepassword")+`"}}}`)
+	fakeHelper(t, "dcbuildtest", "registry.example.test", `{"ServerURL":"registry.example.test","Username":"helperuser","Secret":"helperpassword"}`)
+	dir := writeConfig(t, `{"credsStore":"absent","credHelpers":{"registry.example.test":"dcbuildtest"},"auths":{"registry.example.test":{"auth":"`+basicAuth("fileuser", "filepassword")+`"}}}`)
 	got, err := New(dir).Credentials("registry.example.test")
 	if err != nil {
 		t.Fatal(err)
@@ -228,8 +228,8 @@ func TestCredentials_CredHelpersTakePrecedence(t *testing.T) {
 }
 
 func TestCredentials_HelperNotFoundIsAnonymous(t *testing.T) {
-	fakeHelper(t, "dcbtest", "registry.example.test", `{}`)
-	dir := writeConfig(t, `{"credsStore":"dcbtest"}`)
+	fakeHelper(t, "dcbuildtest", "registry.example.test", `{}`)
+	dir := writeConfig(t, `{"credsStore":"dcbuildtest"}`)
 	got, err := New(dir).Credentials("other.example.test")
 	if err != nil || !got.Anonymous() {
 		t.Fatalf("Credentials = %+v, %v; want anonymous", got, err)
@@ -237,8 +237,8 @@ func TestCredentials_HelperNotFoundIsAnonymous(t *testing.T) {
 }
 
 func TestCredentials_CachesHelperAnswers(t *testing.T) {
-	log := fakeHelper(t, "dcbtest", "registry.example.test", `{"ServerURL":"registry.example.test","Username":"testuser","Secret":"testpassword"}`)
-	s := New(writeConfig(t, `{"credsStore":"dcbtest"}`))
+	log := fakeHelper(t, "dcbuildtest", "registry.example.test", `{"ServerURL":"registry.example.test","Username":"testuser","Secret":"testpassword"}`)
+	s := New(writeConfig(t, `{"credsStore":"dcbuildtest"}`))
 	for i := 0; i < 3; i++ {
 		if _, err := s.Credentials("registry.example.test"); err != nil {
 			t.Fatal(err)
@@ -255,11 +255,11 @@ func TestCredentials_HelperErrorsOmitHelperOutput(t *testing.T) {
 	}
 	bin := t.TempDir()
 	script := "#!/bin/sh\nprintf 'leaked-test-secret'\nexit 3\n"
-	if err := os.WriteFile(filepath.Join(bin, "docker-credential-dcbfail"), []byte(script), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(bin, "docker-credential-dcbuildfail"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
-	dir := writeConfig(t, `{"credsStore":"dcbfail"}`)
+	dir := writeConfig(t, `{"credsStore":"dcbuildfail"}`)
 	_, err := New(dir).Credentials("registry.example.test")
 	if err == nil {
 		t.Fatal("Credentials with a failing helper succeeded")
@@ -267,16 +267,16 @@ func TestCredentials_HelperErrorsOmitHelperOutput(t *testing.T) {
 	if strings.Contains(err.Error(), "leaked-test-secret") {
 		t.Fatalf("error carries helper output: %v", err)
 	}
-	if !strings.Contains(err.Error(), "docker-credential-dcbfail") || !strings.Contains(err.Error(), "exit status 3") {
+	if !strings.Contains(err.Error(), "docker-credential-dcbuildfail") || !strings.Contains(err.Error(), "exit status 3") {
 		t.Fatalf("error = %v, want the helper name and its exit status", err)
 	}
 }
 
 func TestCredentials_MissingHelperFails(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
-	dir := writeConfig(t, `{"credsStore":"dcbabsent"}`)
+	dir := writeConfig(t, `{"credsStore":"dcbuildabsent"}`)
 	_, err := New(dir).Credentials("registry.example.test")
-	if err == nil || !strings.Contains(err.Error(), "docker-credential-dcbabsent") {
+	if err == nil || !strings.Contains(err.Error(), "docker-credential-dcbuildabsent") {
 		t.Fatalf("Credentials with a missing helper: err = %v, want a helper error", err)
 	}
 }

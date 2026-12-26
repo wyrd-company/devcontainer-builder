@@ -13,7 +13,7 @@ while IFS=$'\t' read -r shard pattern; do
   fi
   found=true
   echo "CLI Docker shard: $shard"
-  go test -timeout "$integration_test_timeout" -v -tags docker_integration ./cmd/dcb -run "$pattern" -count=1
+  go test -timeout "$integration_test_timeout" -v -tags docker_integration ./cmd/dcbuild -run "$pattern" -count=1
 done < "$script_dir/cli-integration-shards.tsv"
 if [[ "$found" != true ]]; then
   echo "Unknown CLI Docker shard: $selection" >&2

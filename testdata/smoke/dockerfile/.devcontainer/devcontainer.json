@@ -6,6 +6,6 @@
   },
   "workspaceFolder": "/workspaces/smoke-dockerfile",
   "containerEnv": {
-    "DCB_SMOKE": "dockerfile"
+    "DCBUILD_SMOKE": "dockerfile"
   }
 }

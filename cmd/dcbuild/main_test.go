@@ -16,7 +16,7 @@ func TestCLI_Version(t *testing.T) {
 		t.Fatalf("go run . version: %v\n%s", err, out)
 	}
 	if !strings.Contains(string(out), `"version":"dev"`) {
-		t.Fatalf("version output = %q, want dcb version", out)
+		t.Fatalf("version output = %q, want dcbuild version", out)
 	}
 }
 
@@ -33,7 +33,7 @@ func TestCLI_GenerateSmokeFixtures(t *testing.T) {
 			fixture: "image",
 			wantDocker: []string{
 				"FROM alpine:3.20",
-				"ENV DCB_SMOKE=image",
+				"ENV DCBUILD_SMOKE=image",
 			},
 		},
 		{
@@ -41,7 +41,7 @@ func TestCLI_GenerateSmokeFixtures(t *testing.T) {
 			fixture: "dockerfile",
 			wantDocker: []string{
 				"FROM <unresolved-base-build-required>",
-				"ENV DCB_SMOKE=dockerfile",
+				"ENV DCBUILD_SMOKE=dockerfile",
 			},
 		},
 		{
@@ -51,7 +51,7 @@ func TestCLI_GenerateSmokeFixtures(t *testing.T) {
 				"FROM alpine:3.20",
 				"COPY --chown=root:root _features/",
 				" /tmp/dev-container-features/",
-				`MARKER="/usr/local/share/dcb-smoke-feature"`,
+				`MARKER="/usr/local/share/dcbuild-smoke-feature"`,
 				"./devcontainer-features-install.sh",
 			},
 			wantContext: []string{"_features/*/devcontainer-feature.json", "_features/*/install.sh"},
@@ -71,7 +71,7 @@ func TestCLI_GenerateSmokeFixtures(t *testing.T) {
 				args = append(args, "--skip-features")
 			}
 			cmd := exec.Command("go", args...)
-			cmd.Dir = filepath.Join(root, "cmd", "dcb")
+			cmd.Dir = filepath.Join(root, "cmd", "dcbuild")
 			out, err := cmd.CombinedOutput()
 			if err != nil {
 				t.Fatalf("go %s: %v\n%s", strings.Join(args, " "), err, out)

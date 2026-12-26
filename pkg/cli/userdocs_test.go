@@ -22,7 +22,7 @@ func repoRootDir(t *testing.T) string {
 
 func TestUserDocsGeneratedReference(t *testing.T) {
 	a := &application{stdin: strings.NewReader(""), stdout: io.Discard, stderr: io.Discard}
-	bless := os.Getenv("DCB_BLESS") != ""
+	bless := os.Getenv("DCBUILD_BLESS") != ""
 	if err := userdocs.CheckGenerated(repoRootDir(t), a.command(), bless); err != nil {
 		t.Fatal(err)
 	}

@@ -23,7 +23,7 @@ func (a *application) resolveFeatures(dc *spec.DevContainer) ([]features.Resolve
 	if dc.Features.Len() == 0 {
 		return nil, func() {}, nil
 	}
-	dir, err := datafolder.NewStaging(a.userDataFolder, "dcb-features-")
+	dir, err := datafolder.NewStaging(a.userDataFolder, "dcbuild-features-")
 	if err != nil {
 		return nil, nil, err
 	}

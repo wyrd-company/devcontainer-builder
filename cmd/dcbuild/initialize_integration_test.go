@@ -35,7 +35,7 @@ func TestInitializeCommandCLI(t *testing.T) {
 				if err := os.WriteFile(filepath.Join(filepath.Dir(config), "Dockerfile"), []byte("FROM alpine:3.20\nCOPY initialized /tmp/initialized\n"), 0600); err != nil {
 					t.Fatal(err)
 				}
-				tag := fmt.Sprintf("dcb-test/initialize:%d", time.Now().UnixNano())
+				tag := fmt.Sprintf("dcbuild-test/initialize:%d", time.Now().UnixNano())
 				args = append(args, "--image-name", tag)
 				t.Cleanup(func() { _, _ = cli.ImageRemove(ctx, tag, imagetypes.RemoveOptions{}) })
 			} else {

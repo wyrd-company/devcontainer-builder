@@ -288,7 +288,7 @@ func parsePairs(flag string, values []string) (map[string]string, error) {
 func defaultImage(workspace string) string {
 	// A workspace hash avoids collisions between equal basenames.
 	id := sha256.Sum256([]byte(workspace))
-	return fmt.Sprintf("dcb-%x:latest", id[:8])
+	return fmt.Sprintf("dcbuild-%x:latest", id[:8])
 }
 
 // readConfigurationSnapshot applies existing-container substitutions before any

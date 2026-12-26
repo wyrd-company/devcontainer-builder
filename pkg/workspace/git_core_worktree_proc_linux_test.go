@@ -23,7 +23,7 @@ import (
 // and "clone" stops a new thread from having its own working folder. "root"
 // runs the process as root of its own user namespace, with the capabilities
 // to mount and to override file permissions.
-const withoutEnv = "DCB_WORKSPACE_TEST_WITHOUT"
+const withoutEnv = "DCBUILD_WORKSPACE_TEST_WITHOUT"
 
 // withoutUnavailable starts the message of a process that cannot hide /proc.
 const withoutUnavailable = "without /proc unavailable: "

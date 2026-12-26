@@ -74,7 +74,7 @@ func TestPrivateFeatureIntegration(t *testing.T) {
 		staged(t, got)
 	})
 	t.Run("credential helper", func(t *testing.T) {
-		dir, log := reg.HelperConfig(t, "dcbtest")
+		dir, log := reg.HelperConfig(t, "dcbuildtest")
 		got, err := resolve(t, dir)
 		if err != nil {
 			t.Fatalf("Resolve: %v", err)

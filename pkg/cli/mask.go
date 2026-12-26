@@ -127,7 +127,7 @@ func (m *secretMask) result(result map[string]any) map[string]any {
 			return m.value(generic).(map[string]any)
 		}
 	}
-	return map[string]any{"outcome": "error", "message": "dcb could not mask secret values in the result", "description": "dcb could not complete the requested command"}
+	return map[string]any{"outcome": "error", "message": "dcbuild could not mask secret values in the result", "description": "dcbuild could not complete the requested command"}
 }
 
 func (m *secretMask) value(v any) any {

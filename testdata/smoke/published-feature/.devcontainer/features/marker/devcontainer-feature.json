@@ -11,6 +11,6 @@
   "installsAfter": [
     "ghcr.io/devcontainers/features/common-utils"
   ],
-  "entrypoint": "/usr/local/share/dcb-smoke-entrypoint.sh",
-  "postCreateCommand": "echo marker >> /tmp/dcb-smoke-hooks.log"
+  "entrypoint": "/usr/local/share/dcbuild-smoke-entrypoint.sh",
+  "postCreateCommand": "echo marker >> /tmp/dcbuild-smoke-hooks.log"
 }

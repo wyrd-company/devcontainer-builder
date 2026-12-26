@@ -38,7 +38,7 @@ func TestDockerBuildIntegration(t *testing.T) {
 			fixture: "image",
 			assertion: func(t *testing.T, tag string) {
 				cfg := inspectImage(t, tag)
-				assertEnv(t, cfg.Env, "DCB_SMOKE=image")
+				assertEnv(t, cfg.Env, "DCBUILD_SMOKE=image")
 				// The base image's WORKDIR survives, as in upstream builds.
 				if cfg.WorkingDir != "/" {
 					t.Fatalf("working dir = %q, want alpine's /", cfg.WorkingDir)
@@ -46,14 +46,14 @@ func TestDockerBuildIntegration(t *testing.T) {
 				if cfg.User != "" {
 					t.Fatalf("user = %q, want alpine's default root user", cfg.User)
 				}
-				runDocker(t, "run", "--rm", tag, "sh", "-lc", "test \"$DCB_SMOKE\" = image && test \"$(id -un)\" = root")
+				runDocker(t, "run", "--rm", tag, "sh", "-lc", "test \"$DCBUILD_SMOKE\" = image && test \"$(id -un)\" = root")
 			},
 		},
 		{
 			name:    "buildkit-dockerfile",
 			fixture: "dockerfile",
 			assertion: func(t *testing.T, tag string) {
-				runDocker(t, "run", "--rm", tag, "sh", "-lc", "grep -qx dockerfile-smoke /usr/local/share/dcb-smoke-dockerfile")
+				runDocker(t, "run", "--rm", tag, "sh", "-lc", "grep -qx dockerfile-smoke /usr/local/share/dcbuild-smoke-dockerfile")
 			},
 		},
 
@@ -67,7 +67,7 @@ func TestDockerBuildIntegration(t *testing.T) {
 			name:    "buildkit-feature",
 			fixture: "features",
 			assertion: func(t *testing.T, tag string) {
-				runDocker(t, "run", "--rm", tag, "sh", "-lc", "grep -qx feature-smoke /usr/local/share/dcb-smoke-feature")
+				runDocker(t, "run", "--rm", tag, "sh", "-lc", "grep -qx feature-smoke /usr/local/share/dcbuild-smoke-feature")
 			},
 		},
 	}
@@ -133,7 +133,7 @@ func TestDockerBuildIntegration(t *testing.T) {
 
 func buildBinary(t *testing.T) string {
 	t.Helper()
-	bin := filepath.Join(t.TempDir(), "dcb")
+	bin := filepath.Join(t.TempDir(), "dcbuild")
 	runCommand(t, "go", "build", "-o", bin, ".")
 	return bin
 }
@@ -197,7 +197,7 @@ func runDocker(t *testing.T, args ...string) []byte {
 func runCommand(t *testing.T, name string, args ...string) []byte {
 	t.Helper()
 	cmd := exec.Command(name, args...)
-	cmd.Dir = filepath.Join(repoRoot(t), "cmd", "dcb")
+	cmd.Dir = filepath.Join(repoRoot(t), "cmd", "dcbuild")
 	out, err := cmd.CombinedOutput()
 	if len(out) > 0 {
 		t.Logf("%s %s\n%s", name, strings.Join(args, " "), out)
@@ -218,7 +218,7 @@ func removeImage(t *testing.T, tag string) {
 
 func writeArtifact(t *testing.T, name string, data []byte) {
 	t.Helper()
-	dir := os.Getenv("DCB_ARTIFACT_DIR")
+	dir := os.Getenv("DCBUILD_ARTIFACT_DIR")
 	if dir == "" {
 		return
 	}

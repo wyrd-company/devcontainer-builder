@@ -19,7 +19,7 @@ import (
 
 // credentialsEnv names the credential state that
 // TestGitRootCallerCredentialsAsRoot gives its process.
-const credentialsEnv = "DCB_WORKSPACE_TEST_CREDENTIALS"
+const credentialsEnv = "DCBUILD_WORKSPACE_TEST_CREDENTIALS"
 
 // credentialState is a set of credentials a root process can give itself,
 // and whether this process and a Git it starts can read files that only

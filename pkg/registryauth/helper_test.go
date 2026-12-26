@@ -61,7 +61,7 @@ func TestCredentials_HelperStderrDoesNotReachProcessStderr(t *testing.T) {
 		{"succeeding", "#!/bin/sh\nprintf 'synthetic-stderr-marker' >&2\nprintf '{\"Username\":\"testuser\",\"Secret\":\"testpassword\"}'\n", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			s := scriptHelper(t, "dcbstderr", tc.script)
+			s := scriptHelper(t, "dcbuildstderr", tc.script)
 			var err error
 			out := captureStderr(t, func() { _, err = s.Credentials("registry.example.test") })
 			if (err != nil) != tc.wantErr {
@@ -86,7 +86,7 @@ func TestCredentials_HelperOutputIsBounded(t *testing.T) {
 		{"endless", "#!/bin/sh\nwhile :; do printf xxxxxxxxxxxxxxxx; done\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			s := scriptHelper(t, "dcblarge", tc.script)
+			s := scriptHelper(t, "dcbuildlarge", tc.script)
 			c, err := s.Credentials("registry.example.test")
 			if err == nil {
 				t.Fatalf("Credentials accepted %d bytes of helper output", len(c.Password))
@@ -151,10 +151,10 @@ func TestCredentials_HelperInCurrentDirectoryIsNotRun(t *testing.T) {
 	}
 	dir := t.TempDir()
 	marker := filepath.Join(dir, "ran")
-	if err := os.WriteFile(filepath.Join(dir, "docker-credential-dcbcwd"), []byte("#!/bin/sh\ntouch '"+marker+"'\n"), 0o700); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "docker-credential-dcbuildcwd"), []byte("#!/bin/sh\ntouch '"+marker+"'\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	cfg := writeConfig(t, `{"credsStore":"dcbcwd"}`)
+	cfg := writeConfig(t, `{"credsStore":"dcbuildcwd"}`)
 	t.Chdir(dir)
 	t.Setenv("PATH", ".")
 	if _, err := New(cfg).Credentials("registry.example.test"); err == nil {

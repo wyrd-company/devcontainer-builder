@@ -94,9 +94,9 @@ func TestExecHelpAndMissingCommand(t *testing.T) {
 // for ordinary unit tests. Upstream enables halt-at-non-option for exec at
 // devContainersSpecCLI.ts:58-64,92; parser 21.1.1 stops at lines 354-361.
 func TestExecYargsParserParity(t *testing.T) {
-	parser := os.Getenv("DCB_TEST_YARGS_PARSER")
+	parser := os.Getenv("DCBUILD_TEST_YARGS_PARSER")
 	if parser == "" {
-		t.Skip("set DCB_TEST_YARGS_PARSER to the locked yargs-parser entry point")
+		t.Skip("set DCBUILD_TEST_YARGS_PARSER to the locked yargs-parser entry point")
 	}
 	for _, tc := range execArgumentCorpus() {
 		for _, explicit := range []bool{false, true} {

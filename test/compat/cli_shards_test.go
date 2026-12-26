@@ -122,7 +122,7 @@ func cliShardCoverage(names []string, shards []cliShard) error {
 }
 
 func TestCLIDockerShardCoverage(t *testing.T) {
-	names, err := cliDockerTests("../../cmd/dcb")
+	names, err := cliDockerTests("../../cmd/dcbuild")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,7 +182,7 @@ printf '%s\n' "$*" >> "$RECORD_DIR/calls"
 			}
 			t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 			t.Setenv("RECORD_DIR", dir)
-			t.Setenv("DCB_ARTIFACT_DIR", filepath.Join(dir, "artifacts"))
+			t.Setenv("DCBUILD_ARTIFACT_DIR", filepath.Join(dir, "artifacts"))
 			cmd := exec.Command("bash", "../../scripts/docker-"+route+"-integration.sh")
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("%s route: %v\n%s", route, err, out)
@@ -196,7 +196,7 @@ printf '%s\n' "$*" >> "$RECORD_DIR/calls"
 				want = append(want, "test -timeout 20m -v -tags docker_integration ./pkg/builder ./pkg/buildkit ./test/integration/buildcontext -count=1")
 			}
 			for _, shard := range readCLIShards(t) {
-				want = append(want, "test -timeout 20m -v -tags docker_integration ./cmd/dcb -run "+shard.pattern.String()+" -count=1")
+				want = append(want, "test -timeout 20m -v -tags docker_integration ./cmd/dcbuild -run "+shard.pattern.String()+" -count=1")
 			}
 			if got := strings.TrimSpace(string(body)); got != strings.Join(want, "\n") {
 				t.Fatalf("%s route calls = %s, want %s", route, got, strings.Join(want, "\n"))

@@ -30,8 +30,8 @@ func TestIntegrationScriptsInvokeUnifiedCLI(t *testing.T) {
 	tools := t.TempDir()
 
 	stub := `#!/bin/sh
-printf '%s\n' "$@" >> "$DCB_INVOCATION_LOG"
-printf '\n' >> "$DCB_INVOCATION_LOG"
+printf '%s\n' "$@" >> "$DCBUILD_INVOCATION_LOG"
+printf '\n' >> "$DCBUILD_INVOCATION_LOG"
 previous=
 for arg do
     if [ "$previous" = "--work-dir" ]; then mkdir -p "$arg"; fi
@@ -54,7 +54,7 @@ printf '{"outcome":"success"}\n'
 			}
 			cmd := exec.Command("bash", scriptPath)
 			cmd.Dir = root
-			cmd.Env = append(testgit.Env(), "PATH="+tools+string(os.PathListSeparator)+os.Getenv("PATH"), "DCB_INVOCATION_LOG="+log, "DCB_ARTIFACT_DIR="+filepath.Join(dir, "artifacts"))
+			cmd.Env = append(testgit.Env(), "PATH="+tools+string(os.PathListSeparator)+os.Getenv("PATH"), "DCBUILD_INVOCATION_LOG="+log, "DCBUILD_ARTIFACT_DIR="+filepath.Join(dir, "artifacts"))
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("script: %v\n%s", err, out)
 			}
@@ -89,7 +89,7 @@ printf '{"outcome":"success"}\n'
 				switch args[0] {
 				case "run":
 					sawGenerate = true
-					if !slices.Contains(args, "./cmd/dcb") || !slices.Contains(args, "generate") || !slices.Contains(args, "--workspace-folder") || slices.Contains(args, "--workspace") {
+					if !slices.Contains(args, "./cmd/dcbuild") || !slices.Contains(args, "generate") || !slices.Contains(args, "--workspace-folder") || slices.Contains(args, "--workspace") {
 						t.Fatalf("wrong generation invocation: %q", args)
 					}
 				case "test":
@@ -97,7 +97,7 @@ printf '{"outcome":"success"}\n'
 					if !slices.Contains(args, "docker_integration") {
 						t.Fatalf("missing integration tag: %q", args)
 					}
-					if slices.Contains(args, "./cmd/dcb") {
+					if slices.Contains(args, "./cmd/dcbuild") {
 						index := slices.Index(args, "-run")
 						if index < 0 || index+1 >= len(args) {
 							t.Fatalf("CLI shard missing selector: %q", args)

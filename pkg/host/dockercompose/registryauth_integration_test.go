@@ -46,7 +46,7 @@ func TestComposeRegistryAuthIntegration(t *testing.T) {
 	t.Cleanup(func() { _ = cli.Close() })
 	reg := dockertest.StartAuthRegistry(t, ctx, cli)
 	stamp := time.Now().UnixNano()
-	base := fmt.Sprintf("%s/dcb-test/compose-auth-base:%d", reg.Addr, stamp)
+	base := fmt.Sprintf("%s/dcbuild-test/compose-auth-base:%d", reg.Addr, stamp)
 	pushComposePrivate(t, ctx, cli, reg, "busybox:1.36", base)
 	static := registryauth.Static{reg.Addr: {Username: dockertest.RegistryUsername, Password: dockertest.RegistryPassword}}
 
@@ -90,7 +90,7 @@ services:
 	}
 
 	t.Run("injected sources run no helper", func(t *testing.T) {
-		helperDir, log := reg.HelperConfig(t, "dcbmarker")
+		helperDir, log := reg.HelperConfig(t, "dcbuildmarker")
 		t.Setenv("DOCKER_CONFIG", helperDir)
 		built, err := BuildPrimaryImage(ctx, BuildPrimaryInputs{Spec: dc, Workspace: workspace, BuilderOptions: builder.Options{
 			Docker: cli, RegistryAuth: static, Progress: "plain", Stdout: io.Discard, Stderr: io.Discard, Logger: t.Logf,
@@ -121,7 +121,7 @@ services:
 	})
 
 	t.Run("default source runs the configured helper", func(t *testing.T) {
-		helperDir, log := reg.HelperConfig(t, "dcbmarker")
+		helperDir, log := reg.HelperConfig(t, "dcbuildmarker")
 		t.Setenv("DOCKER_CONFIG", helperDir)
 		proj, err := LoadProject(ctx, LoadInputs{Spec: dc, Workspace: workspace})
 		if err != nil {

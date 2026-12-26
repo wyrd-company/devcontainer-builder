@@ -14,10 +14,10 @@ These flags apply to every `dcb` command unless a subcommand narrows `--log-leve
 
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| `-h`, `--help` | `bool` | `false` | help for dcb |
+| `-h`, `--help` | `bool` | `false` | help for dcbuild |
 | `--log-format` | `string` | `text` | Diagnostic format: text or json |
 | `--log-level` | `string` | `info` | Diagnostic level: trace, debug, info, warn, error, off |
-| `--version` | `bool` | `false` | Print the dcb version in place of the command (same result as dcb version) |
+| `--version` | `bool` | `false` | Print the dcbuild version in place of the command (same result as dcbuild version) |
 
 ## Configuration discovery
 
@@ -71,12 +71,12 @@ Build output, lifecycle command output, and diagnostics go to stderr. `--log-lev
 - **Feature dependency resolution:** `dcb features resolve-dependencies` prints a Mermaid `flowchart` followed by pretty JSON with an ordered `installOrder` array (applying substitutions, lockfile pins, hard and soft dependencies, aliases, and `overrideFeatureInstallOrder`). A dependency cycle prints the graph and exits `1`; an absent or empty `features` object fails before emitting a graph.
 - **Hidden Feature compatibility flags:** `--skip-feature-auto-mapping` disables automatic mapping of bare legacy identifiers (`node`, `golang`, `common`) to v1 OCI references (deprecated `gradle`, `maven`, and `jupyterlab` folding still applies); `--skip-persisting-customizations-from-features` omits referenced Feature customizations from new image metadata while keeping inherited and configuration customizations; `--omit-config-remote-env-from-metadata` omits the current configuration's `remoteEnv` from new metadata labels while keeping it active at runtime; `--omit-syntax-directive` omits generated Dockerfile syntax directives and ignores authored syntax directives, using Docker's bundled Dockerfile frontend.
 
-## `dcb build`
+## `dcbuild build`
 
 Build a devcontainer image
 
 ```sh
-dcb build [flags]
+dcbuild build [flags]
 ```
 
 ### Options
@@ -122,12 +122,12 @@ These upstream compatibility flags are accepted by this command and omitted from
 | `--skip-feature-auto-mapping` | `bool` | `false` | Temporary option for testing: disable legacy feature identifier mapping |
 | `--skip-persisting-customizations-from-features` | `bool` | `false` | Do not persist customizations from referenced features in image metadata |
 
-## `dcb down`
+## `dcbuild down`
 
 Stop and remove the workspace devcontainer
 
 ```sh
-dcb down [flags]
+dcbuild down [flags]
 ```
 
 ### Options
@@ -139,12 +139,12 @@ dcb down [flags]
 | `--override-config` | `string` |  | Read configuration content from this file; resolve relative paths against --config |
 | `--workspace-folder` | `string` | `.` | Local workspace folder |
 
-## `dcb exec`
+## `dcbuild exec`
 
 Run a command in the devcontainer; pass through its stdout and stderr
 
 ```sh
-dcb exec [flags] <command> [args...]
+dcbuild exec [flags] <command> [args...]
 ```
 
 ### Options
@@ -178,12 +178,12 @@ These upstream compatibility flags are accepted by this command and omitted from
 | --- | --- | --- | --- |
 | `--skip-feature-auto-mapping` | `bool` | `false` | Temporary option for testing: disable legacy feature identifier mapping |
 
-## `dcb features`
+## `dcbuild features`
 
 Resolve and stage devcontainer features
 
 ```sh
-dcb features [flags]
+dcbuild features [flags]
 ```
 
 ### Options
@@ -195,12 +195,12 @@ dcb features [flags]
 | `--override-config` | `string` |  | Read configuration content from this file; resolve relative paths against --config |
 | `--workspace-folder` | `string` | `.` | Local workspace folder |
 
-## `dcb features generate-docs`
+## `dcbuild features generate-docs`
 
 Generate READMEs for local Features
 
 ```sh
-dcb features generate-docs [flags]
+dcbuild features generate-docs [flags]
 ```
 
 ### Options
@@ -213,12 +213,12 @@ dcb features generate-docs [flags]
 | `-p`, `--project-folder` | `stringArray` | `[.]` | Folder containing Feature directories. Repeatable. |
 | `-r`, `--registry` | `stringArray` | `[ghcr.io]` | OCI registry name. Repeatable. |
 
-## `dcb features info`
+## `dcbuild features info`
 
 Query published Feature information
 
 ```sh
-dcb features info <mode> <feature> [flags]
+dcbuild features info <mode> <feature> [flags]
 ```
 
 ### Options
@@ -227,12 +227,12 @@ dcb features info <mode> <feature> [flags]
 | --- | --- | --- | --- |
 | `--output-format` | `string` | `text` | Output format: text or json |
 
-## `dcb features package`
+## `dcbuild features package`
 
 Package a local Feature or Feature collection
 
 ```sh
-dcb features package <target> [flags]
+dcbuild features package <target> [flags]
 ```
 
 ### Options
@@ -242,12 +242,12 @@ dcb features package <target> [flags]
 | `-f`, `--force-clean-output-folder` | `bool` | `false` | Remove an existing output directory before packaging |
 | `-o`, `--output-folder` | `string` | `./output` | Output directory (must not exist unless forced) |
 
-## `dcb features publish`
+## `dcbuild features publish`
 
 Package a Feature folder or a folder of Features and publish them to `<registry>`/`<namespace>`/`<id>`. Versions that the registry already has are skipped. Progress goes to stderr; stdout has one JSON object keyed by Feature ID.
 
 ```sh
-dcb features publish <target> [flags]
+dcbuild features publish <target> [flags]
 ```
 
 ### Options
@@ -257,12 +257,12 @@ dcb features publish <target> [flags]
 | `-n`, `--namespace` | `string` |  | Collection namespace, such as `<owner>`/`<repo>` (required) |
 | `-r`, `--registry` | `string` | `ghcr.io` | OCI registry name |
 
-## `dcb features resolve-dependencies`
+## `dcbuild features resolve-dependencies`
 
 Report the Feature dependency graph and installation order
 
 ```sh
-dcb features resolve-dependencies [flags]
+dcbuild features resolve-dependencies [flags]
 ```
 
 ### Options
@@ -272,12 +272,12 @@ dcb features resolve-dependencies [flags]
 | `--log-level` | `string` | `error` | Log level: error, info, debug or trace |
 | `--workspace-folder` | `string` |  | Workspace folder (default: current directory) |
 
-## `dcb features test`
+## `dcbuild features test`
 
 Run the tests of a collection folder with src and test subfolders: test.sh of each Feature, its scenarios and duplicate.sh, then the test/_global scenarios. The report goes to stdout and build logs go to stderr. Exits 1 when a test fails. The target argument is deprecated; use --project-folder.
 
 ```sh
-dcb features test [target] [flags]
+dcbuild features test [target] [flags]
 ```
 
 ### Options
@@ -298,12 +298,12 @@ dcb features test [target] [flags]
 | `--skip-duplicated` | `bool` | `false` | Skip duplicate.sh of each Feature |
 | `--skip-scenarios` | `bool` | `false` | Skip the scenarios of each Feature |
 
-## `dcb generate`
+## `dcbuild generate`
 
 Generate a Dockerfile and staged build context
 
 ```sh
-dcb generate [flags]
+dcbuild generate [flags]
 ```
 
 ### Options
@@ -323,12 +323,12 @@ dcb generate [flags]
 | `--work-dir` | `string` |  | Staged build directory (default: temporary) |
 | `--workspace-folder` | `string` | `.` | Local workspace folder |
 
-## `dcb inspect`
+## `dcbuild inspect`
 
 Inspect the workspace devcontainer
 
 ```sh
-dcb inspect [flags]
+dcbuild inspect [flags]
 ```
 
 ### Options
@@ -340,12 +340,12 @@ dcb inspect [flags]
 | `--override-config` | `string` |  | Read configuration content from this file; resolve relative paths against --config |
 | `--workspace-folder` | `string` | `.` | Local workspace folder |
 
-## `dcb outdated`
+## `dcbuild outdated`
 
 Show current and available Feature versions
 
 ```sh
-dcb outdated [flags]
+dcbuild outdated [flags]
 ```
 
 ### Options
@@ -359,12 +359,12 @@ dcb outdated [flags]
 | `--user-data-folder` | `string` |  | Persistent host data folder |
 | `--workspace-folder` | `string` | `.` | Local workspace folder |
 
-## `dcb read-configuration`
+## `dcbuild read-configuration`
 
 Read and substitute devcontainer configuration
 
 ```sh
-dcb read-configuration [flags]
+dcbuild read-configuration [flags]
 ```
 
 ### Options
@@ -394,12 +394,12 @@ These upstream compatibility flags are accepted by this command and omitted from
 | --- | --- | --- | --- |
 | `--skip-feature-auto-mapping` | `bool` | `false` | Temporary option for testing: disable legacy feature identifier mapping |
 
-## `dcb run-user-commands`
+## `dcbuild run-user-commands`
 
 Run lifecycle commands in an existing devcontainer
 
 ```sh
-dcb run-user-commands [flags]
+dcbuild run-user-commands [flags]
 ```
 
 ### Options
@@ -440,12 +440,12 @@ These upstream compatibility flags are accepted by this command and omitted from
 | --- | --- | --- | --- |
 | `--skip-feature-auto-mapping` | `bool` | `false` | Temporary option for testing: disable legacy feature identifier mapping |
 
-## `dcb server`
+## `dcbuild server`
 
 Download a VS Code server archive
 
 ```sh
-dcb server [flags]
+dcbuild server [flags]
 ```
 
 ### Options
@@ -458,12 +458,12 @@ dcb server [flags]
 | `--platform` | `platform` |  | Server platform (default: current) |
 | `--quality` | `string` | `stable` | Server channel: stable or insider |
 
-## `dcb set-up`
+## `dcbuild set-up`
 
 Set up an existing container with devcontainer lifecycle commands
 
 ```sh
-dcb set-up [flags]
+dcbuild set-up [flags]
 ```
 
 ### Options
@@ -491,12 +491,12 @@ dcb set-up [flags]
 | `--user-data-folder` | `string` |  | Host folder for persistent CLI state shared between sessions |
 | `--workspace-folder` | `string` | `.` | Local workspace folder |
 
-## `dcb skills`
+## `dcbuild skills`
 
 Print bundled agent skills, or list them with --list
 
 ```sh
-dcb skills [name] [flags]
+dcbuild skills [name] [flags]
 ```
 
 ### Options
@@ -505,12 +505,12 @@ dcb skills [name] [flags]
 | --- | --- | --- | --- |
 | `--list` | `bool` | `false` | List skill names without their content |
 
-## `dcb skills install`
+## `dcbuild skills install`
 
 Install bundled skills into a skills directory
 
 ```sh
-dcb skills install [flags]
+dcbuild skills install [flags]
 ```
 
 ### Options
@@ -519,20 +519,20 @@ dcb skills install [flags]
 | --- | --- | --- | --- |
 | `--dir` | `string` | `.agents/skills` | Target skills directory |
 
-## `dcb templates`
+## `dcbuild templates`
 
 Development container Template commands
 
 ```sh
-dcb templates [flags]
+dcbuild templates [flags]
 ```
 
-## `dcb templates generate-docs`
+## `dcbuild templates generate-docs`
 
 Generate READMEs for local Templates
 
 ```sh
-dcb templates generate-docs [flags]
+dcbuild templates generate-docs [flags]
 ```
 
 ### Options
@@ -544,20 +544,20 @@ dcb templates generate-docs [flags]
 | `--log-level` | `string` | `info` | Diagnostic level |
 | `-p`, `--project-folder` | `stringArray` | `[.]` | Folder containing Feature directories. Repeatable. |
 
-## `dcb templates metadata`
+## `dcbuild templates metadata`
 
 Fetch a published Template's metadata
 
 ```sh
-dcb templates metadata <templateId> [flags]
+dcbuild templates metadata <templateId> [flags]
 ```
 
-## `dcb up`
+## `dcbuild up`
 
 Build, create, start, and run lifecycle commands
 
 ```sh
-dcb up [flags]
+dcbuild up [flags]
 ```
 
 ### Options
@@ -629,12 +629,12 @@ These upstream compatibility flags are accepted by this command and omitted from
 | `--omit-syntax-directive` | `bool` | `false` | Omit Dockerfile syntax directives |
 | `--skip-feature-auto-mapping` | `bool` | `false` | Temporary option for testing: disable legacy feature identifier mapping |
 
-## `dcb upgrade`
+## `dcbuild upgrade`
 
 Upgrade Feature requirements and generate a lockfile
 
 ```sh
-dcb upgrade [flags]
+dcbuild upgrade [flags]
 ```
 
 ### Options
@@ -655,10 +655,10 @@ These upstream compatibility flags are accepted by this command and omitted from
 | `-f`, `--feature` | `string` |  | Feature requirement to update |
 | `-v`, `--target-version` | `string` |  | Target major, minor, or patch version |
 
-## `dcb version`
+## `dcbuild version`
 
-Print the dcb version
+Print the dcbuild version
 
 ```sh
-dcb version [flags]
+dcbuild version [flags]
 ```

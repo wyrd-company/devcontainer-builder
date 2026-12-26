@@ -26,7 +26,7 @@ func testContainers(t *testing.T) string {
 	return strings.TrimSpace(string(out))
 }
 
-// checkSidecar requires that dcb left nothing of the scenario's Compose
+// checkSidecar requires that dcbuild left nothing of the scenario's Compose
 // project. Upstream removes only the primary container; the test removes the rest.
 func checkSidecar(t *testing.T, stdout string) {
 	t.Helper()
@@ -57,13 +57,13 @@ func checkSidecar(t *testing.T, stdout string) {
 }
 
 // removeImages removes the images that the run built for its workspace folders.
-// Upstream keeps them, and so does dcb.
+// Upstream keeps them, and so does dcbuild.
 func removeImages(t *testing.T, stdout string) {
 	t.Helper()
 	built := map[string]bool{}
 	for _, workspace := range testWorkspace.FindAllString(stdout, -1) {
 		sum := sha256.Sum256([]byte(workspace))
-		for _, pattern := range []string{fmt.Sprintf("dcb-%x", sum[:8]), "vsc-" + filepath.Base(workspace) + "-*"} {
+		for _, pattern := range []string{fmt.Sprintf("dcbuild-%x", sum[:8]), "vsc-" + filepath.Base(workspace) + "-*"} {
 			out, err := exec.Command("docker", "image", "ls", "--format", "{{.Repository}}:{{.Tag}}", "--filter", "reference="+pattern).Output()
 			if err != nil {
 				t.Fatal(err)
@@ -82,7 +82,7 @@ func removeImages(t *testing.T, stdout string) {
 	})
 }
 
-// TestRunOtherContainers checks which containers of another run dcb removes.
+// TestRunOtherContainers checks which containers of another run dcbuild removes.
 func TestRunOtherContainers(t *testing.T) {
 	if *upstream {
 		t.Skip("upstream has no --preserve-other-test-containers")

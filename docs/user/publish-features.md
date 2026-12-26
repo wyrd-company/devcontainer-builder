@@ -61,4 +61,4 @@ The command writes the error to stderr, writes nothing to stdout, and exits `1`.
 
 A version whose own tag was already written is skipped, also when its `latest` tag or legacy IDs are missing. Publish a new version to repair those.
 
-See [Command line](command-line.md#dcb-features-publish) for every option.
+See [Command line](command-line.md#dcbuild-features-publish) for every option.

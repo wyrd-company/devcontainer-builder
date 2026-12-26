@@ -17,7 +17,7 @@ import (
 	"github.com/wyrd-company/devcontainer-builder/internal/dockertest"
 )
 
-// TestGenerateRestoresLocalImageUser covers dcb generate on an image that
+// TestGenerateRestoresLocalImageUser covers dcbuild generate on an image that
 // only the Docker daemon has: the generated Dockerfile restores the
 // image's USER, read through the Engine API. The image is a test-owned
 // commit of alpine with USER nobody; no registry has it.

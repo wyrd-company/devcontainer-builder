@@ -82,7 +82,7 @@
 //   - `file:` is bound directly.
 //   - `environment:` reads the named host env var (from
 //     UpRequest.LocalEnv) and writes it to a private run directory under
-//     Options.UserDataFolder (default: $TMPDIR/dcb-compose) before binding it.
+//     Options.UserDataFolder (default: $TMPDIR/dcbuild-compose) before binding it.
 //     Docker volume labels record ownership before any payload write. Remove
 //     discovers and cleans these directories without the original options or
 //     source configuration; cleanup failures retain ownership for retry.

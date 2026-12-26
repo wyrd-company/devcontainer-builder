@@ -135,10 +135,10 @@ func TestRemoteWorkspaceFolder(t *testing.T) {
 	}
 }
 
-// The parity harness removes derived images by this name (test/parity dcbImage).
+// The parity harness removes derived images by this name (test/parity dcbuildImage).
 func TestDefaultImageName(t *testing.T) {
-	if got := defaultImage("/workspace"); got != "dcb-c52ddf65534b7b46:latest" {
-		t.Fatalf("default image name changed: %s; update test/parity dcbImage", got)
+	if got := defaultImage("/workspace"); got != "dcbuild-c52ddf65534b7b46:latest" {
+		t.Fatalf("default image name changed: %s; update test/parity dcbuildImage", got)
 	}
 }
 

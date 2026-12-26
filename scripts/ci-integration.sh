@@ -19,7 +19,7 @@ cleanup() {
 trap cleanup EXIT
 unset BUILDKIT_HOST
 mkdir -p artifacts
-export DCB_ARTIFACT_DIR="$PWD/artifacts/docker-${suite}-integration"
+export DCBUILD_ARTIFACT_DIR="$PWD/artifacts/docker-${suite}-integration"
 if [[ "$suite" == remote ]]; then
   container=$(docker run --rm --privileged -d -p 127.0.0.1::1234 \
     moby/buildkit:buildx-stable-1 --addr tcp://0.0.0.0:1234)
@@ -54,7 +54,7 @@ case "$suite" in
     packages=$(go list -tags docker_integration ./...)
     other_packages=()
     while IFS= read -r package; do
-      if [[ -n "$package" && "$package" != */cmd/dcb ]]; then
+      if [[ -n "$package" && "$package" != */cmd/dcbuild ]]; then
         other_packages+=("$package")
       fi
     done <<< "$packages"

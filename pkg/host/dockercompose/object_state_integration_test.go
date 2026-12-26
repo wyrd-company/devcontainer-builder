@@ -76,7 +76,7 @@ func TestComposeObjectRemoveIntegration(t *testing.T) {
 							t.Fatal("objects disagree on ownership")
 						}
 						root = got
-						wantParent := filepath.Join(os.TempDir(), "dcb-compose")
+						wantParent := filepath.Join(os.TempDir(), "dcbuild-compose")
 						if selected {
 							wantParent = parent
 						}
@@ -291,13 +291,13 @@ func TestComposeObjectCreationFailureIntegration(t *testing.T) {
 }
 
 func TestComposeObjectInterruptedProcessIntegration(t *testing.T) {
-	if os.Getenv("DCB_OBJECT_CHILD") == "1" {
+	if os.Getenv("DCBUILD_OBJECT_CHILD") == "1" {
 		ctx := context.Background()
 		cli := requireComposeDocker(t, ctx)
 		defer cli.Close()
-		h := New(cli, Options{UserDataFolder: os.Getenv("DCB_OBJECT_PARENT")})
+		h := New(cli, Options{UserDataFolder: os.Getenv("DCBUILD_OBJECT_PARENT")})
 		m := newObjectMaterializer(func() (string, error) {
-			return h.allocateObjects(ctx, objectTestProject(os.Getenv("DCB_OBJECT_WORKSPACE")), os.Getenv("DCB_OBJECT_WORKSPACE"))
+			return h.allocateObjects(ctx, objectTestProject(os.Getenv("DCBUILD_OBJECT_WORKSPACE")), os.Getenv("DCBUILD_OBJECT_WORKSPACE"))
 		}, nil)
 		if _, err := m.resolveSecret("token", types.SecretConfig{Content: "synthetic-interrupted"}); err != nil {
 			t.Fatal(err)
@@ -313,7 +313,7 @@ func TestComposeObjectInterruptedProcessIntegration(t *testing.T) {
 	h := New(cli, Options{})
 	t.Cleanup(func() { _ = h.Remove(ctx, workspace) })
 	cmd := exec.Command(os.Args[0], "-test.run=^TestComposeObjectInterruptedProcessIntegration$", "-test.v")
-	cmd.Env = append(os.Environ(), "DCB_OBJECT_CHILD=1", "DCB_OBJECT_PARENT="+parent, "DCB_OBJECT_WORKSPACE="+workspace)
+	cmd.Env = append(os.Environ(), "DCBUILD_OBJECT_CHILD=1", "DCBUILD_OBJECT_PARENT="+parent, "DCBUILD_OBJECT_WORKSPACE="+workspace)
 	input, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -381,7 +381,7 @@ func TestComposeObjectOwnershipValidationIntegration(t *testing.T) {
 			}
 			sentinel := filepath.Join(root, "keep")
 			writeNameFile(t, sentinel, "sentinel")
-			labelRoot, name := root, "dcb-"+filepath.Base(root)
+			labelRoot, name := root, "dcbuild-"+filepath.Base(root)
 			switch shape {
 			case "relative":
 				cwd, err := os.Getwd()
@@ -396,7 +396,7 @@ func TestComposeObjectOwnershipValidationIntegration(t *testing.T) {
 				labelRoot = root + "/../" + filepath.Base(root)
 			case "not-private":
 				labelRoot = parent
-				name = "dcb-" + filepath.Base(parent)
+				name = "dcbuild-" + filepath.Base(parent)
 			case "name-mismatch":
 				name += "-other"
 			}
@@ -574,7 +574,7 @@ func TestComposeObjectOwnershipCollisionIntegration(t *testing.T) {
 			project := objectTestProject(workspace)
 			labels := map[string]string{labelObjectRoot: root, LabelLocalFolder: workspace, LabelProject: project}
 			labels[field] += "-other"
-			existing, err := cli.VolumeCreate(ctx, volume.CreateOptions{Name: "dcb-" + filepath.Base(root), Labels: labels})
+			existing, err := cli.VolumeCreate(ctx, volume.CreateOptions{Name: "dcbuild-" + filepath.Base(root), Labels: labels})
 			if err != nil {
 				t.Fatal(err)
 			}

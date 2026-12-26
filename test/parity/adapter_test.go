@@ -31,7 +31,7 @@ func TestAdapterUpOptionsSymmetric(t *testing.T) {
 			record := filepath.Join(root, "args")
 			// Record argv at the subprocess boundary; neither CLI nor Docker runs.
 			script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$PARITY_ARGS\"\nprintf '%s\\n' '{\"outcome\":\"success\"}'\n"
-			for name, body := range map[string]string{"dcb": script, "npx": script, "docker": "#!/bin/sh\nexit 0\n"} {
+			for name, body := range map[string]string{"dcbuild": script, "npx": script, "docker": "#!/bin/sh\nexit 0\n"} {
 				if err := os.WriteFile(filepath.Join(bin, name), []byte(body), 0755); err != nil {
 					t.Fatal(err)
 				}
@@ -50,7 +50,7 @@ func TestAdapterUpOptionsSymmetric(t *testing.T) {
 				adapter Adapter
 			}{
 				{"upstream", UpstreamAdapter{Version: "sample"}},
-				{"go", DCBAdapter{Binary: filepath.Join(bin, "dcb")}},
+				{"go", DCBUILDAdapter{Binary: filepath.Join(bin, "dcbuild")}},
 			} {
 				observed := r.observe(context.Background(), side.adapter, f, side.name)
 				if observed["result"].Error != "" {
@@ -74,7 +74,7 @@ func TestAdapterUpOptionsSymmetric(t *testing.T) {
 					var output bytes.Buffer
 					code := cli.Run(context.Background(), append(append([]string{}, args...), "--config", missing), "sample", nil, &output, io.Discard)
 					if code != 1 || !strings.Contains(output.String(), missing) {
-						t.Fatalf("dcb rejected emitted up options: code %d; %s", code, &output)
+						t.Fatalf("dcbuild rejected emitted up options: code %d; %s", code, &output)
 					}
 				}
 				workspace := filepath.Join(r.temp, f.Name, side.name, r.workspaceName(f, side.name))
@@ -86,7 +86,7 @@ func TestAdapterUpOptionsSymmetric(t *testing.T) {
 				commands = append(commands, args)
 			}
 			if !reflect.DeepEqual(commands[0], commands[1]) {
-				t.Fatalf("up options differ: upstream %q; dcb %q", commands[0], commands[1])
+				t.Fatalf("up options differ: upstream %q; dcbuild %q", commands[0], commands[1])
 			}
 			expected := append([]string{"up", "--workspace-folder", "<workspace>", "--mount-workspace-git-root=false"}, f.UpArgs...)
 			if !reflect.DeepEqual(commands[0], expected) {

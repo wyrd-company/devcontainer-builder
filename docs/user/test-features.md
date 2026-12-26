@@ -70,4 +70,4 @@ At the end, `dcb features test` removes every container on the Docker daemon wit
 
 For its own scenarios, a run also removes the other containers of a Compose project. The built images remain. A container that does not start ends the run and leaves the containers of that run.
 
-See [Command line](command-line.md#dcb-features-test) for every option. When the tests pass, [publish the Features](publish-features.md).
+See [Command line](command-line.md#dcbuild-features-test) for every option. When the tests pass, [publish the Features](publish-features.md).
