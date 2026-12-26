@@ -151,6 +151,8 @@ class ManifestTests(unittest.TestCase):
             self.assertIn(manifest.sha256(self.root / name), formula)
         self.assertIn('bin.install "dcb"', formula)
         self.assertIn("#{bin}/dcb version", formula)
+        # brew test-bot reports a version that the URLs already give.
+        self.assertNotIn(f'version "{VERSION}"', formula)
 
     def test_npm_native_metadata_and_binary_bytes_match_each_target(self):
         with patch("subprocess.run") as pack:

@@ -237,10 +237,17 @@ def verify_homebrew(dist, version, tap):
     existing = tap / "Formula/dcb.rb"
     if not existing.exists():
         return
-    match = re.search(r'^\s*version "([^"]+)"\s*$', existing.read_text(), re.MULTILINE)
-    if match is None:
-        raise ValueError("existing Homebrew formula has no explicit version")
-    current = version_value(match[1])
+    # The tap lets Homebrew infer the version from the release URLs.
+    versions = set(
+        re.findall(
+            rf'^\s*url "https://github\.com/{re.escape(REPOSITORY)}/releases/download/([^/"]+)/',
+            existing.read_text(),
+            re.MULTILINE,
+        )
+    )
+    if len(versions) != 1:
+        raise ValueError("release URLs of the existing Homebrew formula do not name one version")
+    current = version_value(versions.pop())
     requested = version_value(version)
     if tuple(map(int, current.split("."))) > tuple(map(int, requested.split("."))):
         raise ValueError(f"refusing to downgrade Homebrew from {current} to {requested}")

@@ -103,7 +103,7 @@ class ChannelsTests(unittest.TestCase):
         (self.root / "dist/release-manifest.json").write_text("{}")
         (self.root / "dist/release-notes.md").write_text("example notes")
         (self.root / "dist/dcb.rb").write_text(
-            f'class Dcb < Formula\n  version "{VERSION}"\nend\n'
+            f"class Dcb < Formula\n{self.release_url(VERSION)}end\n"
         )
         self.remote = self.root / "registry"
         (self.remote / "remote").mkdir(parents=True)
@@ -136,6 +136,10 @@ class ChannelsTests(unittest.TestCase):
                 entry = tarfile.TarInfo("package/package.json")
                 entry.size = len(data)
                 archive.addfile(entry, io.BytesIO(data))
+
+    @staticmethod
+    def release_url(version):
+        return f'      url "https://github.com/{manifest.REPOSITORY}/releases/download/{version}/dcb.tar.gz"\n'
 
     def save(self):
         (self.remote / "state").write_text(json.dumps(self.state))
@@ -367,7 +371,7 @@ class ChannelsTests(unittest.TestCase):
         subprocess.run(["git", "init", "--initial-branch=main", str(tap)], check=True, capture_output=True, env=git_env(fixture=True))
         subprocess.run(["git", "-C", str(tap), "remote", "add", "origin", str(remote)], check=True, env=git_env(fixture=True))
         (tap / "Formula").mkdir()
-        (tap / "Formula/dcb.rb").write_text('version "0.0.1"\n')
+        (tap / "Formula/dcb.rb").write_text(self.release_url("0.0.1"))
         channels.publish_homebrew(self.root / "dist", VERSION, tap)
         self.assertEqual((tap / "Formula/dcb.rb").read_bytes(), (self.root / "dist/dcb.rb").read_bytes())
         first = subprocess.check_output(["git", "-C", str(tap), "rev-parse", "HEAD"], text=True, env=git_env()).strip()
@@ -444,9 +448,9 @@ class ChannelsTests(unittest.TestCase):
         formula = tap / "Formula/dcb.rb"
         shutil.copyfile(self.root / "dist/dcb.rb", formula)
         self.assertEqual(self.execute("homebrew", str(tap)).returncode, 0)
-        formula.write_text(f'version "{VERSION}"\n# different formula\n')
+        formula.write_text(f"{self.release_url(VERSION)}# different formula\n")
         self.assertNotEqual(self.execute("homebrew", str(tap)).returncode, 0)
-        formula.write_text('version "0.0.1"\n')
+        formula.write_text(self.release_url("0.0.1"))
         self.assertEqual(self.execute("homebrew", str(tap)).returncode, 0)
 
     def test_homebrew_newer_version_fails_before_copy_or_git_writes(self):
@@ -455,7 +459,7 @@ class ChannelsTests(unittest.TestCase):
         formula = tap / "Formula/dcb.rb"
         for version in ["1.2.4", "1.10.0", "2.0.0"]:
             with self.subTest(version=version):
-                original = f'version "{version}"\n# existing formula\n'
+                original = f"{self.release_url(version)}# existing formula\n"
                 formula.write_text(original)
                 with patch.object(channels.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", "")) as git:
                     with self.assertRaisesRegex(ValueError, "refusing to downgrade Homebrew"):
@@ -467,7 +471,11 @@ class ChannelsTests(unittest.TestCase):
         tap = self.root / "tap"
         (tap / "Formula").mkdir(parents=True)
         formula = tap / "Formula/dcb.rb"
-        for original in ['# no explicit version\n', 'version "invalid"\n']:
+        for original in [
+            "# no release URL\n",
+            self.release_url("invalid"),
+            self.release_url("0.0.1") + self.release_url("0.0.2"),
+        ]:
             with self.subTest(formula=original):
                 formula.write_text(original)
                 with patch.object(channels.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", "")) as git:
