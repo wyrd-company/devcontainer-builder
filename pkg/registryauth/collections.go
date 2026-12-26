@@ -9,7 +9,10 @@ import (
 // a collection: an entry of DEVCONTAINERS_OCI_AUTH, then Store, then, for
 // ghcr.io, GITHUB_TOKEN unless GITHUB_HOST names another GitHub.
 // DEVCONTAINERS_OCI_AUTH holds comma-separated "registry|user|token" entries.
-type Collections struct{ Store *Store }
+type Collections struct {
+	// Store supplies the credentials of the Docker client configuration.
+	Store *Store
+}
 
 // Credentials returns the credentials for the registry host. An error of the
 // Store is returned only when the environment has no credentials either.

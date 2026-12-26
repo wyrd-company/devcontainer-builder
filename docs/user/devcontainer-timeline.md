@@ -1,7 +1,7 @@
 ---
 title: Dev container build and startup timeline
 product: dcb
-order: 13
+order: 15
 ---
 
 `dcb build` produces an image. On a fresh `dcb up`, the CLI initializes the host workspace, prepares the image, creates and starts the container, then runs lifecycle commands inside it. The developer account usually comes from the image, and the workspace mount is available when the container starts.

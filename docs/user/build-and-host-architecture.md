@@ -1,7 +1,7 @@
 ---
 title: Build, host, and projection architecture
 product: dcb
-order: 19
+order: 21
 ---
 
 `dcb` separates image building, workspace discovery, metadata merging, container hosting, and Kubernetes projection into composable Go packages under `pkg/`. Understanding these boundaries explains which inputs embedders must supply explicitly, which helpers fall back to process environment variables, and how `dcb` keeps single-container Docker, Docker Compose, and Kubernetes behavior aligned.
@@ -19,6 +19,7 @@ Core host constructors accept explicit clients and writers instead of reading gl
 | `pkg/projection/kubernetes` | In `Project` (`runArgs -e KEY` with no `=VALUE`), a `nil` `ProjectRequest.LocalEnv` falls back to `os.LookupEnv(KEY)`. | Pass a non-nil empty map (`LocalEnv: map[string]string{}`) to disable host environment inheritance for bare `runArgs` keys. |
 | `pkg/workspace` | Reads host `GIT_*` (`GIT_CONFIG_SYSTEM`, `GIT_CONFIG_GLOBAL`, `GIT_CEILING_DIRECTORIES`, `GIT_DIR`, `GIT_WORK_TREE`, etc.), `XDG_CONFIG_HOME`, and `HOME` from the process environment during native Git discovery. | Disable Git-root discovery with `Options.MountGitRoot: false`, or control the process environment when calling `workspace.Resolve`. |
 | `pkg/oci` | `NewClient()` initializes `Auth` with `registryauth.FromEnvironment()`, reading Docker client configuration (`DOCKER_AUTH_CONFIG`, `DOCKER_CONFIG`, `~/.docker`) by default. | Use `WithAuth` or construct `&oci.Client{Auth: ...}` (`nil` for anonymous access, or `registryauth.Static{}`) to isolate registry credentials. |
+| `pkg/features` (`Publish`) & `registryauth.Collections` | `Publish` falls back to `oci.NewClient()` when passed a `nil` `*oci.Client`. `registryauth.Collections` reads `DEVCONTAINERS_OCI_AUTH`, `GITHUB_TOKEN`, and `GITHUB_HOST` by design. | Pass an explicit `*oci.Client` to `Publish`, and use another credential source than `Collections` to leave those variables unread. |
 | `pkg/features` (`ResolveDependencies`, `Upgrade`) | Both `ResolveDependencies` and `Upgrade` always substitute `${localEnv:...}` from `os.Environ()`. `ResolveDependencies` falls back to `oci.NewClient()` when passed a `nil` `*oci.Client`; `Upgrade` takes no `*oci.Client` argument and reads registry credentials through `Resolver.OCI` (which defaults to `oci.NewClient()`). | No explicit env-map override exists today for `${localEnv:...}` substitution in `ResolveDependencies` or `Upgrade`. For registry credentials, pass an explicit `*oci.Client` to `ResolveDependencies` and set `Resolver.OCI` on the `*features.Resolver` used for `Upgrade`. |
 
 ## How `pkg/builder` builds a BuildKit LLB graph

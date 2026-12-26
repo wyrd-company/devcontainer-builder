@@ -1,7 +1,7 @@
 ---
 title: Embed hosts, registry credentials, and tooling
 product: dcb
-order: 18
+order: 20
 ---
 
 Use these integration recipes to embed `dcb`'s Go packages in a service, CLI, or Kubernetes operator. Supply explicit clients, `RegistryAuth`, `LocalEnv`, and writers wherever you want isolation from process environment defaults (see [Build, host, and projection architecture](build-and-host-architecture.md#explicit-inputs-and-process-environment-fallbacks)). Look up full signatures in [Go libraries](go-library.md).
@@ -80,6 +80,7 @@ _, _ = builder.New().Build(ctx, builder.Options{RegistryAuth: auth})
 | --- | --- | --- |
 | `registryauth.FromEnvironment()`, `registryauth.New(dir)` | `DOCKER_AUTH_CONFIG`, then `config.json` | Yes (`credsStore`, `credHelpers`) |
 | `registryauth.NewWithoutHelpers(dir)` | `DOCKER_AUTH_CONFIG`, then `config.json` | No (returns `registryauth.ErrHelpersDisabled` when a helper is configured) |
+| `registryauth.Collections{Store: store}` | `DEVCONTAINERS_OCI_AUTH`, then `store`, then `GITHUB_TOKEN` for `ghcr.io` unless `GITHUB_HOST` names a host other than `github.com` | As `store` does |
 | `registryauth.Static{"ghcr.io": {...}}` | Caller-provided map only (Docker Hub aliases normalized; absent hosts stay anonymous) | No |
 
 When `builder.Options.RegistryAuth` is `nil`, BuildKit reads the Docker client config and Feature/base-image reads use `Builder.Resolver.OCI`. When `dockercompose.Options.RegistryAuth` provides only `EngineAuth`, service builds use those values and never read the Docker client config.
@@ -112,6 +113,8 @@ pj, err := kubernetes.Project(kubernetes.ProjectRequest{
 [`pkg/features`](go-library.md#pkgfeatures) and [`pkg/templates`](go-library.md#pkgtemplates) expose the offline and OCI registry tooling used by the CLI:
 
 - **Package local Features:** `features.Package(ctx, features.PackageOptions{Target: "./src", OutputDir: "./output"})` writes archives and `devcontainer-collection.json` and returns `*features.Collection`. Set `ForceCleanOutputDir: true` only when you want `Package` to delete an existing output directory before writing.
+- **Test local Features:** `features.Test(ctx, features.TestOptions{ProjectFolder: ".", Host: host, Stdout: os.Stdout})` runs the tests of a collection and writes the report to `Stdout`. `Host` is your `features.TestHost`: it starts the container of a generated workspace folder, runs scripts in it, and lists and removes the test containers. When a test fails, the error matches `features.ErrTestsFailed` with `errors.Is`; another error ended the run early.
+- **Publish local Features:** `features.Publish(ctx, client, features.PublishOptions{Target: "./src", Registry: "registry.example.com", Namespace: "example/collection"})` pushes the versions that the registry does not have. `Features` in the result holds the tags and digest of each Feature by ID (the zero value for a version that already exists), and `Order` their order. For the credentials that `dcb features publish` accepts, set the client's `Auth` to `registryauth.Collections{Store: registryauth.FromEnvironment()}`. An error can leave earlier Features published. `oci.Client.PushArtifact` pushes one manifest with its blobs and tags.
 - **Generate READMEs:** `features.GenerateDocumentation(ctx, features.DocumentationOptions{ProjectFolder: "./src", Registry: "ghcr.io", Namespace: "example/collection"})` and `templates.GenerateDocumentation(...)` generate READMEs with optional `DocumentationValue` overrides for deferred JavaScript conversion semantics.
 - **Check outdated versions:** `features.ReadVersionConfig(workspace, configPath)` and `features.LoadVersionInfo(ociClient, config)` return an ordered `VersionReport` (`nil` client uses Docker registry credentials; pass an `*oci.Client` for custom HTTP transport).
 - **Inspect published Features and Templates:** `features.Info(ociClient, mode, identifier, format)` returns manifest, tag, dependency, or verbose reports (`features.ErrInfoUnavailable` accompanies upstream unavailability output); `templates.Metadata(ociClient, ref)` returns the `dev.containers.metadata` JSON annotation without fetching layers.

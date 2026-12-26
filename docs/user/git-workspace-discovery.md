@@ -1,7 +1,7 @@
 ---
 title: Git workspace discovery and process credentials
 product: dcb
-order: 14
+order: 16
 ---
 
 When `--mount-workspace-git-root` is enabled (the default in single-container mode), `dcb` locates the workspace's Git working tree directly from the filesystem and Git configuration files without running the `git` command. Doing discovery natively keeps `dcb` self-contained and lets Go library callers run it without spawning subprocesses, while introducing a small set of deliberate differences from the upstream Dev Container CLI.

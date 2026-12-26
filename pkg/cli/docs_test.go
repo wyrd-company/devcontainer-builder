@@ -88,9 +88,9 @@ func TestDocumentedCommandsExist(t *testing.T) {
 // the exempt command list the same in every public statement of the rule.
 func TestResultLineRuleAgrees(t *testing.T) {
 	const prose = "except help, a valid `exec` invocation, and archive exports to stdout"
-	const proseExempt = "other than `outdated`, `features info`, `features resolve-dependencies`, `upgrade`, `templates metadata`, and `templates generate-docs`"
+	const proseExempt = "other than `outdated`, `upgrade`, `features info`, `features resolve-dependencies`, `features test`, `features publish`, `templates metadata`, and `templates generate-docs`"
 	const manifest = "except help, a valid exec and archive exports to stdout,"
-	const manifestExempt = "other than outdated, features info, features resolve-dependencies, upgrade, templates metadata, and templates generate-docs"
+	const manifestExempt = "other than outdated, upgrade, features info, features resolve-dependencies, features test, features publish, templates metadata, and templates generate-docs"
 	for _, tc := range []struct {
 		file, want, exempt string
 		count              int

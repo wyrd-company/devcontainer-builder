@@ -31,7 +31,8 @@ type PublishOptions struct {
 	// current folder.
 	Target string
 	// Registry defaults to ghcr.io.
-	Registry  string
+	Registry string
+	// Namespace is the repository prefix below the registry. Required.
 	Namespace string
 	// Logger receives progress; a "warning: " prefix marks a skipped version.
 	Logger func(format string, args ...any)
@@ -40,16 +41,23 @@ type PublishOptions struct {
 // PublishedFeature reports one Feature. It is the zero value when the version
 // was already in the registry and nothing was pushed.
 type PublishedFeature struct {
-	PublishedTags      []string `json:"publishedTags,omitempty"`
-	Digest             string   `json:"digest,omitempty"`
-	Version            string   `json:"version,omitempty"`
+	// PublishedTags lists the tags that now name the version.
+	PublishedTags []string `json:"publishedTags,omitempty"`
+	// Digest is the digest of the pushed manifest.
+	Digest string `json:"digest,omitempty"`
+	// Version is the version in the Feature's metadata.
+	Version string `json:"version,omitempty"`
+	// PublishedLegacyIDs lists the legacy IDs that the version was also
+	// published under.
 	PublishedLegacyIDs []string `json:"publishedLegacyIds,omitempty"`
 }
 
 // PublishResult maps Feature IDs to their outcome, in packaging order.
 type PublishResult struct {
+	// Features holds the outcome of each Feature by ID.
 	Features map[string]PublishedFeature
-	Order    []string
+	// Order lists the Feature IDs in packaging order.
+	Order []string
 }
 
 // MarshalJSON writes the upstream object keyed by Feature ID.

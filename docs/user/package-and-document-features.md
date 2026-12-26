@@ -1,7 +1,7 @@
 ---
 title: Package and document local Features and Templates
 product: dcb
-order: 11
+order: 12
 ---
 
 Use these steps to package a local Feature or Feature collection into release archives, generate `README.md` documentation for local Features or Templates, and inspect published OCI Template metadata. None of these commands requires a Docker daemon.
@@ -22,6 +22,8 @@ dcb features package ./src/sample -o ./packaged -f
 - Each Feature must declare `id`, `version`, and `name` (unknown properties are retained; nonempty `legacyIds` adds `currentId`).
 - `--output-folder` (`-o`) defaults to `./output` and fails if the directory already exists unless `--force-clean-output-folder` (`-f`) is passed.
 - Verify that `./packaged` contains `devcontainer-collection.json` and `devcontainer-feature-<id>.tgz` (single Feature) or `devcontainer-feature-<folder>.tgz` (collection) as plain tar archives preserving modes and symlinks, and that stdout prints `"outcome":"success"` with the `features` metadata array.
+
+To push the packaged Features to a registry, see [Publish Features to a registry](publish-features.md); to test them first, see [Test local Features](test-features.md).
 
 ![Terminal screenshot of dcb features package returning collection metadata JSON and dcb features generate-docs writing a Feature README.](assets/package-features.png)
 

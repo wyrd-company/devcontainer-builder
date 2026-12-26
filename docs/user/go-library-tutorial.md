@@ -1,7 +1,7 @@
 ---
 title: Go library tutorial
 product: dcb
-order: 17
+order: 19
 ---
 
 In this tutorial we write a small Go program that uses `pkg/spec`, `pkg/workspace`, and `pkg/host/docker` to load the same synthetic `devcontainer.json` workspace from [Getting started](getting-started.md), bring up the container through the Docker Engine API, execute a command inside it to verify the user, workspace path, and lifecycle marker, and remove the container. It takes about five minutes.

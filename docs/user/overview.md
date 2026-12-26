@@ -1,14 +1,14 @@
 ---
 title: Overview
 product: dcb
-order: 12
+order: 14
 ---
 
 `dcb` builds and runs [development containers](https://containers.dev/) from a `devcontainer.json`. It reads the same configuration as the [Dev Container CLI](https://github.com/devcontainers/cli), installs the same OCI Features, and runs the same lifecycle commands.
 
 - **Build.** `dcb build` turns a configuration into an image. It builds on the Docker daemon's built-in BuildKit, installs each Feature as a separate cached step, and can load, push, or export the result for one or more platforms.
 - **Run.** `dcb up` builds the image when needed, creates and starts the container, and runs the lifecycle commands. `dcb exec` runs a command in it, and `dcb down` removes it. See [Dev container build and startup timeline](devcontainer-timeline.md).
-- **Read.** Commands other than `outdated`, `features info`, `features resolve-dependencies`, `upgrade`, `templates metadata`, and `templates generate-docs` write one JSON result line to stdout, except help, a valid `exec` invocation, and archive exports to stdout. Logs go to stderr. Exit codes separate operation failures (`1`) from invalid invocations (`2`).
+- **Read.** Commands other than `outdated`, `upgrade`, `features info`, `features resolve-dependencies`, `features test`, `features publish`, `templates metadata`, and `templates generate-docs` write one JSON result line to stdout, except help, a valid `exec` invocation, and archive exports to stdout. Logs go to stderr. Exit codes separate operation failures (`1`) from invalid invocations (`2`).
 
 ## Relation to the Dev Container CLI
 
@@ -24,17 +24,17 @@ Differences from the upstream Dev Container CLI:
 | --- | --- |
 | Single static Go binary. | Node.js package. |
 | Builds through the Docker Engine API on the daemon's built-in BuildKit. | Shells out to `docker` and `docker buildx`. |
-| Writes one JSON result line for commands other than `outdated`, `features info`, `features resolve-dependencies`, `upgrade`, `templates metadata`, and `templates generate-docs`, except help, a valid `exec` invocation, and archive exports to stdout. | Output format varies by command. |
+| Writes one JSON result line for commands other than `outdated`, `upgrade`, `features info`, `features resolve-dependencies`, `features test`, `features publish`, `templates metadata`, and `templates generate-docs`, except help, a valid `exec` invocation, and archive exports to stdout. | Output format varies by command. |
 | Docker Engine only. | Docker, or Podman through `--docker-path`. |
 | Can stage the VS Code server into the image at build time with `--vscode-server`. | The editor installs the server on attach. |
-| Adds `down`, `inspect`, `generate`, `server`, `skills`, and `up --no-start`. | Also includes Feature test/publish and additional Template authoring commands. |
+| Adds `down`, `inspect`, `generate`, `server`, `skills`, and `up --no-start`. | Also includes additional Template commands. |
 | Resolves Git workspace roots natively using the calling process's credentials and an explicit `--git-prefix`. | Invokes the host `git` binary. |
 
 See [Git workspace discovery and process credentials](git-workspace-discovery.md) for the exact Git discovery rules, Linux account lookup behavior, and credential boundaries.
 
 ## Requirements
 
-`dcb` requires a Docker Engine reachable through standard `DOCKER_HOST` and related environment variables. The `docker` command is not needed. Both the containerd image store and the classic image store work (OCI archive exports require the containerd image store or a separate BuildKit worker). Podman is not supported. Local Feature packaging, documentation generation, `outdated`, `upgrade`, `features info`, `features resolve-dependencies`, and `templates metadata` do not require Docker.
+`dcb` requires a Docker Engine reachable through standard `DOCKER_HOST` and related environment variables. The `docker` command is not needed. Both the containerd image store and the classic image store work (OCI archive exports require the containerd image store or a separate BuildKit worker). Podman is not supported. Packaging and publishing local Features, documentation generation, `outdated`, `upgrade`, `features info`, `features resolve-dependencies`, and `templates metadata` do not require Docker.
 
 Builds use the daemon's built-in BuildKit by default. To use a separate BuildKit daemon, set `BUILDKIT_HOST` or pass `--buildkit-addr`. See [Configuration](configuration.md#docker-buildkit-and-registry-credentials).
 

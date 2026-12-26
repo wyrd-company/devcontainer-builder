@@ -101,6 +101,7 @@ dcb inspect --workspace-folder .
 - Stage a container before first start in [Create a container before first start](create-before-first-start.md).
 - Control lifecycle hooks and run container commands in [Run lifecycle hooks and shell commands](run-lifecycle-hooks-and-commands.md), pass secrets in [Pass secrets and ephemeral variables at startup](pass-secrets-at-startup.md), install dotfiles in [Install dotfiles on container startup](install-dotfiles-on-startup.md), or install the bundled skill in [Install the bundled agent skill](install-agent-skill.md).
 - Configure workspace mounts, Compose project naming, and `--id-label` selection in [Configure workspace mounts, Compose projects, and ID labels](configure-workspace-mounts-and-labels.md).
-- Pin, inspect, upgrade, package, and document Features in [Pin, inspect, and upgrade Feature versions](manage-feature-lockfiles.md) and [Package and document local Features and Templates](package-and-document-features.md).
+- Pin, inspect, and upgrade Features in [Pin, inspect, and upgrade Feature versions](manage-feature-lockfiles.md).
+- Write your own Features: [test them](test-features.md), [package and document them](package-and-document-features.md), and [publish them](publish-features.md).
 - Look up every command and flag in [Command line](command-line.md) and every `devcontainer.json` property in [Configuration](configuration.md).
 - Embed `dcb` from Go in [Go library tutorial](go-library-tutorial.md).
