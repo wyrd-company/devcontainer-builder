@@ -37,8 +37,8 @@ no unavailable `DOCKER_HOST` or explicit test skips are needed.
 
 ## Feature authoring commands
 
-`test/parity/authoring` compares the `dcb features` authoring commands with
-upstream through golden files. `go test ./test/parity/authoring` runs `dcb` and needs
+`test/parity/authoring` compares the `dcbuild features` authoring commands with
+upstream through golden files. `go test ./test/parity/authoring` runs `dcbuild` and needs
 no Node, Docker or submodule, so `task test` covers it. `task parity:authoring`
 runs the upstream CLI against the same files through npx, and needs the submodule
 for its version (`task reference:init`);
@@ -131,7 +131,7 @@ own workspace instead of the enclosing checkout that holds `.tmp/`. This keeps
 the fixture's workspace paths and mount contents independent of that checkout.
 `TestAdapterUpOptionsSymmetric` records the actual subprocess arguments for every
 fixture without Docker or Node and compares the complete `up` argument lists,
-replacing only the two workspace paths. The captured dcb arguments also pass
+replacing only the two workspace paths. The captured dcbuild arguments also pass
 through its real command parser with a missing configuration, so parsing is
 checked without contacting Docker.
 
@@ -154,13 +154,13 @@ workspace paths and the workspace folder name. Result timestamps are ignored.
 Environment and label maps and mount sets are unordered; metadata and command
 arrays retain their order.
 Unexpected environment values, metadata differences and missing results remain
-visible. The dcb adapter reads the real JSON success result; it rejects extra
+visible. The dcbuild adapter reads the real JSON success result; it rejects extra
 stdout lines, invalid JSON, and error outcomes. It does not manufacture a result
 from inspection.
 
-`Adapter` in `adapter.go` owns CLI arguments. `DCBAdapter` builds only `./cmd/dcb`
-and runs `dcb up --workspace-folder ...`. It passes no option that upstream
-`up` lacks: `--image-name` or `--label` would make dcb build a derived image
+`Adapter` in `adapter.go` owns CLI arguments. `DCBUILDAdapter` builds only `./cmd/dcbuild`
+and runs `dcbuild up --workspace-folder ...`. It passes no option that upstream
+`up` lacks: `--image-name` or `--label` would make dcbuild build a derived image
 for an image-only configuration. VS Code server injection remains omitted.
 BuildKit uses the Docker daemon unless `BUILDKIT_HOST` selects a separate
 existing daemon. Fixture preparation, observation, normalization, and scoring
@@ -171,7 +171,7 @@ then removes containers and labelled images, including after normal errors or
 interrupts. Each workspace folder is named `<run>-<fixture>-<side>`, so Compose
 project names and upstream derived image names are unique to the run and side.
 Cleanup also removes image tags, Compose networks and Compose volumes whose
-name or project contains that run prefix, and the `dcb-<hash>:latest` tag dcb
+name or project contains that run prefix, and the `dcbuild-<hash>:latest` tag dcbuild
 derives from each workspace path; image tags are removed without force.
 Pulled base images and BuildKit cache remain available. Hard kills cannot run
 cleanup; use the unique label recorded in `run.log` to identify

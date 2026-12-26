@@ -4,17 +4,17 @@ product: dcbuild
 order: 13
 ---
 
-Use these steps to publish a local Feature or Feature collection to an OCI registry with `dcb features publish`. The command takes the source folder, packages it in a temporary folder, and pushes the result. It does not need a Docker daemon.
+Use these steps to publish a local Feature or Feature collection to an OCI registry with `dcbuild features publish`. The command takes the source folder, packages it in a temporary folder, and pushes the result. It does not need a Docker daemon.
 
-![Terminal recording showing dcb features publish pushing a Feature with its version tags to a local registry, then skipping the same version when run again.](assets/publish-features.gif)
+![Terminal recording showing dcbuild features publish pushing a Feature with its version tags to a local registry, then skipping the same version when run again.](assets/publish-features.gif)
 
-In this recording we publish a collection with one Feature to a registry on `localhost`, list its tags with `dcb features info tags`, and publish again to see that the existing version is skipped.
+In this recording we publish a collection with one Feature to a registry on `localhost`, list its tags with `dcbuild features info tags`, and publish again to see that the existing version is skipped.
 
 ## Before you publish
 
 - Give each Feature an `id`, `version`, and `name`, as for [packaging](package-and-document-features.md#package-a-local-feature-or-collection). In a collection, the folder of a Feature must have the name of its `id`.
 - Raise `version` for every change. A version that the registry already has is skipped.
-- Supply credentials that can write packages. `dcb` uses the first of these that has credentials for the registry:
+- Supply credentials that can write packages. `dcbuild` uses the first of these that has credentials for the registry:
   1. `DEVCONTAINERS_OCI_AUTH`, with `registry|user|token` entries separated by commas.
   2. The Docker client configuration, which `docker login` writes.
   3. For `ghcr.io`, `GITHUB_TOKEN`, unless `GITHUB_HOST` names a host other than `github.com`.
@@ -24,13 +24,13 @@ In this recording we publish a collection with one Feature to a registry on `loc
 1. Publish a collection to `ghcr.io`, or one Feature to another registry:
 
    ```sh
-   dcb features publish ./src --namespace example/collection
-   dcb features publish ./src/sample --registry registry.example.com --namespace example/collection
+   dcbuild features publish ./src --namespace example/collection
+   dcbuild features publish ./src/sample --registry registry.example.com --namespace example/collection
    ```
 
    Each Feature goes to `<registry>/<namespace>/<id>`, and the collection metadata at `<registry>/<namespace>:latest` is replaced. A registry on `localhost` is reached over plain HTTP.
 
-2. Read the result on stdout. It is one JSON object keyed by Feature ID, as the Dev Container CLI writes it, in place of the usual `dcb` result line. A skipped Feature has an empty object:
+2. Read the result on stdout. It is one JSON object keyed by Feature ID, as the Dev Container CLI writes it, in place of the usual `dcbuild` result line. A skipped Feature has an empty object:
 
    ```json
    {"sample":{"publishedTags":["1","1.2","1.2.3","latest"],"digest":"sha256:0f1e","version":"1.2.3"},"other":{}}
@@ -39,15 +39,15 @@ In this recording we publish a collection with one Feature to a registry on `loc
 3. Check the tags in the registry, with the registry, namespace, and Feature ID that you published. For the two commands of step 1:
 
    ```sh
-   dcb features info tags ghcr.io/example/collection/sample
-   dcb features info tags registry.example.com/example/collection/sample
+   dcbuild features info tags ghcr.io/example/collection/sample
+   dcbuild features info tags registry.example.com/example/collection/sample
    ```
 
-   `dcb features info` reads credentials only from the Docker client configuration, not from `DEVCONTAINERS_OCI_AUTH` or `GITHUB_TOKEN`. When the package is private, run `docker login` for the registry first.
+   `dcbuild features info` reads credentials only from the Docker client configuration, not from `DEVCONTAINERS_OCI_AUTH` or `GITHUB_TOKEN`. When the package is private, run `docker login` for the registry first.
 
-![Terminal screenshot of dcb features publish returning the published tags and digest, dcb features info listing the tags, and a second publish returning an empty object.](assets/publish-features.png)
+![Terminal screenshot of dcbuild features publish returning the published tags and digest, dcbuild features info listing the tags, and a second publish returning an empty object.](assets/publish-features.png)
 
-In the capture above, the first publish returns the tags `1`, `1.0`, `1.0.0`, and `latest`, `dcb features info tags` lists them, and the second publish returns an empty object for `hello`.
+In the capture above, the first publish returns the tags `1`, `1.0`, `1.0.0`, and `latest`, `dcbuild features info tags` lists them, and the second publish returns an empty object for `hello`.
 
 ## Which tags a version gets
 

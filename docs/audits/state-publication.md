@@ -9,7 +9,7 @@ relationships:
 
 `Host.Up` passes the selected `Options.UserDataFolder` to a private run-folder
 allocator. CLI `up` forwards `--user-data-folder` to this host option. The default
-parent is `$TMPDIR/dcb-compose`. The allocator normalizes the parent before
+parent is `$TMPDIR/dcbuild-compose`. The allocator normalizes the parent before
 creating `objects-*` directories. Each run owns a separate directory; none is a
 cache or a reusable completion marker.
 

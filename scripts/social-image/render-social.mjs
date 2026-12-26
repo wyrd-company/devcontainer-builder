@@ -13,7 +13,7 @@ const { chromium } = createRequire(join(site, "package.json"))("@playwright/test
 const fonts = join(site, "node_modules/@fontsource-variable");
 
 const html = readFileSync(join(here, "social.html"), "utf8").replaceAll("__FONTS__", pathToFileURL(fonts).href);
-const page = join(mkdtempSync(join(tmpdir(), "dcb-social-")), "social.html");
+const page = join(mkdtempSync(join(tmpdir(), "dcbuild-social-")), "social.html");
 writeFileSync(page, html);
 
 const browser = await chromium.launch();

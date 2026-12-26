@@ -1,6 +1,6 @@
 Output docs/user/assets/feature-versions.gif
 
-Require dcb
+Require dcbuild
 
 Set Shell "bash"
 Set Framerate 15
@@ -13,7 +13,7 @@ Set TypingSpeed 30ms
 Set WaitTimeout 60s
 
 Hide
-Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-lock.XXXXXX) && mkdir -p "$DEMO_ROOT/ws/.devcontainer"`
+Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcbuild-lock.XXXXXX) && mkdir -p "$DEMO_ROOT/ws/.devcontainer"`
 Enter
 Type `cat <<'EOF' > "$DEMO_ROOT/ws/.devcontainer/devcontainer.json"`
 Enter
@@ -26,17 +26,17 @@ Enter
 Wait+Line /^\$$/
 Show
 
-Type "dcb outdated --workspace-folder ."
+Type "dcbuild outdated --workspace-folder ."
 Enter
 Wait+Screen /git-lfs/
 Wait+Line /^\$$/
 
-Type "dcb upgrade --workspace-folder . --dry-run"
+Type "dcbuild upgrade --workspace-folder . --dry-run"
 Enter
 Wait+Screen /integrity/
 Wait+Line /^\$$/
 
-Type "dcb upgrade --workspace-folder ."
+Type "dcbuild upgrade --workspace-folder ."
 Enter
 Wait+Line /^\$$/
 

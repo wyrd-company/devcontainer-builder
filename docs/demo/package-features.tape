@@ -1,6 +1,6 @@
 Output docs/user/assets/package-features.gif
 
-Require dcb
+Require dcbuild
 
 Set Shell "bash"
 Set Framerate 15
@@ -13,7 +13,7 @@ Set TypingSpeed 30ms
 Set WaitTimeout 60s
 
 Hide
-Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-pkg.XXXXXX) && mkdir -p "$DEMO_ROOT/collection/src/hello"`
+Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcbuild-pkg.XXXXXX) && mkdir -p "$DEMO_ROOT/collection/src/hello"`
 Enter
 Type `cat <<'EOF' > "$DEMO_ROOT/collection/src/hello/devcontainer-feature.json"`
 Enter
@@ -28,12 +28,12 @@ Enter
 Wait+Line /^\$$/
 Show
 
-Type "dcb features package ./src --output-folder ./packaged"
+Type "dcbuild features package ./src --output-folder ./packaged"
 Enter
 Wait+Screen /"id":"hello"/
 Wait+Line /^\$$/
 
-Type "dcb features generate-docs --project-folder ./src --namespace example/collection"
+Type "dcbuild features generate-docs --project-folder ./src --namespace example/collection"
 Enter
 Wait+Line /^\$$/
 

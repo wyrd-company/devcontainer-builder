@@ -4,7 +4,7 @@ product: dcbuild
 order: 21
 ---
 
-`dcb` separates image building, workspace discovery, metadata merging, container hosting, and Kubernetes projection into composable Go packages under `pkg/`. Understanding these boundaries explains which inputs embedders must supply explicitly, which helpers fall back to process environment variables, and how `dcb` keeps single-container Docker, Docker Compose, and Kubernetes behavior aligned.
+`dcbuild` separates image building, workspace discovery, metadata merging, container hosting, and Kubernetes projection into composable Go packages under `pkg/`. Understanding these boundaries explains which inputs embedders must supply explicitly, which helpers fall back to process environment variables, and how `dcbuild` keeps single-container Docker, Docker Compose, and Kubernetes behavior aligned.
 
 ## Explicit inputs and process-environment fallbacks
 

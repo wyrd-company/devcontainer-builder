@@ -17,9 +17,9 @@ description: >-
   repository and the others accept it.
 considered-options:
   1: >-
-    Compile one prefix into `dcb` release builds.
+    Compile one prefix into `dcbuild` release builds.
   2: >-
-    An explicit setting, a `pkg/workspace` option and a `dcb` flag, that names
+    An explicit setting, a `pkg/workspace` option and a `dcbuild` flag, that names
     the prefix; without it, such an include is not read, as if the file were
     missing.
   3: >-
@@ -30,12 +30,12 @@ decision-outcome:
   chosen-option: 2
   justification: >-
     A user who has such an include expects Git's behavior from it, and without
-    a setting cannot make `dcb` read the file that their Git reads. A setting
+    a setting cannot make `dcbuild` read the file that their Git reads. A setting
     gives the exact Git result to a user who knows their Git's prefix, and
-    `dcb` does not guess one: a compiled prefix is wrong for every Git that was
+    `dcbuild` does not guess one: a compiled prefix is wrong for every Git that was
     built with another prefix, and a prefix derived from the `git` found on
     `PATH` is wrong for builds whose prefix is compiled in, such as Homebrew
-    builds. Without the setting, `dcb` reads such an include as a missing file.
+    builds. Without the setting, `dcbuild` reads such an include as a missing file.
     It then differs from Git only when a file exists at that path below the
     host Git's prefix and Git rejects it. Finding no Git root would differ from
     Git in the common case, where no file is there. The setting applies to
@@ -48,7 +48,7 @@ expected-outcomes:
     - Native discovery still needs no Git subprocess, probe or build-specific default.
     - Users without such an include see no change.
   negative:
-    - "`dcb` has an option that the upstream CLI does not have."
+    - "`dcbuild` has an option that the upstream CLI does not have."
     - >-
       Without the setting, a file that Git rejects below its prefix gives a Git
       root where the upstream CLI gives none.

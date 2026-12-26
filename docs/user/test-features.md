@@ -4,11 +4,11 @@ product: dcbuild
 order: 11
 ---
 
-Use these steps to run the tests of a Feature collection in containers with `dcb features test`. It needs a Docker daemon, and it runs the same test folders, scripts, and scenarios as `devcontainer features test`.
+Use these steps to run the tests of a Feature collection in containers with `dcbuild features test`. It needs a Docker daemon, and it runs the same test folders, scripts, and scenarios as `devcontainer features test`.
 
-![Terminal recording showing dcb features test building a container with a local Feature, running its test script, and printing a test report.](assets/test-features.gif)
+![Terminal recording showing dcbuild features test building a container with a local Feature, running its test script, and printing a test report.](assets/test-features.gif)
 
-In this recording we test a collection with one Feature, `hello`. `dcb` builds a container with the Feature, runs `test/hello/test.sh` in it, removes the container, and prints the report.
+In this recording we test a collection with one Feature, `hello`. `dcbuild` builds a container with the Feature, runs `test/hello/test.sh` in it, removes the container, and prints the report.
 
 ## Lay out the tests
 
@@ -40,7 +40,7 @@ reportResults
 1. Run every test of the collection:
 
    ```sh
-   dcb features test --project-folder . --base-image debian:12
+   dcbuild features test --project-folder . --base-image debian:12
    ```
 
    `--base-image` (default `ubuntu:focal`) and `--remote-user` apply to `test.sh` and `duplicate.sh`; a scenario sets its own.
@@ -48,22 +48,22 @@ reportResults
 2. While you work on one Feature, select what runs:
 
    ```sh
-   dcb features test --features hello --skip-scenarios
-   dcb features test --features hello other --filter alpine
-   dcb features test --global-scenarios-only
+   dcbuild features test --features hello --skip-scenarios
+   dcbuild features test --features hello other --filter alpine
+   dcbuild features test --global-scenarios-only
    ```
 
    `--features` without a value selects no Feature. The command then runs no tests, and it can still exit `0` with an empty report. Check that a list from a script is not empty.
 
 3. Read the report at the end of stdout. Each test is listed as `Passed` or `Failed`, and the exit code is `1` when a test fails or a container does not start. Build and startup logs go to stderr; `--quiet` hides them.
 
-![Terminal screenshot of the dcb features test report listing the hello test as passed.](assets/test-features.png)
+![Terminal screenshot of the dcbuild features test report listing the hello test as passed.](assets/test-features.png)
 
-In the capture above, the check of the `hello` test passes, `dcb` removes the one test container, and the report lists `hello` as passed.
+In the capture above, the check of the `hello` test passes, `dcbuild` removes the one test container, and the report lists `hello` as passed.
 
 ## Keep containers, or run several tests at once
 
-At the end, `dcb features test` removes every container on the Docker daemon with the label `devcontainer.is_test_run=true`, as the Dev Container CLI does. That includes the containers of other test runs.
+At the end, `dcbuild features test` removes every container on the Docker daemon with the label `devcontainer.is_test_run=true`, as the Dev Container CLI does. That includes the containers of other test runs.
 
 - **To look into a failure,** pass `--preserve-test-containers`. The containers and their workspace folders stay.
 - **To run several tests at once, or to keep containers you preserved earlier,** pass `--preserve-other-test-containers` to every run. Each run then removes only the containers that it started. The Dev Container CLI does not have this option.

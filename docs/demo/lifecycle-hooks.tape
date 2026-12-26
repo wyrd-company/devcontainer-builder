@@ -1,6 +1,6 @@
 Output docs/user/assets/lifecycle-hooks.gif
 
-Require dcb
+Require dcbuild
 
 Set Shell "bash"
 Set Framerate 15
@@ -13,7 +13,7 @@ Set TypingSpeed 30ms
 Set WaitTimeout 90s
 
 Hide
-Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-life.XXXXXX) && mkdir -p "$DEMO_ROOT/dcb-life/.devcontainer" && cp docs/user/examples/minimal-devcontainer.json "$DEMO_ROOT/dcb-life/.devcontainer/devcontainer.json" && cd "$DEMO_ROOT/dcb-life"`
+Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcbuild-life.XXXXXX) && mkdir -p "$DEMO_ROOT/dcbuild-life/.devcontainer" && cp docs/user/examples/minimal-devcontainer.json "$DEMO_ROOT/dcbuild-life/.devcontainer/devcontainer.json" && cd "$DEMO_ROOT/dcbuild-life"`
 Enter
 Type `export PS1="$ "`
 Enter
@@ -22,17 +22,17 @@ Enter
 Wait+Line /^\$$/
 Show
 
-Type "dcb up --workspace-folder . --skip-post-create"
+Type "dcbuild up --workspace-folder . --skip-post-create"
 Enter
 Wait+Screen /"outcome":"success"/
 Wait+Line /^\$$/
 
-Type "dcb run-user-commands --workspace-folder . --remote-env GREETING=hello --stop-for-personalization"
+Type "dcbuild run-user-commands --workspace-folder . --remote-env GREETING=hello --stop-for-personalization"
 Enter
 Wait+Screen /stopForPersonalization/
 Wait+Line /^\$$/
 
-Type "dcb exec --workspace-folder . -- cat /tmp/dcb-ready"
+Type "dcbuild exec --workspace-folder . -- cat /tmp/dcbuild-ready"
 Enter
 Wait+Screen /(?m)^ready$/
 Wait+Line /^\$$/
@@ -41,12 +41,12 @@ Sleep 400ms
 Screenshot docs/user/assets/lifecycle-hooks.png
 Sleep 400ms
 
-Type "dcb down --workspace-folder ."
+Type "dcbuild down --workspace-folder ."
 Enter
 Wait+Line /^\$$/
 Sleep 400ms
 
 Hide
-Type `dcb down --workspace-folder . >/dev/null 2>&1 || true; rm -rf "$DEMO_ROOT"`
+Type `dcbuild down --workspace-folder . >/dev/null 2>&1 || true; rm -rf "$DEMO_ROOT"`
 Enter
 Wait+Line /^\$$/

@@ -1,4 +1,4 @@
-Require dcb
+Require dcbuild
 
 Set Shell "bash"
 Set FontSize 13
@@ -17,12 +17,12 @@ Enter
 Wait+Line /^\$$/
 Show
 
-Type "dcb version"
+Type "dcbuild version"
 Enter
 Wait+Screen /"version":/
 Wait+Line /^\$$/
 
-Type "dcb --help"
+Type "dcbuild --help"
 Enter
 Wait+Screen /--workspace-folder/
 Wait+Line /^\$$/

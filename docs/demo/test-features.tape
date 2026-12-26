@@ -1,6 +1,6 @@
 Output docs/user/assets/test-features.gif
 
-Require dcb
+Require dcbuild
 
 Set Shell "bash"
 Set Framerate 15
@@ -13,7 +13,7 @@ Set TypingSpeed 30ms
 Set WaitTimeout 120s
 
 Hide
-Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-test.XXXXXX) && mkdir -p "$DEMO_ROOT/collection/src/hello" "$DEMO_ROOT/collection/test/hello"`
+Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcbuild-test.XXXXXX) && mkdir -p "$DEMO_ROOT/collection/src/hello" "$DEMO_ROOT/collection/test/hello"`
 Enter
 Type `cat <<'EOF' > "$DEMO_ROOT/collection/src/hello/devcontainer-feature.json"`
 Enter
@@ -42,7 +42,7 @@ Enter
 Wait+Line /^\$$/
 Show
 
-Type "dcb features test --base-image debian:12 --quiet --preserve-other-test-containers"
+Type "dcbuild features test --base-image debian:12 --quiet --preserve-other-test-containers"
 Enter
 Wait+Screen /Passed: +'hello'/
 Wait+Line /^\$$/

@@ -19,7 +19,7 @@ Optional upstream fixture tests run when the reference submodules are initialize
 The Git account-lookup test builds a C fixture and runs when a C compiler is installed.
 `task test` also runs the workspace tests with the `gitthreadcwd` tag, which
 uses the macOS lookup of relative Git config file names on Linux.
-`task parity` compares `dcb` with the upstream CLI; see the
+`task parity` compares `dcbuild` with the upstream CLI; see the
 [parity harness](test/parity/README.md). Report a parity change in the pull request.
 `task parity:authoring` does so for the Feature authoring commands.
 `task docs:generate` regenerates the CLI, configuration, and Go library reference pages in `docs/user/`. `task docs:captures` regenerates the terminal recordings and screenshots in `docs/user/assets/` from `docs/demo/*.tape` with VHS. `task docs:check` checks public Markdown, generated reference freshness, CLI result-field coverage, published links, `docs/user/docs.yml` asset/navigation coverage, downloadable examples and their companion files, and the Go library tutorial build. `DESIGN.md` describes the logo, favicon, and social image, and `task docs:social` renders the social image.
@@ -36,7 +36,7 @@ Use `task integration:cli` for all shards or `task integration:cli -- users` for
 one shard. The Docker, build, and host integration routes run every CLI shard.
 CI uses the same Docker route. Each shard has the shared 20-minute Go test
 budget. Add each new Docker test to exactly one shard; `task test` checks coverage.
-The test bodies stay in `cmd/dcb` so that test additions need no package move.
+The test bodies stay in `cmd/dcbuild` so that test additions need no package move.
 
 Add a regression test for behavior changes. Keep reference submodules unchanged.
 The project uses Intentional for release notes; retain one initial-release intent

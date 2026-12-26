@@ -6,7 +6,7 @@ relationships:
 # Upstream command option audit
 
 This audit covers `reference/cli` at `131882da9e7faf4618fc37007a35bb8e1981cfdf`
-(package version 0.86.0) and the `dcb` command surface.
+(package version 0.86.0) and the `dcbuild` command surface.
 Parity is the default. Missing commands, hidden flags and experimental flags remain
 in scope. Only the approved native API/BuildKit requirement supports omissions.
 No additional omission is proposed. A future omission that removes a supported
@@ -47,7 +47,7 @@ supports outdated reporting and template metadata.
 
 | Unit | Size | Option pairs | Scope and safety contract |
 | --- | --- | --- | --- |
-| sibling-unit | S | 17 | default-user-env-probe on up, set-up, run-user-commands and exec uses the shell probe with the approved 10-second timeout. The version flag on commands dcb does not have yet comes with those commands. |
+| sibling-unit | S | 17 | default-user-env-probe on up, set-up, run-user-commands and exec uses the shell probe with the approved 10-second timeout. The version flag on commands dcbuild does not have yet comes with those commands. |
 | lifecycle | M | 7 | Lifecycle controls: skip-non-blocking-commands, prebuild, stop-for-personalization, expect-existing-container. |
 | mounts | L | 14 | Workspace mounts and container selection: mount, workspace-mount-consistency, mount-workspace-git-root, mount-git-worktree-common-dir, id-label; mount-workspace-git-root defaults to true; mount-git-worktree-common-dir defaults to false; additional mounts are explicit. |
 | environment | M | 5 | Remote environment and secrets: remote-env, secrets-file; lifecycle secret inputs are separate from configuration remoteEnv metadata. |
@@ -106,11 +106,11 @@ Bob also approved one account-lookup difference: Linux release builds look up
 accounts in `/etc/passwd` only and skip an `include.path` of `~name/` whose
 account is not there; see
 [Relation to the Dev Container CLI](../user/overview.md#relation-to-the-dev-container-cli).
-`dcb` adds `--git-prefix` to up, exec, read-configuration and
+`dcbuild` adds `--git-prefix` to up, exec, read-configuration and
 run-user-commands, the commands with mount-workspace-git-root, and
 `Options.GitPrefix` to `pkg/workspace`; upstream has neither. It names the
 prefix of the host Git's build, where Git reads an `include.path` of
-`%(prefix)/` followed by a relative path. Without it, `dcb` does not read that
+`%(prefix)/` followed by a relative path. Without it, `dcbuild` does not read that
 file. Bob approved the extension and this default; see
 [Explicit Git prefix setting](../decisions/explicit-git-prefix-setting.yml).
 The extension removes no option and is not counted in the dispositions above.
@@ -133,7 +133,7 @@ containerCollectionsOCI.ts:562.
 ## Commands and positional arguments
 
 All 18 upstream leaf commands are included below, with the root and two command
-groups. `dcb features` resolves/stages a configuration, and its subcommands cover
+groups. `dcbuild features` resolves/stages a configuration, and its subcommands cover
 upstream's `features` commands. The `templates` group
 supports metadata and generate-docs. `outdated` reports Feature versions.
 `upgrade` generates Feature lockfiles.
@@ -150,20 +150,20 @@ Command-shape differences alone are not an omission under the epic contract.
 
 The source column names the declaring table and line; help is a yargs built-in.
 Aliases are recorded with their canonical option. `hidden` is part of the audit,
-not a reason to exclude the option. The equivalent column states existing `dcb`
+not a reason to exclude the option. The equivalent column states existing `dcbuild`
 support, not a promised future flag. The sibling-unit label groups additional
 features, dotfiles, environment probing and version support.
 
 ### (root)
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --help | --help | implemented | covered | Registered flag and handler exist; fixture parity remains a separate behavior measure. Source: yargs built-in help. |
 | --version | --version | implemented | sibling-unit | Registered on every command; prints the version result in place of the command, as upstream. Source: devContainersSpecCLI.ts (.version). |
 
 ### build
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --user-data-folder | --user-data-folder | implemented | data-folders | Private host feature/build staging and Compose object materialization honor this folder; existing contents are preserved. Source: devContainersSpecCLI.ts:509. |
 | --docker-path | none | not applicable by design | native-api | Approved native API requirement: runtime integrations use Engine/Compose APIs; executable path selection does not apply. Source: devContainersSpecCLI.ts:510. |
@@ -192,7 +192,7 @@ features, dotfiles, environment probing and version support.
 
 ### exec
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --user-data-folder | --user-data-folder | implemented | data-folders | Private host feature/build staging and Compose object materialization honor this folder; existing contents are preserved. Source: devContainersSpecCLI.ts:1217. |
 | --docker-path | none | not applicable by design | native-api | Approved native API requirement: runtime integrations use Engine/Compose APIs; executable path selection does not apply. Source: devContainersSpecCLI.ts:1218. |
@@ -218,7 +218,7 @@ features, dotfiles, environment probing and version support.
 
 ### features
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --help | --help | implemented | covered | Registered flag and handler exist; fixture parity remains a separate behavior measure. Source: yargs built-in help. |
 | --version | --version | implemented | sibling-unit | Registered on every command; prints the version result in place of the command, as upstream. Source: devContainersSpecCLI.ts (.version). |
@@ -241,7 +241,7 @@ as dotted shorthand; escaped surrogate keys retain their identity until output.
 Dotted publication values retain own properties and repeated arrays until the
 library uses them. Shadowed conversion methods fail at that stage; empty or
 skipped collections and unused GitHub link fields retain the pinned behavior.
-The CLI retains dcb's
+The CLI retains dcbuild's
 JSON result, global diagnostic controls, and invocation-error exit 2. Upstream has
 no stdout result and invocation-error exit 1. Tests: `TestGenerateDocumentationPinnedReadmes`,
 `TestGenerateDocumentationFilesystem`, `TestGenerateDocumentationConversionReadmes`,
@@ -250,7 +250,7 @@ no stdout result and invocation-error exit 1. Tests: `TestGenerateDocumentationP
 `TestGenerateDocumentationDeferredValues`, `TestFeaturesDocumentationDeferredValues`.
 `TestGenerateDocs` in `test/parity/authoring` compares the READMEs with upstream.
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --project-folder (-p) | --project-folder | implemented | feature-docs | Registered with the local documentation handler. Source: featuresCLI/generateDocs.ts:13. |
 | --registry (-r) | --registry | implemented | feature-docs | Registered with the local documentation handler. Source: featuresCLI/generateDocs.ts:14. |
@@ -265,12 +265,12 @@ no stdout result and invocation-error exit 1. Tests: `TestGenerateDocumentationP
 
 `TestInfo` in `test/parity/authoring` compares every mode and format with upstream.
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --log-level | --log-level | implemented | feature-info | Registered for published Feature reporting in all four modes. Source: featuresCLI/info.ts:15. |
 | --output-format | --output-format | implemented | feature-info | Registered for published Feature reporting in all four modes. Source: featuresCLI/info.ts:16. |
 | --help | --help | implemented | feature-info | Registered for published Feature reporting in all four modes. Source: yargs built-in help. |
-| --version | version command | implemented | sibling-unit | dcb registers --version on every command; info reports the CLI version. Source: devContainersSpecCLI.ts (.version). |
+| --version | version command | implemented | sibling-unit | dcbuild registers --version on every command; info reports the CLI version. Source: devContainersSpecCLI.ts (.version). |
 
 ### features package
 
@@ -280,12 +280,12 @@ force is explicit, and writes plain tar archives with the upstream `.tgz` name.
 Single archives use the metadata ID; collection archives use folder names.
 An ID cannot place an archive outside the output directory.
 Nonempty `legacyIds` adds `currentId` in packaged metadata without source edits.
-The CLI retains dcb's JSON-result contract. `TestPackageSingle`,
+The CLI retains dcbuild's JSON-result contract. `TestPackageSingle`,
 `TestPackageCollection`, `TestPackageOutput`, and `TestFeaturesPackageCommand`
 cover the behavior; `TestPackage` in `test/parity/authoring` compares the archives
 and collection metadata with upstream.
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --output-folder (-o) | --output-folder (-o) | implemented | feature-package | Destination defaults to ./output. Source: collectionCommonUtils/package.ts:16. |
 | --force-clean-output-folder (-f) | --force-clean-output-folder (-f) | implemented | feature-package | Existing output is removed only when requested. Source: collectionCommonUtils/package.ts:17. |
@@ -312,7 +312,7 @@ when a failed run left out its latest tag or legacy IDs. `TestPublish` and
 `TestPublishFailures` in `test/parity/authoring` compare exit status, stdout, tags
 and manifests with upstream on local registries.
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --registry (-r) | --registry (-r) | implemented | feature-publish | Defaults to ghcr.io. Source: collectionCommonUtils/publish.ts:12. |
 | --namespace (-n) | --namespace (-n) | implemented | feature-publish | Required. Source: collectionCommonUtils/publish.ts:13. |
@@ -331,12 +331,12 @@ lockfile integrity and override priorities. Cycles print the graph before failur
 `TestResolveDependencies` in `test/parity/authoring` compares stdout and exit status
 with upstream.
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --log-level | --log-level | implemented | feature-dependencies | Registered for the dependency reporting workflow. Source: featuresCLI/resolveDependencies.ts:32. |
 | --workspace-folder | --workspace-folder | implemented | feature-dependencies | Registered for the dependency reporting workflow. Source: featuresCLI/resolveDependencies.ts:33. |
 | --help | --help | implemented | feature-dependencies | Registered for the dependency reporting workflow. Source: yargs built-in help. |
-| --version | version command | implemented | sibling-unit | dcb registers --version on every command; this command reports the CLI version. Source: devContainersSpecCLI.ts (.version). |
+| --version | version command | implemented | sibling-unit | dcbuild registers --version on every command; this command reports the CLI version. Source: devContainersSpecCLI.ts (.version). |
 
 ### features test
 
@@ -344,11 +344,11 @@ with upstream.
 container, each Feature's scenarios and duplicate.sh, then `test/_global`. Containers
 come from the `up` and `exec` commands with upstream's `devcontainer.is_test_run=true`
 label, and cleanup removes every container with that label, as upstream, including
-one of another run on the same daemon. `dcb` adds `--preserve-other-test-containers`,
+one of another run on the same daemon. `dcbuild` adds `--preserve-other-test-containers`,
 which limits cleanup to the containers of this run, so that runs can share a daemon.
 Bob approved the extension and upstream's default; it removes no option and is not
 counted in the dispositions above. The test library script is upstream's. The
-report and script output go to stdout without a `dcb` result, and any failure exits 1.
+report and script output go to stdout without a `dcbuild` result, and any failure exits 1.
 Unlike upstream, cleanup also removes the generated folders and, for containers of
 this run, anonymous volumes and the rest of a Compose project. Feature IDs and
 scenario names cannot leave the `src` and test folders, and writes to a workspace
@@ -357,7 +357,7 @@ A `scenarios.json` can have trailing commas, and scripts get no terminal. An inv
 flag combination exits 2. `TestRunRefusals` and the Docker test `TestRun` in
 `test/parity/authoring` compare the whole of stdout and the exit status with upstream.
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --project-folder (-p) | --project-folder (-p) | implemented | feature-tests | Defaults to the current folder and wins over the deprecated target. Source: featuresCLI/test.ts:14. |
 | --features (-f) | --features (-f) | implemented | feature-tests | Takes space-separated values and repeats. Source: featuresCLI/test.ts:15. |
@@ -383,7 +383,7 @@ OCI HTTP with existing credentials. Lockfiles remain unchanged. Differential
 fixtures exercise tags, locks, digests, metadata fallback, failures, order,
 configuration discovery, and explicit paths.
 
-| Upstream option | dcb equivalent | Disposition | Unit | Evidence |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Evidence |
 | --- | --- | --- | --- | --- |
 | --user-data-folder | --user-data-folder | implemented | outdated | Accepted and unused upstream. |
 | --workspace-folder | --workspace-folder | implemented | outdated | Defaults to current folder. |
@@ -398,7 +398,7 @@ configuration discovery, and explicit paths.
 
 ### read-configuration
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --user-data-folder | --user-data-folder | implemented | data-folders | Private host feature/build staging and Compose object materialization honor this folder; existing contents are preserved. Source: devContainersSpecCLI.ts:960. |
 | --docker-path | none | not applicable by design | native-api | Approved native API requirement: runtime integrations use Engine/Compose APIs; executable path selection does not apply. Source: devContainersSpecCLI.ts:961. |
@@ -428,7 +428,7 @@ Successful responses include the lifecycle `result`: `skipNonBlocking`, `prebuil
 when markers skip commands. Source: `injectHeadless.ts:364-410` and
 `devContainersSpecCLI.ts:933-937`.
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --user-data-folder | --user-data-folder | implemented | data-folders | Private host feature/build staging and Compose object materialization honor this folder; existing contents are preserved. Source: devContainersSpecCLI.ts:753. |
 | --docker-path | none | not applicable by design | native-api | Approved native API requirement: runtime integrations use Engine/Compose APIs; executable path selection does not apply. Source: devContainersSpecCLI.ts:754. |
@@ -463,7 +463,7 @@ when markers skip commands. Source: `injectHeadless.ts:364-410` and
 
 ### set-up
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --docker-path | none | not applicable by design | native-api | Approved native API requirement: runtime integrations use Engine/Compose APIs; executable path selection does not apply. Source: devContainersSpecCLI.ts:340. |
 | --container-data-folder | --container-data-folder | implemented | data-folders | Lifecycle and dotfiles markers honor this folder; exec writes no markers. Source: devContainersSpecCLI.ts:341. |
@@ -490,28 +490,28 @@ when markers skip commands. Source: `injectHeadless.ts:364-410` and
 
 ### templates
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --help | --help | implemented | templates | Template group help. |
 | --version | --version | implemented | sibling-unit | Inherited version flag. |
 
 ### templates apply
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --workspace-folder (-w) | none | needs Bob's decision | template-apply | Upstream overwrites colliding non-omitted regular files. A: preserve upstream overwrite default. B (recommended): refuse collisions by default with an additive overwrite flag. Decide the stricter policy in the future template unit; no policy is approved here. Sources: templatesCLI/apply.ts:14, containerTemplatesOCI.ts:50, containerCollectionsOCI.ts:562. |
-| --template-id (-t) | none | implement | template-apply | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:15. |
-| --template-args (-a) | none | implement | template-apply | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:16. |
-| --features (-f) | none | implement | template-apply | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:17. |
-| --log-level | none | implement | template-apply | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:18. |
-| --tmp-dir | none | implement | template-apply | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:19. |
-| --omit-paths | none | implement | template-apply | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:20. |
-| --help | none | implement | template-apply | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: yargs built-in help. |
-| --version | version command | implement | sibling-unit | dcb registers --version on every command; this command is not implemented yet. Source: devContainersSpecCLI.ts (.version). |
+| --template-id (-t) | none | implement | template-apply | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:15. |
+| --template-args (-a) | none | implement | template-apply | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:16. |
+| --features (-f) | none | implement | template-apply | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:17. |
+| --log-level | none | implement | template-apply | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:18. |
+| --tmp-dir | none | implement | template-apply | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:19. |
+| --omit-paths | none | implement | template-apply | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: templatesCLI/apply.ts:20. |
+| --help | none | implement | template-apply | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: yargs built-in help. |
+| --version | version command | implement | sibling-unit | dcbuild registers --version on every command; this command is not implemented yet. Source: devContainersSpecCLI.ts (.version). |
 
 ### templates generate-docs
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --project-folder (-p) | --project-folder (-p) | implemented | template-docs | Direct child collection folder, default dot. Source: templatesCLI/generateDocs.ts:13. |
 | --github-owner | --github-owner | implemented | template-docs | Metadata link owner, default empty. Source: templatesCLI/generateDocs.ts:14. |
@@ -527,7 +527,7 @@ no standalone `templates package` command; publishing packages Templates.
 
 ### templates metadata
 
-| Upstream option | dcb option | Disposition | Unit | Notes |
+| Upstream option | dcbuild option | Disposition | Unit | Notes |
 | --- | --- | --- | --- | --- |
 | --log-level | --log-level | implemented | template-metadata | Inherited diagnostics flag. Library reads the OCI annotation; stdout carries the JSON value. |
 | --help | --help | implemented | template-metadata | Command help. |
@@ -538,17 +538,17 @@ upstream collection parser semantics. The command reads no layers.
 
 ### templates publish
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
-| --registry (-r) | none | implement | template-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:12. |
-| --namespace (-n) | none | implement | template-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:13. |
-| --log-level | none | implement | template-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:14. |
-| --help | none | implement | template-publish | Command is absent; add the command and this option. Existing dcb features stages features and does not implement this subcommand. Source: yargs built-in help. |
-| --version | version command | implement | sibling-unit | dcb registers --version on every command; this command is not implemented yet. Source: devContainersSpecCLI.ts (.version). |
+| --registry (-r) | none | implement | template-publish | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:12. |
+| --namespace (-n) | none | implement | template-publish | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:13. |
+| --log-level | none | implement | template-publish | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: collectionCommonUtils/publish.ts:14. |
+| --help | none | implement | template-publish | Command is absent; add the command and this option. Existing dcbuild features stages features and does not implement this subcommand. Source: yargs built-in help. |
+| --version | version command | implement | sibling-unit | dcbuild registers --version on every command; this command is not implemented yet. Source: devContainersSpecCLI.ts (.version). |
 
 ### up
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --docker-path | none | not applicable by design | native-api | Approved native API requirement: runtime integrations use Engine/Compose APIs; executable path selection does not apply. Source: devContainersSpecCLI.ts:102. |
 | --docker-compose-path | none | not applicable by design | native-api | Approved native API requirement: runtime integrations use Engine/Compose APIs; executable path selection does not apply. Source: devContainersSpecCLI.ts:103. |
@@ -599,7 +599,7 @@ upstream collection parser semantics. The command reads no layers.
 
 ### upgrade
 
-| Upstream option | dcb equivalent | Disposition | Unit | Reason / source |
+| Upstream option | dcbuild equivalent | Disposition | Unit | Reason / source |
 | --- | --- | --- | --- | --- |
 | --workspace-folder | --workspace-folder | implemented | upgrade | Native library workflow; preserves pinned upstream resolution and write behavior. Source: upgradeCommand.ts:26. |
 | --docker-path | none | not applicable by design | native-api | Approved native API requirement: runtime integrations use Engine/Compose APIs; executable path selection does not apply. Source: upgradeCommand.ts:27. |
@@ -610,7 +610,7 @@ upstream collection parser semantics. The command reads no layers.
 | --feature (-f) [hidden] | --feature (-f) [hidden] | implemented | upgrade | Native library workflow; preserves pinned upstream resolution and write behavior. Source: upgradeCommand.ts:33. |
 | --target-version (-v) [hidden] | --target-version (-v) [hidden] | implemented | upgrade | Native library workflow; preserves pinned upstream resolution and write behavior. Source: upgradeCommand.ts:34. |
 | --help | --help | implemented | upgrade | Native library workflow; preserves pinned upstream resolution and write behavior. Source: yargs built-in help. |
-| --version | --version | implemented | sibling-unit | dcb registers --version on every command. Source: devContainersSpecCLI.ts (.version). |
+| --version | --version | implemented | sibling-unit | dcbuild registers --version on every command. Source: devContainersSpecCLI.ts (.version). |
 
 Dependency reporting follows the upstream HTTPS metadata fallback: retrieval or
 integrity failure leaves an unexpanded archive node. OCI digest mismatch fails
@@ -619,7 +619,7 @@ keys retain JavaScript's sorted-key comparison and output insertion order.
 
 ## Create-only extension
 
-`up --no-start` is a dcb extension with library request fields in both Docker
+`up --no-start` is a dcbuild extension with library request fields in both Docker
 hosts. It uses ordinary creation and discovery, defers all container execution,
 and retains ordinary up behavior when absent. Compose dependency readiness is
 deferred until startup. Create-only rejects Compose and Docker SELinux z/Z bind relabeling

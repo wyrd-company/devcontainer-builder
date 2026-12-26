@@ -1,4 +1,4 @@
-name: dcb-compose-example
+name: dcbuild-compose-example
 services:
   app:
     image: mcr.microsoft.com/devcontainers/base:alpine

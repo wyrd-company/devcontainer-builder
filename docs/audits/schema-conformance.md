@@ -7,7 +7,7 @@ relationships:
 
 # Configuration schema conformance
 
-The upstream Dev Container schemas define configuration forms. DCB-specific
+The upstream Dev Container schemas define configuration forms. DCBUILD-specific
 configuration extensions are not supported. Reference submodules define the
 comparison contract; their commits stay unchanged during application changes.
 

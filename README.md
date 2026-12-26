@@ -1,9 +1,9 @@
-# dcb
+# dcbuild
 
-![dcb logo](docs/user/assets/logo.svg#gh-light-mode-only)
-![dcb logo](docs/user/assets/logo-dark.svg#gh-dark-mode-only)
+![dcbuild logo](docs/user/assets/logo.svg#gh-light-mode-only)
+![dcbuild logo](docs/user/assets/logo-dark.svg#gh-dark-mode-only)
 
-`dcb` builds and runs [development containers](https://containers.dev/) from a
+`dcbuild` builds and runs [development containers](https://containers.dev/) from a
 `devcontainer.json`. It builds images on the Docker daemon's built-in BuildKit,
 and runs host initialization on up. It creates, starts, and runs lifecycle
 commands in containers through the
@@ -15,7 +15,7 @@ help, a valid `exec` invocation, and archive exports to stdout.
 
 Dockerfile build network and extra host options map to native BuildKit controls.
 
-Documentation is at [wyrd.foo/docs/dcb](https://wyrd.foo/docs/dcb), published
+Documentation is at [wyrd.foo/docs/dcbuild](https://wyrd.foo/docs/dcbuild), published
 from [`docs/user/`](docs/user).
 
 Build inputs support local environment and workspace variable substitution.
@@ -25,18 +25,18 @@ Library callers select the environment with `builder.Options.LocalEnv`.
 
 | Method | Command |
 | --- | --- |
-| Homebrew | `brew install wyrd-company/tools/dcb` |
-| npm | `npm install --global @wyrd-company/dcb` |
-| APT | `sudo apt install dcb` |
-| RPM | `sudo dnf install dcb` |
-| AUR | `paru -S dcb-bin` |
-| Go 1.27+ | `go install github.com/wyrd-company/devcontainer-builder/cmd/dcb@latest` |
+| Homebrew | `brew install wyrd-company/tools/dcbuild` |
+| npm | `npm install --global @wyrd-company/dcbuild` |
+| APT | `sudo apt install dcbuild` |
+| RPM | `sudo dnf install dcbuild` |
+| AUR | `paru -S dcbuild-bin` |
+| Go 1.27+ | `go install github.com/wyrd-company/devcontainer-builder/cmd/dcbuild@latest` |
 
 APT and RPM need the [repo.wyrd.foo](https://repo.wyrd.foo) package
-repository. [Installation](https://wyrd.foo/docs/dcb/install) gives the setup
+repository. [Installation](https://wyrd.foo/docs/dcbuild/install) gives the setup
 commands and the release archives.
 
-`dcb` runs on Linux and macOS, on `amd64` and `arm64`. Container operations need
+`dcbuild` runs on Linux and macOS, on `amd64` and `arm64`. Container operations need
 a Docker Engine reachable through the standard `DOCKER_HOST` environment; the
 `docker` command is not needed. Local Feature packaging does not need Docker.
 Podman is not supported.
@@ -44,13 +44,13 @@ Podman is not supported.
 ## Use
 
 ```bash
-dcb up --workspace-folder .
-dcb exec --workspace-folder . -- sh -c 'id && pwd'
-dcb down --workspace-folder .
-dcb features package ./src --output-folder ./packaged
-dcb features generate-docs -p ./src -n example/collection
-dcb features info verbose ghcr.io/example/collection/sample:1
-dcb templates generate-docs -p ./templates
+dcbuild up --workspace-folder .
+dcbuild exec --workspace-folder . -- sh -c 'id && pwd'
+dcbuild down --workspace-folder .
+dcbuild features package ./src --output-folder ./packaged
+dcbuild features generate-docs -p ./src -n example/collection
+dcbuild features info verbose ghcr.io/example/collection/sample:1
+dcbuild templates generate-docs -p ./templates
 ```
 
 ```json
@@ -60,25 +60,25 @@ dcb templates generate-docs -p ./templates
 Build an image and push it for two platforms:
 
 ```bash
-dcb build --workspace-folder . \
+dcbuild build --workspace-folder . \
   --image-name registry.example.com/team/dev:1.0 \
   --platform linux/amd64 --platform linux/arm64 \
   --push
 ```
 
-`dcb --help` lists every command. Exit code `0` is success, `1` is an
+`dcbuild --help` lists every command. Exit code `0` is success, `1` is an
 operation failure, and `2` is an invalid invocation, with a JSON error result.
 After `exec` starts the container command, it passes the command's output
-through and returns its exit code. See [Getting started](https://wyrd.foo/docs/dcb/getting-started),
-[Command line](https://wyrd.foo/docs/dcb/command-line), and
-[Configuration](https://wyrd.foo/docs/dcb/configuration).
+through and returns its exit code. See [Getting started](https://wyrd.foo/docs/dcbuild/getting-started),
+[Command line](https://wyrd.foo/docs/dcbuild/command-line), and
+[Configuration](https://wyrd.foo/docs/dcbuild/configuration).
 
-`dcb skills install` writes an agent skill that describes these commands for
+`dcbuild skills install` writes an agent skill that describes these commands for
 coding agents.
 
 ## Relation to the Dev Container CLI
 
-`dcb` is a separate implementation of the
+`dcbuild` is a separate implementation of the
 [Dev Container specification](https://containers.dev/implementors/spec/), with
 the goal of feature parity with
 [`devcontainers/cli`](https://github.com/devcontainers/cli). It uses the same
@@ -88,7 +88,7 @@ the same.
 
 The [parity harness](test/parity) runs both CLIs on upstream fixtures and
 reports the share of results that match. Some upstream behavior is not yet
-matched. [Overview](https://wyrd.foo/docs/dcb/overview) lists the differences.
+matched. [Overview](https://wyrd.foo/docs/dcbuild/overview) lists the differences.
 
 ### Not yet supported
 
@@ -96,7 +96,7 @@ These upstream command families are not yet supported:
 
 - [Template commands other than `templates metadata` and `templates generate-docs`](https://github.com/wyrd-company/devcontainer-builder/issues/23)
 
-`dcb outdated` reports current, wanted, and latest OCI Feature versions as a text
+`dcbuild outdated` reports current, wanted, and latest OCI Feature versions as a text
 table or with `--output-format json`. It does not need Docker or change lockfiles.
 
 ## Developers
@@ -105,7 +105,7 @@ The packages under [`pkg/`](pkg) build images, run containers on Docker or
 Kubernetes, and convert configurations into Kubernetes Pods. They can be
 embedded in a service or an operator. Image-source Kubernetes projection supports
 command overrides and configuration-over-Feature environment precedence. See
-[Go libraries](https://wyrd.foo/docs/dcb/go-library).
+[Go libraries](https://wyrd.foo/docs/dcbuild/go-library).
 
 Dockerfile `build.options` supports native BuildKit cache bypass, image pulling,
 networking, image labels,
@@ -177,6 +177,6 @@ wrapper on Docker and Kubernetes. Docker `--rm` uses native Engine automatic
 deletion. Kubernetes reports enabled `--rm` as unsupported because a standalone
 Pod has no equivalent deletion behavior; a final `--rm=false` is accepted.
 
-Create containers before their first start with `dcb up --no-start`, then bind
-external resources and run ordinary `dcb up`. The Go hosts expose the same mode
+Create containers before their first start with `dcbuild up --no-start`, then bind
+external resources and run ordinary `dcbuild up`. The Go hosts expose the same mode
 through `UpRequest.NoStart`. See [Create a container before first start](docs/user/create-before-first-start.md).

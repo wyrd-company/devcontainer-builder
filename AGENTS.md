@@ -4,7 +4,7 @@ relationships:
 ---
 # devcontainer-builder
 
-Go libraries and the `dcb` command for development containers.
+Go libraries and the `dcbuild` command for development containers.
 
 Use the verbs in `taskfile.yml`; `task check` is the pre-review gate.
 `task --list-all` includes integration and reference maintenance commands.

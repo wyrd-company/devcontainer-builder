@@ -42,11 +42,10 @@ docs-only tag publishes separately.
 
 ## Recover an existing release
 
-Use **Recover release publication** for a final GitHub release whose build
-outputs are already public:
+Use **Recover release publication** at the original release tag for a final GitHub release whose build outputs are already public. The tagged workflow uses the same package names as the original release.
 
 ```sh
-gh workflow run recover-release.yml -f version=1.2.3
+gh workflow run recover-release.yml --ref 1.2.3 -f version=1.2.3
 ```
 
 Recovery downloads the original archives, packages, checksums and manifest.

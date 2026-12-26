@@ -6,15 +6,15 @@ order: 19
 
 In this tutorial we write a small Go program that uses `pkg/spec`, `pkg/workspace`, and `pkg/host/docker` to load the same synthetic `devcontainer.json` workspace from [Getting started](getting-started.md), bring up the container through the Docker Engine API, execute a command inside it to verify the user, workspace path, and lifecycle marker, and remove the container. It takes about five minutes.
 
-Before we start, make sure you have Go 1.27 or later installed, a reachable Docker Engine, and the `dcb-demo` workspace from [Getting started](getting-started.md) containing `.devcontainer/devcontainer.json` ([minimal-devcontainer.json](examples/minimal-devcontainer.json)).
+Before we start, make sure you have Go 1.27 or later installed, a reachable Docker Engine, and the `dcbuild-demo` workspace from [Getting started](getting-started.md) containing `.devcontainer/devcontainer.json` ([minimal-devcontainer.json](examples/minimal-devcontainer.json)).
 
 ## Initialize a Go module
 
-Start from the parent directory that holds `dcb-demo` (if you are still inside `dcb-demo`, run `cd ..` first), then create a sibling Go module:
+Start from the parent directory that holds `dcbuild-demo` (if you are still inside `dcbuild-demo`, run `cd ..` first), then create a sibling Go module:
 
 ```sh
-mkdir dcb-embed-demo && cd dcb-embed-demo
-go mod init example.com/dcb-embed-demo
+mkdir dcbuild-embed-demo && cd dcbuild-embed-demo
+go mod init example.com/dcbuild-embed-demo
 ```
 
 ## Load the configuration, start the container, exec, and clean up
@@ -98,7 +98,7 @@ func run(workspaceDir string) error {
 
 	execRes, err := host.Exec(ctx, docker.ExecRequest{
 		ContainerID: upRes.ContainerID,
-		Cmd:         []string{"sh", "-c", "whoami && pwd && cat /tmp/dcb-ready"},
+		Cmd:         []string{"sh", "-c", "whoami && pwd && cat /tmp/dcbuild-ready"},
 		User:        dc.RemoteUser,
 		WorkDir:     placement.WorkspaceFolder,
 	})
@@ -110,7 +110,7 @@ func run(workspaceDir string) error {
 }
 ```
 
-Passing an empty `LocalEnv` map keeps host environment variables out of variable substitution; passing `nil` writers in `ExecRequest` captures stdout and stderr into `execRes.Stdout` and `execRes.Stderr`. See [Build, host, and projection architecture](build-and-host-architecture.md) for how client and environment boundaries work across `dcb`'s Go packages.
+Passing an empty `LocalEnv` map keeps host environment variables out of variable substitution; passing `nil` writers in `ExecRequest` captures stdout and stderr into `execRes.Stdout` and `execRes.Stderr`. See [Build, host, and projection architecture](build-and-host-architecture.md) for how client and environment boundaries work across `dcbuild`'s Go packages.
 
 ## Resolve dependencies and run the program
 
@@ -121,10 +121,10 @@ go get github.com/wyrd-company/devcontainer-builder@latest
 go mod tidy
 ```
 
-Now we run our program against the sibling `dcb-demo` workspace:
+Now we run our program against the sibling `dcbuild-demo` workspace:
 
 ```sh
-go run . ../dcb-demo
+go run . ../dcbuild-demo
 ```
 
 We see the created container's short ID, the executed `postCreateCommand` lifecycle phase, exit code `0`, and the verified user, workspace path, and lifecycle marker output, after which `defer host.Remove` cleans up the container:
@@ -133,7 +133,7 @@ We see the created container's short ID, the executed `postCreateCommand` lifecy
 container=3f1c8a9b2d0e created=true phases=[postCreateCommand]
 exit=0
 vscode
-/workspaces/dcb-demo
+/workspaces/dcbuild-demo
 ready
 ```
 

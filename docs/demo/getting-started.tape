@@ -1,6 +1,6 @@
 Output docs/user/assets/getting-started.gif
 
-Require dcb
+Require dcbuild
 
 Set Shell "bash"
 Set Framerate 15
@@ -13,7 +13,7 @@ Set TypingSpeed 30ms
 Set WaitTimeout 90s
 
 Hide
-Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-demo.XXXXXX) && mkdir -p "$DEMO_ROOT/dcb-demo/.devcontainer" && cp docs/user/examples/minimal-devcontainer.json "$DEMO_ROOT/dcb-demo/.devcontainer/devcontainer.json" && cd "$DEMO_ROOT/dcb-demo"`
+Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcbuild-demo.XXXXXX) && mkdir -p "$DEMO_ROOT/dcbuild-demo/.devcontainer" && cp docs/user/examples/minimal-devcontainer.json "$DEMO_ROOT/dcbuild-demo/.devcontainer/devcontainer.json" && cd "$DEMO_ROOT/dcbuild-demo"`
 Enter
 Type `export PS1="$ "`
 Enter
@@ -22,17 +22,17 @@ Enter
 Wait+Line /^\$$/
 Show
 
-Type "dcb up --workspace-folder ."
+Type "dcbuild up --workspace-folder ."
 Enter
 Wait+Screen /"outcome":"success"/
 Wait+Line /^\$$/
 
-Type "dcb exec --workspace-folder . -- sh -c 'whoami && pwd && cat /tmp/dcb-ready'"
+Type "dcbuild exec --workspace-folder . -- sh -c 'whoami && pwd && cat /tmp/dcbuild-ready'"
 Enter
 Wait+Screen /(?m)^ready$/
 Wait+Line /^\$$/
 
-Type "dcb down --workspace-folder ."
+Type "dcbuild down --workspace-folder ."
 Enter
 Wait+Line /^\$$/
 Sleep 400ms
@@ -41,6 +41,6 @@ Screenshot docs/user/assets/up-exec-down.png
 Sleep 600ms
 
 Hide
-Type `dcb down --workspace-folder . >/dev/null 2>&1 || true; rm -rf "$DEMO_ROOT"`
+Type `dcbuild down --workspace-folder . >/dev/null 2>&1 || true; rm -rf "$DEMO_ROOT"`
 Enter
 Wait+Line /^\$$/

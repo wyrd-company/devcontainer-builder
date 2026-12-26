@@ -41,7 +41,7 @@ var (
 	envPrefix  = regexp.MustCompile(`^[A-Z_][A-Z0-9_]*=\S*$`)
 )
 
-// TestDocumentedCommandsExist checks that every dcb command line and every
+// TestDocumentedCommandsExist checks that every dcbuild command line and every
 // flag the public documentation names exists in the command tree.
 func TestDocumentedCommandsExist(t *testing.T) {
 	root := (&application{}).command()
@@ -74,7 +74,7 @@ func TestDocumentedCommandsExist(t *testing.T) {
 			}
 			flags++
 			if !hasFlag(root, strings.TrimPrefix(flag, "--")) {
-				t.Errorf("%s: flag %s is not a dcb flag", file, flag)
+				t.Errorf("%s: flag %s is not a dcbuild flag", file, flag)
 			}
 		}
 	}
@@ -121,54 +121,54 @@ func TestCheckCommand(t *testing.T) {
 		line string
 		ok   bool
 	}{
-		{"dcb up --log-level debug --workspace-folder .", true},
-		{"dcb up --allow-project-conflict --workspace-folder .", true},
-		{"dcb exec --workspace-folder . -- ls --all", true},
-		{"dcb skills install --dir .agents/skills", true},
-		{"dcb build --load=false", true},
-		{"dcb up --push", false},
-		{"dcb up --rm", false},
-		{"dcb up --health-cmd value", false},
-		{"dcb up --health-interval 1s", false},
-		{"dcb up --health-timeout 1s", false},
-		{"dcb up --health-start-period 1s", false},
-		{"dcb up --health-start-interval 1s", false},
-		{"dcb up --health-retries 2", false},
-		{"dcb up --no-healthcheck", false},
-		{"dcb up --log-driver none", false},
-		{"dcb up --cpu-period 100000", false},
-		{"dcb up --memory-swappiness 50", false},
-		{"dcb up --blkio-weight 500", false},
-		{"dcb up --storage-opt size=1G", false},
-		{"dcb up --ip 192.0.2.2", false},
-		{"dcb up --ip6 2001:db8::2", false},
-		{"dcb up --link-local-ip 169.254.1.2", false},
-		{"dcb up --cpu-count 1", false},
-		{"dcb up --cpu-percent 10", false},
-		{"dcb up --io-maxbandwidth 1mb", false},
-		{"dcb up --io-maxiops 10", false},
-		{"dcb up --umask 0022", false},
-		{"dcb up --kernel-memory 64m", false},
+		{"dcbuild up --log-level debug --workspace-folder .", true},
+		{"dcbuild up --allow-project-conflict --workspace-folder .", true},
+		{"dcbuild exec --workspace-folder . -- ls --all", true},
+		{"dcbuild skills install --dir .agents/skills", true},
+		{"dcbuild build --load=false", true},
+		{"dcbuild up --push", false},
+		{"dcbuild up --rm", false},
+		{"dcbuild up --health-cmd value", false},
+		{"dcbuild up --health-interval 1s", false},
+		{"dcbuild up --health-timeout 1s", false},
+		{"dcbuild up --health-start-period 1s", false},
+		{"dcbuild up --health-start-interval 1s", false},
+		{"dcbuild up --health-retries 2", false},
+		{"dcbuild up --no-healthcheck", false},
+		{"dcbuild up --log-driver none", false},
+		{"dcbuild up --cpu-period 100000", false},
+		{"dcbuild up --memory-swappiness 50", false},
+		{"dcbuild up --blkio-weight 500", false},
+		{"dcbuild up --storage-opt size=1G", false},
+		{"dcbuild up --ip 192.0.2.2", false},
+		{"dcbuild up --ip6 2001:db8::2", false},
+		{"dcbuild up --link-local-ip 169.254.1.2", false},
+		{"dcbuild up --cpu-count 1", false},
+		{"dcbuild up --cpu-percent 10", false},
+		{"dcbuild up --io-maxbandwidth 1mb", false},
+		{"dcbuild up --io-maxiops 10", false},
+		{"dcbuild up --umask 0022", false},
+		{"dcbuild up --kernel-memory 64m", false},
 
-		{"dcb up --blkio-weight-device /dev/sample:10", false},
-		{"dcb up --device-read-bps /dev/sample:10", false},
-		{"dcb up --device-write-bps /dev/sample:10", false},
-		{"dcb up --device-read-iops /dev/sample:10", false},
-		{"dcb up --device-write-iops /dev/sample:10", false},
+		{"dcbuild up --blkio-weight-device /dev/sample:10", false},
+		{"dcbuild up --device-read-bps /dev/sample:10", false},
+		{"dcbuild up --device-write-bps /dev/sample:10", false},
+		{"dcbuild up --device-read-iops /dev/sample:10", false},
+		{"dcbuild up --device-write-iops /dev/sample:10", false},
 
-		{"dcb up --cpu-shares 512", false},
-		{"dcb up --pids-limit 8", false},
-		{"dcb up --oom-score-adj 100", false},
-		{"dcb up --oom-kill-disable", false},
-		{"dcb up --cpu-quota 50000", false},
-		{"dcb up --cpu-rt-period 100000", false},
-		{"dcb up --cpu-rt-runtime 50000", false},
-		{"dcb up --log-opt tag=sample", false},
-		{"dcb up --env-file values", false},
-		{"dcb up --label-file values", false},
-		{"dcb skills --dir x", false},
-		{"dcb features generate-docs --namespace example/collection --projectFolder .", true},
-		{"dcb features generate-docs --namespace example/collection --projectMissing .", false},
+		{"dcbuild up --cpu-shares 512", false},
+		{"dcbuild up --pids-limit 8", false},
+		{"dcbuild up --oom-score-adj 100", false},
+		{"dcbuild up --oom-kill-disable", false},
+		{"dcbuild up --cpu-quota 50000", false},
+		{"dcbuild up --cpu-rt-period 100000", false},
+		{"dcbuild up --cpu-rt-runtime 50000", false},
+		{"dcbuild up --log-opt tag=sample", false},
+		{"dcbuild up --env-file values", false},
+		{"dcbuild up --label-file values", false},
+		{"dcbuild skills --dir x", false},
+		{"dcbuild features generate-docs --namespace example/collection --projectFolder .", true},
+		{"dcbuild features generate-docs --namespace example/collection --projectMissing .", false},
 	} {
 		problems := checkCommand(root, commandWords(tc.line))
 		if (len(problems) == 0) != tc.ok {
@@ -178,11 +178,11 @@ func TestCheckCommand(t *testing.T) {
 }
 
 func TestDocumentedText(t *testing.T) {
-	doc := "Run `dcb up --tty` with `--log-level` and `npm`.\n\n" +
-		"```bash\nBUILDKIT_HOST=tcp://x:1 \\\n  dcb build --push\nnpm install --global x\n```\n" +
+	doc := "Run `dcbuild up --tty` with `--log-level` and `npm`.\n\n" +
+		"```bash\nBUILDKIT_HOST=tcp://x:1 \\\n  dcbuild build --push\nnpm install --global x\n```\n" +
 		"After `--keep`.\n"
 	lines, spans := documentedText(doc)
-	wantLines := []string{"dcb up --tty", "BUILDKIT_HOST=tcp://x:1    dcb build --push", "npm install --global x"}
+	wantLines := []string{"dcbuild up --tty", "BUILDKIT_HOST=tcp://x:1    dcbuild build --push", "npm install --global x"}
 	if strings.Join(lines, "|") != strings.Join(wantLines, "|") {
 		t.Errorf("lines = %q, want %q", lines, wantLines)
 	}
@@ -193,7 +193,7 @@ func TestDocumentedText(t *testing.T) {
 		t.Errorf("commandWords skipped the environment prefix wrongly: %q", got)
 	}
 	if commandWords(lines[2]) != nil {
-		t.Errorf("npm line read as a dcb command")
+		t.Errorf("npm line read as a dcbuild command")
 	}
 }
 
@@ -217,7 +217,7 @@ func documentedText(doc string) (lines, spans []string) {
 			continue
 		}
 		for _, m := range inlineCode.FindAllStringSubmatch(line, -1) {
-			if strings.HasPrefix(m[1], "dcb ") {
+			if strings.HasPrefix(m[1], "dcbuild ") {
 				lines = append(lines, m[1])
 			} else {
 				spans = append(spans, m[1])
@@ -227,14 +227,14 @@ func documentedText(doc string) (lines, spans []string) {
 	return lines, spans
 }
 
-// commandWords returns the arguments of a dcb command line, or nil when the
-// line does not run dcb. Leading environment assignments are skipped.
+// commandWords returns the arguments of a dcbuild command line, or nil when the
+// line does not run dcbuild. Leading environment assignments are skipped.
 func commandWords(line string) []string {
 	words := strings.Fields(line)
 	for len(words) > 0 && envPrefix.MatchString(words[0]) {
 		words = words[1:]
 	}
-	if len(words) == 0 || words[0] != "dcb" {
+	if len(words) == 0 || words[0] != "dcbuild" {
 		return nil
 	}
 	return words[1:]

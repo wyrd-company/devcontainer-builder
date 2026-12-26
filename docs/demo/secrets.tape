@@ -1,6 +1,6 @@
 Output docs/user/assets/secrets.gif
 
-Require dcb
+Require dcbuild
 
 Set Shell "bash"
 Set Framerate 15
@@ -13,36 +13,36 @@ Set TypingSpeed 30ms
 Set WaitTimeout 90s
 
 Hide
-Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcb-secrets.XXXXXX) && mkdir -p "$DEMO_ROOT/dcb-secrets/.devcontainer"`
+Type `unset DEMO_ROOT; DEMO_ROOT=$(mktemp -d /tmp/dcbuild-secrets.XXXXXX) && mkdir -p "$DEMO_ROOT/dcbuild-secrets/.devcontainer"`
 Enter
-Type `cat <<'EOF' > "$DEMO_ROOT/dcb-secrets/.devcontainer/devcontainer.json"`
+Type `cat <<'EOF' > "$DEMO_ROOT/dcbuild-secrets/.devcontainer/devcontainer.json"`
 Enter
-Type `{"name":"dcb-secrets","image":"mcr.microsoft.com/devcontainers/base:alpine","remoteUser":"vscode","postCreateCommand":"sh -c 'echo mode=$SAMPLE_MODE token=$DEMO_TOKEN'"}`
+Type `{"name":"dcbuild-secrets","image":"mcr.microsoft.com/devcontainers/base:alpine","remoteUser":"vscode","postCreateCommand":"sh -c 'echo mode=$SAMPLE_MODE token=$DEMO_TOKEN'"}`
 Enter
 Type `EOF`
 Enter
-Type `cat <<'EOF' > "$DEMO_ROOT/dcb-secrets/secrets.json"`
+Type `cat <<'EOF' > "$DEMO_ROOT/dcbuild-secrets/secrets.json"`
 Enter
 Type `{"DEMO_TOKEN":"super-secret-value"}`
 Enter
 Type `EOF`
 Enter
-Type `cd "$DEMO_ROOT/dcb-secrets" && export PS1="$ " && clear`
+Type `cd "$DEMO_ROOT/dcbuild-secrets" && export PS1="$ " && clear`
 Enter
 Wait+Line /^\$$/
 Show
 
-Type "dcb up --workspace-folder . --remote-env SAMPLE_MODE=test --secrets-file ./secrets.json"
+Type "dcbuild up --workspace-folder . --remote-env SAMPLE_MODE=test --secrets-file ./secrets.json"
 Enter
 Wait+Screen /\*\*\*\*\*\*\*\*/
 Wait+Line /^\$$/
 
-Type `dcb exec --workspace-folder . -- sh -c 'printf "token=%s\n" "${DEMO_TOKEN:-unset}"'`
+Type `dcbuild exec --workspace-folder . -- sh -c 'printf "token=%s\n" "${DEMO_TOKEN:-unset}"'`
 Enter
 Wait+Screen /token=unset/
 Wait+Line /^\$$/
 
-Type "dcb down --workspace-folder ."
+Type "dcbuild down --workspace-folder ."
 Enter
 Wait+Line /^\$$/
 Sleep 400ms
@@ -51,6 +51,6 @@ Screenshot docs/user/assets/secrets.png
 Sleep 600ms
 
 Hide
-Type `dcb down --workspace-folder . >/dev/null 2>&1 || true; rm -rf "$DEMO_ROOT"`
+Type `dcbuild down --workspace-folder . >/dev/null 2>&1 || true; rm -rf "$DEMO_ROOT"`
 Enter
 Wait+Line /^\$$/

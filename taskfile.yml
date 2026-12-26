@@ -40,8 +40,8 @@ tasks:
     cmds:
       - mkdir -p bin
       - |
-        version="$(sed -n 's/^ *version: *//p' docs/user/docs.yml | head -n 1)"
-        go build -ldflags "-X main.Version=${version:-dev}" -o bin/dcb ./cmd/dcbuild
+        version="${RELEASE_VERSION:-$(sed -n 's/^ *version: *//p' docs/user/docs.yml | head -n 1)}"
+        go build -ldflags "-X main.Version=${version:-dev}" -o bin/dcbuild ./cmd/dcbuild
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/getting-started.tape
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/install.tape
       - PATH="{{.ROOT_DIR}}/bin:$PATH" vhs docs/demo/build-and-export.tape

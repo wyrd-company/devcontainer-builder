@@ -1,5 +1,5 @@
 {
-  "name": "dcb-dockerfile-example",
+  "name": "dcbuild-dockerfile-example",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".",

@@ -1,8 +1,8 @@
 ---
 version: alpha
-name: dcb
+name: dcbuild
 description: >-
-  The visual identity of dcb: a stack of three layers with the top layer lit,
+  The visual identity of dcbuild: a stack of three layers with the top layer lit,
   set beside a Geist Mono wordmark. It uses the wyrd.foo palette, the dark
   theme without a suffix and the light theme with `-light`.
 colors:
@@ -92,22 +92,22 @@ components:
     height: "{spacing.social-bar}"
 ---
 
-# dcb design
+# dcbuild design
 
 The tokens above name the values in `docs/user/assets/`. The wyrd.foo design
-system supplies the palette and the type faces, so the dcb assets sit beside
+system supplies the palette and the type faces, so the dcbuild assets sit beside
 every other Wyrd Tools product without a separate theme.
 
 ## Overview
 
-dcb is a command-line tool that turns a `devcontainer.json` into an image and
+dcbuild is a command-line tool that turns a `devcontainer.json` into an image and
 a running container. The identity is plain and technical: one mark, one
 accent, monospace for the name.
 
 - **The mark is layers.** Three stacked layers stand for the image layers that
-  dcb builds. The top layer is solid and in the accent colour; the two below
+  dcbuild builds. The top layer is solid and in the accent colour; the two below
   are strokes.
-- **The name is monospace.** `dcb` is lower case, in Geist Mono, wherever it
+- **The name is monospace.** `dcbuild` is lower case, in Geist Mono, wherever it
   is the subject.
 - **One accent.** Blue is the only hue. The lower layers and all text are
   neutral.
@@ -143,7 +143,7 @@ Both faces are the ones the wyrd.foo site self-hosts.
 
 | Token | Where |
 | --- | --- |
-| `product-name` | The `dcb` wordmark beside the mark on the social image. |
+| `product-name` | The `dcbuild` wordmark beside the mark on the social image. |
 | `headline` | The tagline on the social image: "Build and run development containers from devcontainer.json." |
 | `subline` | The line under the headline on the social image. |
 | `url` | The docs address at the bottom right of the social image. |
@@ -193,7 +193,7 @@ the wyrd.foo "W" tile.
   `primary` tile, with the top layer filled. It has the same colours in both
   themes, as the wyrd.foo favicon does.
 - **Social image.** `docs/user/assets/social.png`, 1200×630, dark. From the
-  top: the dark logo and the `dcb` wordmark in `primary`, the headline, the
+  top: the dark logo and the `dcbuild` wordmark in `primary`, the headline, the
   subline, and the address, with `social-accent-bar` along the bottom edge.
   It is rendered from `scripts/social-image/social.html` by `task docs:social`.
   The task uses the Playwright and the fonts of a wyrd.foo checkout, which
@@ -207,7 +207,7 @@ the wyrd.foo "W" tile.
 - Do keep the top layer solid and in the accent colour, and the lower layers
   as strokes.
 - Do use `logo-dark.svg` on dark backgrounds and `logo.svg` on light ones.
-- Do set the name as `dcb`, lower case, in Geist Mono.
+- Do set the name as `dcbuild`, lower case, in Geist Mono.
 - Do re-render `social.png` with `task docs:social` when the tagline or the
   headline text changes.
 - Don't add a second accent hue, a gradient or a shadow to the mark.
