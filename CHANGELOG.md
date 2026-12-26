@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0
+
+### Breaking
+
+- Building dcb from source now requires Go 1.27 or later.
+- Dockerfile parsing rejects unknown flags on `ARG` and `STOPSIGNAL` that older versions ignored. Remove the offending flags before building with dcb.
+- BuildKit rejects DSA private-key files passed with `--ssh`. Register a replacement key such as Ed25519 with the SSH server, then point `--ssh` to the new private-key file.
+- Reading the tags of a Feature from a registry on `localhost` now uses plain HTTP, as reading its manifests already did. A registry that serves only HTTPS there no longer answers `dcb outdated` and `dcb features info tags`, or `PublishedTags` and `PublishedTagValue` in `pkg/oci`. Refer to it by another host name.
+
+### Features
+
+- `dcb features test` runs the tests, scenarios and duplicate tests of a Feature collection in containers. `--preserve-other-test-containers` limits its cleanup to the containers of the run. Go programs can call `features.Test`.
+- `dcb features publish` packages local Features and publishes them, with their semantic version tags and collection metadata, to an OCI registry. Go programs can call `features.Publish`.
+
+### Fixes
+
+- CLI help shows the optional true or false value for boolean flags, and invalid boolean values report which values to use.
+- `dcb features package` writes collection metadata, and the metadata of Features with `legacyIds`, with the same bytes as the Dev Container CLI.
+- Update Compose loading to resolve nested include paths, apply deploy restart policies with their retry counts, and report invalid memory sizes, bind sources, file modes and YAML syntax.
+
 ## 0.3.1
 
 ### Fixes

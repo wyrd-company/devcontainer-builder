@@ -104,7 +104,6 @@ def render_formula(dist, version, checksums):
         "class Dcb < Formula",
         f'  desc "{manifest.PACKAGE["description"]}"',
         f'  homepage "{manifest.PACKAGE["homepage"]}"',
-        f'  version "{version}"',
         f'  license "{manifest.PACKAGE["license"]}"',
     ]
     for osname in ["darwin", "linux"]:
