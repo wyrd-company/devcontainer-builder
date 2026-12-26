@@ -67,7 +67,7 @@ Build output, lifecycle command output, and diagnostics go to stderr. `--log-lev
 - **Configuration snapshots:** Pass `--include-configuration` or `--include-merged-configuration` on `up` or `set-up`, or run `dcb read-configuration --workspace-folder . --include-merged-configuration --include-features-configuration`.
 - **Published Feature inspection:** `dcb features info` queries `manifest`, `tags`, `dependencies`, or `verbose` metadata from an OCI registry without staging files or writing lockfiles.
 - **Feature test report:** `dcb features test` writes its progress and test report to stdout and exits `1` when a test fails or a container does not start. See [Test local Features](test-features.md).
-- **Published Features:** `dcb features publish` writes one JSON object keyed by Feature ID, with `publishedTags`, `digest`, `version`, and `publishedLegacyIds` for each Feature that it published. See [Publish Features to a registry](publish-features.md).
+- **Published Features:** `dcb features publish` writes one JSON object keyed by Feature ID, with `publishedTags`, `digest`, and `version` for each Feature that it published, and `publishedLegacyIds` when it also published the version under a legacy ID. A skipped Feature has an empty object. See [Publish Features to a registry](publish-features.md).
 - **Feature dependency resolution:** `dcb features resolve-dependencies` prints a Mermaid `flowchart` followed by pretty JSON with an ordered `installOrder` array (applying substitutions, lockfile pins, hard and soft dependencies, aliases, and `overrideFeatureInstallOrder`). A dependency cycle prints the graph and exits `1`; an absent or empty `features` object fails before emitting a graph.
 - **Hidden Feature compatibility flags:** `--skip-feature-auto-mapping` disables automatic mapping of bare legacy identifiers (`node`, `golang`, `common`) to v1 OCI references (deprecated `gradle`, `maven`, and `jupyterlab` folding still applies); `--skip-persisting-customizations-from-features` omits referenced Feature customizations from new image metadata while keeping inherited and configuration customizations; `--omit-config-remote-env-from-metadata` omits the current configuration's `remoteEnv` from new metadata labels while keeping it active at runtime; `--omit-syntax-directive` omits generated Dockerfile syntax directives and ignores authored syntax directives, using Docker's bundled Dockerfile frontend.
 
@@ -244,7 +244,7 @@ dcb features package <target> [flags]
 
 ## `dcb features publish`
 
-Package a Feature folder or a folder of Features and publish them to <registry>/<namespace>/<id>. Versions that the registry already has are skipped. Progress goes to stderr; stdout has one JSON object keyed by Feature ID.
+Package a Feature folder or a folder of Features and publish them to `<registry>`/`<namespace>`/`<id>`. Versions that the registry already has are skipped. Progress goes to stderr; stdout has one JSON object keyed by Feature ID.
 
 ```sh
 dcb features publish <target> [flags]
@@ -285,7 +285,7 @@ dcb features test [target] [flags]
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `-i`, `--base-image` | `string` | `ubuntu:focal` | Image to install Features on, except in scenarios |
-| `-f`, `--features` | `strings` |  | Features to test, separated by spaces (default: all, and the global scenarios) |
+| `-f`, `--features` | `strings` |  | Features to test, separated by spaces; without a value, no Feature is tested (default: all, and the global scenarios) |
 | `--filter` | `string` |  | Run only scenarios whose name contains this text |
 | `--global-scenarios-only` | `bool` | `false` | Run only the test/_global scenarios |
 | `--permit-randomization` | `bool` | `false` | Pick the option values of duplicate tests at random |

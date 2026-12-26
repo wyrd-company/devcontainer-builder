@@ -122,7 +122,7 @@ func GenerateCommandLine(root *cobra.Command) string {
 	out.WriteString("- **Configuration snapshots:** Pass `--include-configuration` or `--include-merged-configuration` on `up` or `set-up`, or run `dcb read-configuration --workspace-folder . --include-merged-configuration --include-features-configuration`.\n")
 	out.WriteString("- **Published Feature inspection:** `dcb features info` queries `manifest`, `tags`, `dependencies`, or `verbose` metadata from an OCI registry without staging files or writing lockfiles.\n")
 	out.WriteString("- **Feature test report:** `dcb features test` writes its progress and test report to stdout and exits `1` when a test fails or a container does not start. See [Test local Features](test-features.md).\n")
-	out.WriteString("- **Published Features:** `dcb features publish` writes one JSON object keyed by Feature ID, with `publishedTags`, `digest`, `version`, and `publishedLegacyIds` for each Feature that it published. See [Publish Features to a registry](publish-features.md).\n")
+	out.WriteString("- **Published Features:** `dcb features publish` writes one JSON object keyed by Feature ID, with `publishedTags`, `digest`, and `version` for each Feature that it published, and `publishedLegacyIds` when it also published the version under a legacy ID. A skipped Feature has an empty object. See [Publish Features to a registry](publish-features.md).\n")
 	out.WriteString("- **Feature dependency resolution:** `dcb features resolve-dependencies` prints a Mermaid `flowchart` followed by pretty JSON with an ordered `installOrder` array (applying substitutions, lockfile pins, hard and soft dependencies, aliases, and `overrideFeatureInstallOrder`). A dependency cycle prints the graph and exits `1`; an absent or empty `features` object fails before emitting a graph.\n")
 	out.WriteString("- **Hidden Feature compatibility flags:** `--skip-feature-auto-mapping` disables automatic mapping of bare legacy identifiers (`node`, `golang`, `common`) to v1 OCI references (deprecated `gradle`, `maven`, and `jupyterlab` folding still applies); `--skip-persisting-customizations-from-features` omits referenced Feature customizations from new image metadata while keeping inherited and configuration customizations; `--omit-config-remote-env-from-metadata` omits the current configuration's `remoteEnv` from new metadata labels while keeping it active at runtime; `--omit-syntax-directive` omits generated Dockerfile syntax directives and ignores authored syntax directives, using Docker's bundled Dockerfile frontend.\n\n")
 
@@ -158,7 +158,7 @@ func renderOneCommand(out *strings.Builder, cmd *cobra.Command) {
 		desc = strings.TrimSpace(cmd.Short)
 	}
 	if desc != "" {
-		out.WriteString(normalizeParagraphs(desc) + "\n\n")
+		out.WriteString(formatMarkdownProse(normalizeParagraphs(desc)) + "\n\n")
 	}
 
 	out.WriteString("```sh\n")

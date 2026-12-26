@@ -23,7 +23,7 @@ dcb features package ./src/sample -o ./packaged -f
 - `--output-folder` (`-o`) defaults to `./output` and fails if the directory already exists unless `--force-clean-output-folder` (`-f`) is passed.
 - Verify that `./packaged` contains `devcontainer-collection.json` and `devcontainer-feature-<id>.tgz` (single Feature) or `devcontainer-feature-<folder>.tgz` (collection) as plain tar archives preserving modes and symlinks, and that stdout prints `"outcome":"success"` with the `features` metadata array.
 
-To push the packaged Features to a registry, see [Publish Features to a registry](publish-features.md); to test them first, see [Test local Features](test-features.md).
+To test local Features, see [Test local Features](test-features.md). To publish them, see [Publish Features to a registry](publish-features.md); that command takes the source folder and packages it itself.
 
 ![Terminal screenshot of dcb features package returning collection metadata JSON and dcb features generate-docs writing a Feature README.](assets/package-features.png)
 

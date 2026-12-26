@@ -24,9 +24,9 @@ Type `EOF`
 Enter
 Type `printf '#!/bin/sh\necho hello\n' > "$DEMO_ROOT/collection/src/hello/install.sh" && chmod +x "$DEMO_ROOT/collection/src/hello/install.sh"`
 Enter
-Type `docker run -d --rm --name dcb-demo-registry -p 127.0.0.1:5055:5000 registry:2 >/dev/null && until curl -fs http://localhost:5055/v2/ >/dev/null; do sleep 0.2; done`
-Enter
-Type `cd "$DEMO_ROOT/collection" && export PS1="$ " && clear`
+# The prompt that the next Wait needs appears only when this registry started, so
+# the tape stops before it publishes when the port is in use.
+Type `DEMO_REGISTRY=$(docker run -d --rm -p 127.0.0.1:5055:5000 registry:2) && until curl -fs http://localhost:5055/v2/ >/dev/null; do sleep 0.2; done && cd "$DEMO_ROOT/collection" && export PS1="$ " && clear`
 Enter
 Wait+Line /^\$$/
 Show
@@ -51,6 +51,6 @@ Screenshot docs/user/assets/publish-features.png
 Sleep 1s
 
 Hide
-Type `docker rm -f dcb-demo-registry >/dev/null; rm -rf "$DEMO_ROOT"`
+Type `docker rm -f "$DEMO_REGISTRY" >/dev/null; rm -rf "$DEMO_ROOT"`
 Enter
 Wait+Line /^\$$/

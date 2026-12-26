@@ -15,6 +15,7 @@ In this recording we create a local `secrets.json` file, run `dcb up` with `--se
 Configure a lifecycle hook in `.devcontainer/devcontainer.json` that reads the ephemeral variable and secret, then write a JSON or JSONC secrets file mapping environment variable names to strings, numbers, or booleans (or pass a pipe such as `/dev/stdin`):
 
 ```sh
+mkdir dcb-secrets && cd dcb-secrets
 mkdir -p .devcontainer
 cat <<'EOF' > .devcontainer/devcontainer.json
 {

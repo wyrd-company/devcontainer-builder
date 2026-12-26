@@ -37,7 +37,7 @@ func (a *application) featuresTestCommand() *cobra.Command {
 	}
 	flags := cmd.Flags()
 	flags.StringVarP(&opts.ProjectFolder, "project-folder", "p", ".", "Folder containing the src and test folders")
-	flags.VarP(listFlagValue{&opts.Features}, "features", "f", "Features to test, separated by spaces (default: all, and the global scenarios)")
+	flags.VarP(listFlagValue{&opts.Features}, "features", "f", "Features to test, separated by spaces; without a value, no Feature is tested (default: all, and the global scenarios)")
 	flags.Lookup("features").Annotations = map[string][]string{listOption: {}}
 	flags.StringVar(&opts.Filter, "filter", "", "Run only scenarios whose name contains this text")
 	flags.BoolVar(&opts.GlobalScenariosOnly, "global-scenarios-only", false, "Run only the test/_global scenarios")

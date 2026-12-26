@@ -4,7 +4,7 @@ product: dcb
 order: 13
 ---
 
-Use these steps to publish a local Feature or Feature collection to an OCI registry with `dcb features publish`. It does not need a Docker daemon.
+Use these steps to publish a local Feature or Feature collection to an OCI registry with `dcb features publish`. The command takes the source folder, packages it in a temporary folder, and pushes the result. It does not need a Docker daemon.
 
 ![Terminal recording showing dcb features publish pushing a Feature with its version tags to a local registry, then skipping the same version when run again.](assets/publish-features.gif)
 
@@ -36,11 +36,14 @@ In this recording we publish a collection with one Feature to a registry on `loc
    {"sample":{"publishedTags":["1","1.2","1.2.3","latest"],"digest":"sha256:0f1e","version":"1.2.3"},"other":{}}
    ```
 
-3. Check the tags in the registry:
+3. Check the tags in the registry, with the registry, namespace, and Feature ID that you published. For the two commands of step 1:
 
    ```sh
    dcb features info tags ghcr.io/example/collection/sample
+   dcb features info tags registry.example.com/example/collection/sample
    ```
+
+   `dcb features info` reads credentials only from the Docker client configuration, not from `DEVCONTAINERS_OCI_AUTH` or `GITHUB_TOKEN`. When the package is private, run `docker login` for the registry first.
 
 ![Terminal screenshot of dcb features publish returning the published tags and digest, dcb features info listing the tags, and a second publish returning an empty object.](assets/publish-features.png)
 
@@ -50,7 +53,7 @@ In the capture above, the first publish returns the tags `1`, `1.0`, `1.0.0`, an
 
 Version `1.2.3` is published as `1`, `1.2`, `1.2.3`, and `latest`. A tag stays where it is when the registry already has a newer version in its range: publishing `1.2.3` after `2.0.0` moves `1` and `1.2`, but not `latest`.
 
-When a version is published, it is also published under each ID in `legacyIds`, and `publishedLegacyIds` in the result lists those IDs.
+When a version is published, it is also published under each ID in `legacyIds`. Each legacy ID gets the tags that its own versions in the registry call for: when `legacy-sample` already has `2.0.0`, publishing `1.2.3` leaves `legacy-sample:latest` at `2.0.0`. A legacy ID that already has the version is skipped. `publishedLegacyIds` in the result lists the legacy IDs that were published, and is absent when there are none.
 
 ## When publishing fails
 
