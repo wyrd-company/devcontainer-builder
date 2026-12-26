@@ -96,6 +96,14 @@ Run the command for the installer you used. APT and DNF remove the old package a
 
 For the archive command, verify and extract the new binary first as shown above. The Go command assumes the old binary was installed in the default Go bin directory, `$HOME/go/bin`.
 
+If you installed the bundled agent skill, use the same skills directory to install the new skill and remove the old one. Replace `.agents/skills` with the directory you used.
+
+```sh
+dcbuild skills install --dir .agents/skills && rm -r -- .agents/skills/dcb
+```
+
+The default image is now named `dcbuild-<hash>:latest`, so you can remove the old `dcb-<hash>:latest` image with `docker image rm` once you no longer need it.
+
 ## Verify the installation
 
 Run `dcbuild version`:
