@@ -2,4 +2,4 @@
 dcb-docs: minor
 ---
 
-Reorganize published user and Go developer documentation to the user documentation standard with generated CLI, configuration, and Go library references, runnable tutorials, downloadable examples, reproducible VHS captures, and drift/link/asset guards.
+The documentation is reorganized into tutorials, how-to guides, explanation and reference, for users and for Go developers. The `usage` page is replaced by [Command line](command-line.md) and the how-to guides, and the `library` page by [Go libraries](go-library.md) and [Embed hosts, registry credentials, and tooling](embed-hosts-and-registry-auth.md).
