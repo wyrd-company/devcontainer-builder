@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.4
+
+### Features
+
+- `dcb features test` runs the tests, scenarios and duplicate tests of a Feature collection in containers. `--preserve-other-test-containers` limits its cleanup to the containers of the run. Go programs can call `features.Test`.
+- The documentation is reorganized into tutorials, how-to guides, explanation and reference, for users and for Go developers. The `usage` page is replaced by [Command line](command-line.md) and the how-to guides, and the `library` page by [Go libraries](go-library.md) and [Embed hosts, registry credentials, and tooling](embed-hosts-and-registry-auth.md).
+- `dcb features publish` packages local Features and publishes them, with their semantic version tags and collection metadata, to an OCI registry. Go programs can call `features.Publish`.
+
+### Fixes
+
+- CLI help shows the optional true or false value for boolean flags, and invalid boolean values report which values to use.
+- Dockerfile parsing rejects unknown flags on `ARG` and `STOPSIGNAL` that older versions ignored. Remove the offending flags before building with dcb.
+- Update Compose loading to resolve nested include paths, apply deploy restart policies with their retry counts, and report invalid memory sizes, bind sources, file modes and YAML syntax.
+
 ## 0.1.3
 
 ### Fixes
