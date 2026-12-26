@@ -89,7 +89,7 @@ dcb version
 ```
 
 ```json
-{"outcome":"success","version":"0.3.1"}
+{"outcome":"success","version":"0.4.0"}
 ```
 
 ![Terminal screenshot showing dcb version returning a JSON success result and dcb --help listing commands.](assets/install.png)
