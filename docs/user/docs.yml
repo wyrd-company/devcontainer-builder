@@ -42,6 +42,8 @@ assets:
 products:
   dcbuild:
     name: dcbuild
+    # Published tags keep the original Intentional release unit ID.
+    release-unit: dcb
     version: 0.4.0
     docs-version: 0.1.4
     logo: assets/logo.svg
