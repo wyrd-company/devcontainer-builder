@@ -24,17 +24,21 @@ class CompatibilityTests(unittest.TestCase):
             self.assertEqual(gate_pin, action_pin)
 
     def test_publisher_action_pin_matches_activated_gate(self):
-        release = yaml_file(ROOT / ".github/workflows/release.yml")
-        submit = yaml_file(ROOT / ".github/workflows/submit-package.yml")
-        gate_pin = release["jobs"]["compatibility"]["env"][
-            "REPO_WYRD_FOO_PUBLISHER_COMMIT"
-        ]
-        action = next(
+        smoke = yaml_file(ROOT / ".github/workflows/smoke.yml")
+        publish = yaml_file(ROOT / ".github/workflows/publish-linux-packages.yml")
+        smoke_action = next(
             step["uses"]
-            for step in submit["jobs"]["submit"]["steps"]
+            for step in smoke["jobs"]["linux-dry-run"]["steps"]
             if step.get("uses", "").startswith("wyrd-company/repo.wyrd.foo/")
         )
-        self.assert_publisher_pins(gate_pin, action.split("@", 1)[1])
+        publish_action = next(
+            step["uses"]
+            for step in publish["jobs"]["submit"]["steps"]
+            if step.get("uses", "").startswith("wyrd-company/repo.wyrd.foo/")
+        )
+        self.assert_publisher_pins(
+            smoke_action.split("@", 1)[1], publish_action.split("@", 1)[1]
+        )
 
     def test_publisher_pin_agreement_accepts_blocked_and_matching_fixtures(self):
         for gate_pin in ["PUBLISHER_COMMIT_UNSET", "a" * 40]:
@@ -54,45 +58,35 @@ class CompatibilityTests(unittest.TestCase):
 
     def test_unset_pin_blocks_before_publisher_checkout_and_both_workflows_agree(self):
         release = yaml_file(ROOT / ".github/workflows/release.yml")
-        submit = yaml_file(ROOT / ".github/workflows/submit-package.yml")["jobs"][
+        smoke = yaml_file(ROOT / ".github/workflows/smoke.yml")["jobs"]["linux-dry-run"]
+        submit = yaml_file(ROOT / ".github/workflows/publish-linux-packages.yml")["jobs"][
             "submit"
         ]
-        job = release["jobs"]["compatibility"]
-        pin = job["env"]["REPO_WYRD_FOO_PUBLISHER_COMMIT"]
-        action = next(
+        smoke_action = next(
+            s
+            for s in smoke["steps"]
+            if s.get("uses", "").startswith("wyrd-company/repo.wyrd.foo/")
+        )
+        submit_action = next(
             s
             for s in submit["steps"]
             if s.get("uses", "").startswith("wyrd-company/repo.wyrd.foo/")
         )
-        self.assertEqual(submit["env"]["REPO_WYRD_FOO_PUBLISHER_COMMIT"], pin)
-        self.assertEqual(release["jobs"]["build"]["needs"], "compatibility")
-        self.assertEqual(release["jobs"]["release"]["needs"], "build")
-        submit_gate = next(
-            s for s in submit["steps"] if s.get("run") == "task release:publisher-pin"
+        self.assertEqual(smoke_action["uses"], submit_action["uses"])
+        self.assertEqual(smoke_action["with"]["dry-run"], "true")
+        self.assertEqual(submit_action["with"]["dry-run"], "false")
+        self.assertIn("build", release["jobs"]["smoke-linux-packages"]["needs"])
+        self.assertIn(
+            "smoke-linux-packages", release["jobs"]["publish-linux-packages"]["needs"]
+        )
+        self.assertIn(
+            "publish-github-release", release["jobs"]["publish-linux-packages"]["needs"]
+        )
+        secret_check = next(
+            s for s in submit["steps"] if s.get("name") == "Check the submit action's secrets"
         )
         self.assertLess(
-            submit["steps"].index(submit_gate), submit["steps"].index(action)
-        )
-        self.assertEqual(
-            submit_gate["env"]["RELEASE_VERSION"],
-            "${{ steps.handoff.outputs.version }}",
-        )
-        steps = job["steps"]
-        gate = next(s for s in steps if s.get("run") == "task release:publisher-pin")
-        checkout = next(
-            s
-            for s in steps
-            if s.get("with", {}).get("repository") == "wyrd-company/repo.wyrd.foo"
-        )
-        self.assertLess(steps.index(gate), steps.index(checkout))
-        self.assertEqual(
-            checkout["with"]["ref"], "${{ env.REPO_WYRD_FOO_PUBLISHER_COMMIT }}"
-        )
-        self.assertEqual(
-            next(s for s in steps if s.get("run") == "task release:compatibility")[
-                "env"
-            ]["PUBLISHER_ROOT"],
-            checkout["with"]["path"],
+            submit["steps"].index(secret_check), submit["steps"].index(submit_action)
         )
         for value in ["PUBLISHER_COMMIT_UNSET", "", "abc", "A" * 40]:
             with (

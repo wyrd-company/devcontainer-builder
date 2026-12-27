@@ -1,0 +1,15 @@
+# Remove these entries once actionlint accepts GitHub's `queue: max` concurrency key
+# and the release-chain template's smoke.yml avoids the SC2153 FILES/files false positive.
+paths:
+  .github/workflows/abandon.yml:
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'
+  .github/workflows/release.yml:
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'
+  .github/workflows/version.yml:
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'
+  .github/workflows/smoke.yml:
+    ignore:
+      - '^shellcheck reported issue in this script: SC2153:info:5:38: Possible misspelling: FILES may not be assigned\. Did you mean files\?$'

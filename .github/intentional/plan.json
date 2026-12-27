@@ -78,6 +78,13 @@
         "linux-packages"
       ],
       "tag_input": "ref"
+    },
+    "go-module-tag": {
+      "release_unit": "dcb",
+      "follows": [
+        "github-release"
+      ],
+      "tag_input": "ref"
     }
   },
   "environments": [],
@@ -92,6 +99,7 @@
     "published:homebrew": "publish-homebrew.yml",
     "published:linux-packages": "publish-linux-packages.yml",
     "ran:product-page": "publish-docs.yml",
-    "ran:docs": "publish-docs.yml"
+    "ran:docs": "publish-docs.yml",
+    "ran:go-module-tag": "tag-go-module.yml"
   }
 }

@@ -33,7 +33,7 @@ release-units:
         role: primary
         template: '{version}'
   # The public docs release on their own, so the docs footer can say which docs
-  # describe which package version. Docs units are tag-only.
+  # describe which package version. Docs-only releases skip binary and package targets.
   dcb-docs:
     path: docs/user
     depends-on:

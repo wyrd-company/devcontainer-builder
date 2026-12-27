@@ -34,7 +34,8 @@
         "homebrew_unit": "dcb",
         "hooks": [
           "product-page publish-docs.yml dcb follows=github-release,npm,homebrew,linux-packages tag-input=ref secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
-          "docs publish-docs.yml dcb-docs follows=github-release,npm,homebrew,linux-packages tag-input=ref secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY"
+          "docs publish-docs.yml dcb-docs follows=github-release,npm,homebrew,linux-packages tag-input=ref secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
+          "go-module-tag tag-go-module.yml dcb follows=github-release tag-input=ref permissions=contents:write"
         ],
         "keep_staged_files": false,
         "linux_packages": [
@@ -420,7 +421,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "4f764daf32c0b8dc654ea807e051e5a97627cc4e",
+          "blob": "bbdfe4fb6e2d00da9af423779403f87d7de6501b",
           "mode": "100644",
           "origin": "toha"
         },
@@ -465,7 +466,7 @@
           "origin": "toha"
         },
         ".github/workflows/release.yml": {
-          "blob": "d8ef6e7ce0e3cf3b2210dfe5f1ca7b9154b5e5d8",
+          "blob": "b13212ab068321f9f4b5338f3aa7f8f13e053eeb",
           "mode": "100644",
           "origin": "toha"
         },

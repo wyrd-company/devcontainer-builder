@@ -1,0 +1,51 @@
+# relationships:
+#   references: [release, taskfile]
+name: Tag Go module alias
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Release tag of the dcb unit (bare SemVer, such as 0.5.1).
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  tag:
+    name: Push v-prefixed Go module tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Create and push Go module alias tag
+        env:
+          RELEASE_TAG: ${{ inputs.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Expected bare SemVer release tag for dcb, got '$RELEASE_TAG'."
+            exit 1
+          fi
+          go_tag="v${RELEASE_TAG}"
+          target_sha="$(git rev-parse --verify "${RELEASE_TAG}^{commit}")"
+          existing="$(git ls-remote --tags origin "refs/tags/${go_tag}^{}" | awk '{print $1}')"
+          if [[ -z "$existing" ]]; then
+            existing="$(git ls-remote --tags origin "refs/tags/${go_tag}" | awk '{print $1}')"
+          fi
+          if [[ -n "$existing" ]]; then
+            if [[ "$existing" == "$target_sha" ]]; then
+              echo "Go module tag $go_tag already points to $target_sha."
+              exit 0
+            fi
+            echo "::error::Go module tag $go_tag points to $existing, expected $target_sha."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$go_tag" "$target_sha" -m "Go module alias for dcbuild release ${RELEASE_TAG}"
+          git push origin "refs/tags/${go_tag}"

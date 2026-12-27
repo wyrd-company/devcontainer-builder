@@ -62,10 +62,10 @@ DEB, RPM, and AUR packages install `/usr/bin/dcbuild`.
 
 ## Release archive
 
-Each [GitHub release](https://github.com/wyrd-company/devcontainer-builder/releases) publishes `dcbuild_<version>_<linux|darwin>_<x86_64|aarch64>.tar.gz` archives and `checksums.txt`. Each archive holds the binary, the license, and the README. Replace `<version>` and the platform suffix with the archive you downloaded:
+Each [GitHub release](https://github.com/wyrd-company/devcontainer-builder/releases) publishes `dcbuild_<version>_<linux|darwin>_<x86_64|aarch64>.tar.gz` archives and `SHA256SUMS` (releases through `0.5.0` published `checksums.txt`). Each archive holds the binary, the license, and the README. Replace `<version>` and the platform suffix with the archive you downloaded:
 
 ```sh
-sha256sum --check --ignore-missing checksums.txt
+sha256sum --check --ignore-missing SHA256SUMS
 tar -xzf dcbuild_<version>_linux_x86_64.tar.gz dcbuild
 sudo install -m 0755 dcbuild /usr/local/bin/dcbuild
 ```

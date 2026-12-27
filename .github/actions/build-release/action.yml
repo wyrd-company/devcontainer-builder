@@ -116,11 +116,12 @@ runs:
         if [[ "$GOOS" == linux ]]; then
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.47.0
           nfpm="$(go env GOPATH)/bin/nfpm"
-          config="$PWD/scripts/release/nfpm.yml"
+          config="$scratch/nfpm.yml"
+          sed "s|\${COMMIT_DATE}|$commit_date|g" "$PWD/scripts/release/nfpm.yml" >"$config"
           (
             cd "$scratch/stage"
             for format in deb rpm; do
-              RELEASE_VERSION="$VERSION" PACKAGE_ARCH="$PACKAGE_ARCH" COMMIT_DATE="$commit_date" \
+              RELEASE_VERSION="$VERSION" PACKAGE_ARCH="$PACKAGE_ARCH" \
                 "$nfpm" package --config "$config" --packager "$format" --target "$output_abs/$stem.$format"
             done
           )
