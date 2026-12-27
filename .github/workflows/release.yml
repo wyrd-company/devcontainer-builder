@@ -215,6 +215,7 @@ jobs:
     needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages, publish-github-release, publish-npm, publish-homebrew, publish-linux-packages, hook-product-page, hook-docs, hook-go-module-tag]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      toJSON(fromJSON(inputs.plan).targets) != '{}' &&
       !fromJSON(inputs.plan).targets['github-release']
     runs-on: ubuntu-latest
     permissions:

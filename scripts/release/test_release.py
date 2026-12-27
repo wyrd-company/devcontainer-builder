@@ -619,6 +619,7 @@ class DocsTargetTests(unittest.TestCase):
     def test_release_workflow_dispatches_from_version_and_docs_only_skips_targets(self):
         version_wf = yaml_file(ROOT / ".github/workflows/version.yml")
         release_wf = yaml_file(ROOT / ".github/workflows/release.yml")
+        build_wf = yaml_file(ROOT / ".github/workflows/build.yml")
         self.assertEqual(version_wf["on"]["workflow_run"]["workflows"], ["CI"])
         self.assertEqual(set(release_wf["on"]), {"workflow_dispatch"})
         # Exercise cut.sh's release_plan with a docs-only release (dcb-docs@0.1.6).
@@ -635,9 +636,23 @@ class DocsTargetTests(unittest.TestCase):
         self.assertEqual(set(plan["hooks"]), {"docs"})
         self.assertEqual(plan["hooks"]["docs"]["follows"], [])
         self.assertIn(
+            "needs.describe.outputs.targets != '[]'",
+            build_wf["jobs"]["prepare"]["if"],
+        )
+        self.assertIn(
+            "needs.prepare.result == 'success'",
+            build_wf["jobs"]["stage"]["if"],
+        )
+        self.assertIn(
+            "toJSON(fromJSON(inputs.plan).targets) != '{}'",
+            release_wf["jobs"]["publish-notes"]["if"],
+        )
+        self.assertIn(
             "!fromJSON(inputs.plan).targets['github-release']",
             release_wf["jobs"]["publish-notes"]["if"],
         )
+        self.assertIn("hook-docs", release_wf["jobs"])
+        self.assertIn("end", release_wf["jobs"])
 
     def test_publish_workflow_has_no_main_push_trigger(self):
         triggers = yaml_file(ROOT / ".github/workflows/publish-docs.yml")["on"]
