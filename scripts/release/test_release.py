@@ -634,6 +634,7 @@ class DocsTargetTests(unittest.TestCase):
         )
         self.assertEqual(plan["targets"], {})
         self.assertEqual(set(plan["hooks"]), {"docs"})
+        self.assertEqual(plan["hooks"]["docs"]["release_unit"], "dcb-docs")
         self.assertEqual(plan["hooks"]["docs"]["follows"], [])
         self.assertIn(
             "needs.describe.outputs.targets != '[]'",
@@ -651,8 +652,20 @@ class DocsTargetTests(unittest.TestCase):
             "!fromJSON(inputs.plan).targets['github-release']",
             release_wf["jobs"]["publish-notes"]["if"],
         )
-        self.assertIn("hook-docs", release_wf["jobs"])
-        self.assertIn("end", release_wf["jobs"])
+        hook_docs = release_wf["jobs"]["hook-docs"]
+        self.assertEqual(hook_docs["uses"], "./.github/workflows/publish-docs.yml")
+        self.assertEqual(
+            " ".join(str(hook_docs["if"]).split()),
+            "!failure() && !cancelled() && needs.claim.outputs.claimed == 'true' "
+            "&& needs.build.result == 'success' "
+            "&& fromJSON(inputs.plan).hooks['docs'].release_unit == 'dcb-docs'",
+        )
+        end_job = release_wf["jobs"]["end"]
+        self.assertEqual(
+            " ".join(str(end_job["if"]).split()),
+            "!failure() && !cancelled() && needs.claim.outputs.claimed == 'true' "
+            "&& needs.build.result == 'success'",
+        )
 
     def test_publish_workflow_has_no_main_push_trigger(self):
         triggers = yaml_file(ROOT / ".github/workflows/publish-docs.yml")["on"]
