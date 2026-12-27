@@ -349,13 +349,29 @@ if name == 'git' and 'diff' in sys.argv:
         )
 
     def test_credential_preflight_requires_each_declared_secret(self):
-        workflow = yaml_file(ROOT / ".github/workflows/release.yml")
-        step = next(
-            step
-            for step in workflow["jobs"]["release"]["steps"]
-            if step.get("run") == "task release:preflight"
+        release = yaml_file(ROOT / ".github/workflows/release.yml")
+        self.assertEqual(
+            set(release["jobs"]["publish-homebrew"]["secrets"]),
+            {"FORMULAE_PUBLISH_KEY"},
         )
-        env = {**self.env, **{name: "example-value" for name in step["env"]}}
+        self.assertEqual(
+            set(release["jobs"]["publish-linux-packages"]["secrets"]),
+            {"REPO_WYRD_FOO_PUBLISHER_APP_ID", "REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY"},
+        )
+        for hook_job in ["hook-product-page", "hook-docs"]:
+            self.assertEqual(
+                set(release["jobs"][hook_job]["secrets"]),
+                {"WYRD_TOOLS_DOCS_PUBLISHER_APP_ID", "WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY"},
+            )
+        declared = [
+            "NPM_TOKEN",
+            "FORMULAE_PUBLISH_KEY",
+            "REPO_WYRD_FOO_PUBLISHER_APP_ID",
+            "REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY",
+            "WYRD_TOOLS_DOCS_PUBLISHER_APP_ID",
+            "WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY",
+        ]
+        env = {**self.env, **{name: "example-value" for name in declared}}
         command = ["bash", str(ROOT / "scripts/release/preflight.sh")]
         self.assertEqual(
             subprocess.run(
@@ -363,7 +379,7 @@ if name == 'git' and 'diff' in sys.argv:
             ).returncode,
             0,
         )
-        for key in step["env"]:
+        for key in declared:
             with self.subTest(key=key):
                 result = subprocess.run(
                     command,
@@ -504,100 +520,68 @@ class IdentityTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "identify one commit"):
                     release_run.verify()
 
-    def test_npm_publication_sets_node_auth_token_explicitly(self):
-        publishers = [
-            ("release", "release", "task release:npm"),
-            ("recover-release", "publish", "task release:recover-npm"),
-        ]
-        for filename, job, command in publishers:
-            with self.subTest(workflow=filename):
-                workflow = yaml_file(ROOT / f".github/workflows/{filename}.yml")
-                step = next(
-                    step for step in workflow["jobs"][job]["steps"]
-                    if step.get("run") == command
-                )
-                self.assertEqual(
-                    step.get("env", {}).get("NODE_AUTH_TOKEN"),
-                    "${{ secrets.NPM_TOKEN }}",
-                )
+    def test_npm_publication_uses_oidc_trusted_publishing(self):
+        release = yaml_file(ROOT / ".github/workflows/release.yml")
+        publish_npm = yaml_file(ROOT / ".github/workflows/publish-npm.yml")
+        self.assertEqual(
+            release["jobs"]["publish-npm"]["permissions"]["id-token"], "write"
+        )
+        self.assertNotIn("secrets", release["jobs"]["publish-npm"])
+        self.assertEqual(
+            publish_npm["jobs"]["publish"]["permissions"]["id-token"], "write"
+        )
 
     def test_workflows_share_retained_artifact_and_run_identity(self):
         release = yaml_file(ROOT / ".github/workflows/release.yml")
-        build = release["jobs"]["build"]["steps"]
-        steps = release["jobs"]["release"]["steps"]
-        self.assertEqual(release["jobs"]["build"]["needs"], "compatibility")
-        self.assertEqual(release["jobs"]["release"]["needs"], "build")
-        for gate in ["task release:build", "task release:verify"]:
-            self.assertTrue(any(s.get("run") == gate for s in build))
-            self.assertFalse(any(s.get("run") == gate for s in steps))
-        self.assertFalse(any("goreleaser" in s.get("uses", "") or "setup-go" in s.get("uses", "") for s in steps))
-        producer = next(s for s in build if s.get("with", {}).get("name") == "package-release-manifest")
-        bundle = next(s for s in build if s.get("with", {}).get("name") == "release-bundle")
-        consumer = next(s for s in steps if s.get("with", {}).get("name") == "release-bundle")
-        self.assertEqual(set(bundle["with"]["path"].splitlines()), {"dist/*.tar.gz", "dist/*.deb", "dist/*.rpm", "dist/checksums.txt", "dist/release-manifest.json", "dist/release-notes.md", "dist/dcbuild.rb", "dist/npm/tarballs/*.tgz"})
-        self.assertEqual(consumer["with"]["path"], "dist")
-        self.assertLess(steps.index(consumer), next(i for i,s in enumerate(steps) if s.get("run") == "task release:github"))
-        receipt = next(s for s in steps if s.get("with", {}).get("name") == "npm-publication-receipts")
-        self.assertEqual(receipt["if"], "always()")
-        self.assertTrue(any(s.get("run") == "task release:restore-receipts" for s in steps))
-        self.assertIs(producer["with"]["overwrite"], True)
-        for filename in ["submit-package", "publish-docs"]:
+        jobs = release["jobs"]
+        self.assertEqual(jobs["build"]["needs"], "claim")
+        self.assertEqual(jobs["build"]["uses"], "./.github/workflows/build.yml")
+        for target in ["github-release", "npm", "homebrew", "linux-packages"]:
+            self.assertEqual(jobs[f"smoke-{target}"]["uses"], "./.github/workflows/smoke.yml")
+            self.assertEqual(
+                jobs[f"publish-{target}"]["uses"],
+                f"./.github/workflows/publish-{target}.yml",
+            )
+            self.assertIn(f"smoke-{target}", jobs[f"publish-{target}"]["needs"])
+        self.assertIn("publish-github-release", jobs["publish-homebrew"]["needs"])
+        self.assertIn("publish-github-release", jobs["publish-linux-packages"]["needs"])
+        self.assertEqual(
+            jobs["hook-go-module-tag"]["uses"], "./.github/workflows/tag-go-module.yml"
+        )
+        self.assertIn("publish-github-release", jobs["hook-go-module-tag"]["needs"])
+        self.assertEqual(jobs["hook-go-module-tag"]["permissions"], {"contents": "write"})
+        for hook_job in ["hook-product-page", "hook-docs"]:
+            self.assertEqual(
+                jobs[hook_job]["uses"], "./.github/workflows/publish-docs.yml"
+            )
+            for target in ["github-release", "npm", "homebrew", "linux-packages"]:
+                self.assertIn(f"publish-{target}", jobs[hook_job]["needs"])
+        chain_workflows = [
+            "version",
+            "release",
+            "build",
+            "smoke",
+            "abandon",
+            "publish-github-release",
+            "publish-npm",
+            "publish-homebrew",
+            "publish-linux-packages",
+            "publish-docs",
+            "tag-go-module",
+        ]
+        for filename in chain_workflows:
             workflow = yaml_file(ROOT / f".github/workflows/{filename}.yml")
-            self.assertEqual(workflow["permissions"], {})
-            self.assertEqual(
-                workflow["on"]["workflow_run"]["workflows"], [release["name"]]
-            )
-            steps = next(iter(workflow["jobs"].values()))["steps"]
-            consumer = next(
-                step
-                for step in steps
-                if step.get("uses", "").startswith("actions/download-artifact@")
-            )
-            self.assertEqual(consumer["with"]["name"], producer["with"]["name"])
-            self.assertEqual(producer["with"]["path"], "dist/release-manifest.json")
-            self.assertEqual(consumer["with"]["path"], "handoff")
-            self.assertEqual(
-                consumer["with"]["run-id"], "${{ steps.release_run.outputs.run_id }}"
-            )
-            self.assertLess(
-                next(
-                    i for i, s in enumerate(steps) if s.get("run") == "task release:run"
-                ),
-                steps.index(consumer),
-            )
-            self.assertLess(
-                steps.index(consumer),
-                next(
-                    i
-                    for i, s in enumerate(steps)
-                    if s.get("run") == "task release:handoff"
-                ),
-            )
-            self.assertEqual(
-                next(
-                    step for step in steps if step.get("run") == "task release:handoff"
-                )["env"]["RELEASE_COMMIT"],
-                "${{ steps.release_run.outputs.head_sha }}",
-            )
-        for filename in ["release", "release-check", "submit-package", "publish-docs", "recover-release"]:
-            workflow = yaml_file(ROOT / f".github/workflows/{filename}.yml")
-            self.assertEqual(workflow["permissions"], {})
+            self.assertIn("permissions", workflow)
             for job in workflow["jobs"].values():
                 self.assertIn("permissions", job)
                 if "uses" in job:
-                    # A reusable-workflow call has no steps or timeout.
-                    self.assertRegex(
-                        job["uses"],
-                        r"^wyrd-company/wyrd\.foo/\.github/workflows/publish-docs\.yml@[a-f0-9]{40}$",
-                    )
                     self.assertNotEqual(job.get("secrets"), "inherit")
+                    if not job["uses"].startswith("./"):
+                        self.assertRegex(job["uses"], r"@[a-f0-9]{40}$")
                     continue
-                self.assertEqual(job["timeout-minutes"], 30)
-                for step in job["steps"]:
-                    if "uses" in step:
+                for step in job.get("steps", []):
+                    if "uses" in step and not step["uses"].startswith("./"):
                         self.assertRegex(step["uses"], r"@[a-f0-9]{40}$")
-                    if "run" in step:
-                        self.assertTrue(step["run"].startswith("task "))
 
 
 class DocsTargetTests(unittest.TestCase):
@@ -632,15 +616,61 @@ class DocsTargetTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release_run.docs_target("push", ref, "", "", [])
 
-    def test_release_workflow_starts_only_on_bare_semver_tags(self):
-        release = yaml_file(ROOT / ".github/workflows/release.yml")
+    def test_release_workflow_dispatches_from_version_and_docs_only_skips_targets(self):
+        version_wf = yaml_file(ROOT / ".github/workflows/version.yml")
+        release_wf = yaml_file(ROOT / ".github/workflows/release.yml")
+        build_wf = yaml_file(ROOT / ".github/workflows/build.yml")
+        self.assertEqual(version_wf["on"]["workflow_run"]["workflows"], ["CI"])
+        self.assertEqual(set(release_wf["on"]), {"workflow_dispatch"})
+        # Exercise cut.sh's release_plan with a docs-only release (dcb-docs@0.1.6).
+        script = (
+            'here=".github/actions/intentional-release/cut"\n'
+            'eval "$(awk \'/^release_plan\\(\\)/,/^}/\' "$here/cut.sh")"\n'
+            'release_plan .github/intentional/plan.json '
+            '\'[{"id":"dcb-docs","version":"0.1.6","tag":"dcb-docs@0.1.6"}]\'\n'
+        )
+        plan = json.loads(
+            subprocess.check_output(["bash", "-euo", "pipefail", "-c", script], cwd=ROOT, text=True)
+        )
+        self.assertEqual(plan["targets"], {})
+        self.assertEqual(set(plan["hooks"]), {"docs"})
+        self.assertEqual(plan["hooks"]["docs"]["release_unit"], "dcb-docs")
+        self.assertEqual(plan["hooks"]["docs"]["follows"], [])
+        self.assertIn(
+            "needs.describe.outputs.targets != '[]'",
+            build_wf["jobs"]["prepare"]["if"],
+        )
+        self.assertIn(
+            "needs.prepare.result == 'success'",
+            build_wf["jobs"]["stage"]["if"],
+        )
+        self.assertIn(
+            "toJSON(fromJSON(inputs.plan).targets) != '{}'",
+            release_wf["jobs"]["publish-notes"]["if"],
+        )
+        self.assertIn(
+            "!fromJSON(inputs.plan).targets['github-release']",
+            release_wf["jobs"]["publish-notes"]["if"],
+        )
+        hook_docs = release_wf["jobs"]["hook-docs"]
+        self.assertEqual(hook_docs["uses"], "./.github/workflows/publish-docs.yml")
         self.assertEqual(
-            release["on"]["push"]["tags"], ["[0-9]*.[0-9]*.[0-9]*"]
+            " ".join(str(hook_docs["if"]).split()),
+            "!failure() && !cancelled() && needs.claim.outputs.claimed == 'true' "
+            "&& needs.build.result == 'success' "
+            "&& fromJSON(inputs.plan).hooks['docs'].release_unit == 'dcb-docs'",
+        )
+        end_job = release_wf["jobs"]["end"]
+        self.assertEqual(
+            " ".join(str(end_job["if"]).split()),
+            "!failure() && !cancelled() && needs.claim.outputs.claimed == 'true' "
+            "&& needs.build.result == 'success'",
         )
 
     def test_publish_workflow_has_no_main_push_trigger(self):
         triggers = yaml_file(ROOT / ".github/workflows/publish-docs.yml")["on"]
-        self.assertEqual(triggers["push"], {"tags": ["dcb-docs@*"]})
+        self.assertNotIn("push", triggers)
+        self.assertIn("workflow_call", triggers)
         self.assertIn("workflow_dispatch", triggers)
 
 

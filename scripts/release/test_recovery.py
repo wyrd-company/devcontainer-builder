@@ -81,15 +81,39 @@ class RecoveryTests(unittest.TestCase):
                 download.assert_not_called()
 
     def test_recovery_workflow_does_not_build_or_change_release_tags(self):
-        workflow = yaml_file(ROOT / ".github/workflows/recover-release.yml")
-        steps = workflow["jobs"]["publish"]["steps"]
-        runs = [s["run"] for s in steps if "run" in s]
-        self.assertEqual(runs, ["task release:recover-download", "task release:recover-prepare", "task release:restore-receipts", "task release:recover-npm", "task release:recover-homebrew"])
-        self.assertFalse(any("goreleaser" in s.get("uses", "") or "setup-go" in s.get("uses", "") for s in steps))
-        checkouts = [s for s in steps if s.get("uses", "").startswith("actions/checkout@")]
-        self.assertEqual(checkouts[0]["with"]["ref"], "${{ github.workflow_sha }}")
-        self.assertEqual(checkouts[1]["with"]["ref"], "refs/tags/${{ inputs.version }}")
-        self.assertLess(next(i for i,s in enumerate(steps) if s.get("run") == "task release:recover-download"), steps.index(checkouts[1]))
+        abandon = yaml_file(ROOT / ".github/workflows/abandon.yml")
+        release = yaml_file(ROOT / ".github/workflows/release.yml")
+        self.assertEqual(
+            abandon["concurrency"]["group"], release["concurrency"]["group"]
+        )
+        self.assertIn("workflow_dispatch", abandon["on"])
+        self.assertTrue(abandon["on"]["workflow_dispatch"]["inputs"]["release"]["required"])
+        steps = abandon["jobs"]["abandon"]["steps"]
+        self.assertFalse(
+            any("goreleaser" in s.get("uses", "") or "setup-go" in s.get("uses", "") for s in steps)
+        )
+        self.assertTrue(
+            any(
+                "release/end.sh" in s.get("run", "") and "abandon" in s.get("run", "")
+                for s in steps
+            )
+        )
+        # Retrying a failed release re-runs failed jobs on release.yml, passing the
+        # staged manifest from build.yml to every smoke and publish job.
+        for job_name in [
+            "smoke-github-release",
+            "smoke-npm",
+            "smoke-homebrew",
+            "smoke-linux-packages",
+            "publish-github-release",
+            "publish-npm",
+            "publish-homebrew",
+            "publish-linux-packages",
+        ]:
+            self.assertEqual(
+                release["jobs"][job_name]["with"]["staged"],
+                "${{ needs.build.outputs.staged }}",
+            )
 
     def test_npm_entrypoint_does_not_attest_the_tooling_commit(self):
         arguments = ["recovery.py", "npm", "--version", VERSION, "--dist", str(self.dist), "--source", str(self.source)]

@@ -1,0 +1,23 @@
+name: dcbuild
+arch: ${PACKAGE_ARCH}
+platform: linux
+version: ${RELEASE_VERSION}
+replaces:
+  - dcb
+overrides:
+  deb:
+    conflicts:
+      - dcb
+vendor: Wyrd Company
+homepage: https://github.com/wyrd-company/devcontainer-builder
+maintainer: Wyrd Company <support@wyrd.company>
+description: Build and run development containers
+license: MIT
+mtime: ${COMMIT_DATE}
+contents:
+  - src: ./dcbuild
+    dst: /usr/bin/dcbuild
+  - src: ./LICENSE
+    dst: /usr/share/licenses/dcbuild/LICENSE
+  - src: ./README.md
+    dst: /usr/share/doc/dcbuild/README.md

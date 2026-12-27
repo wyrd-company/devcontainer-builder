@@ -23,12 +23,7 @@ uses the macOS lookup of relative Git config file names on Linux.
 [parity harness](test/parity/README.md). Report a parity change in the pull request.
 `task parity:authoring` does so for the Feature authoring commands.
 `task docs:generate` regenerates the CLI, configuration, and Go library reference pages in `docs/user/`. `task docs:captures` regenerates the terminal recordings and screenshots in `docs/user/assets/` from `docs/demo/*.tape` with VHS. `task docs:check` checks public Markdown, generated reference freshness, CLI result-field coverage, published links, `docs/user/docs.yml` asset/navigation coverage, downloadable examples and their companion files, and the Go library tutorial build. `DESIGN.md` describes the logo, favicon, and social image, and `task docs:social` renders the social image.
-The docs publish to wyrd.foo through the `Publish docs` workflow, which calls
-the wyrd.foo `publish-docs` workflow, pinned to a commit SHA. It runs
-after a successful `Release` run for a release tag, on a `dcb-docs@X.Y.Z`
-record, and on a manual run with a `ref`. A push to `main` does not publish.
-The `dcb-docs` unit is tag-only and has no GitHub Release. Keep `version` and
-`docs-version` in `docs/user/docs.yml` as Intentional writes them.
+The docs publish to wyrd.foo through the `Publish docs` workflow, which calls the wyrd.foo `publish-docs` workflow, pinned to a commit SHA. `Release` invokes it as a release hook for `dcb` (after package targets finish) and for `dcb-docs`, and operators can also run it manually with a `ref`. A push to `main` does not trigger `Publish docs` directly, though a push with pending intents that passes `CI` can cause `version.yml` to cut a release and dispatch `Release`, which runs the docs hook. A `dcb-docs`-only release skips binary builds, package targets, and GitHub Release creation, keeping the release tag-only while publishing the docs to wyrd.foo. Keep `version` and `docs-version` in `docs/user/docs.yml` as Intentional writes them.
 Task lists the individual checks, tool installation, and reference setup verbs.
 
 CLI Docker tests run in name shards from `scripts/cli-integration-shards.tsv`.
@@ -45,5 +40,4 @@ until the first release. After that, include an intent for user-facing changes.
 The owning organization's community health policies apply, including its code of
 conduct, support guidance, and private security reporting policy.
 
-See [release operations](docs/runbooks/releasing.md) for publication retries
-and recovery from existing GitHub release assets.
+See [release operations](docs/runbooks/releasing.md) for release cuts, retries, and abandonment.

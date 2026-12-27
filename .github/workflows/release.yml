@@ -1,172 +1,253 @@
-# relationships:
-#   references: [ taskfile, config ]
+# Rendered by Intentional Release's release-chain template. Apply the template again to change it.
+#
+# One run of this workflow carries a release on the standalone chain, from its
+# build to its end. version.yml starts it at the version tag of the release
+# unit named first in the release's plan, so every workflow it calls comes from
+# the tagged commit. Each job calls one step's workflow, and the plan decides
+# which jobs the release runs. To retry a failed release, re-run the run's
+# failed jobs: only they and the jobs after them run again, with the build
+# that was tested. To give up on a release, run abandon.yml with its version
+# tag.
 name: Release
+
 on:
-  push:
-    # Bare SemVer only: a docs record such as dcb-docs@0.1.0 starts no release.
-    tags: [ '[0-9]*.[0-9]*.[0-9]*' ]
-permissions: {}
+  workflow_dispatch:
+    inputs:
+      release:
+        description: The release's version tag, of the release unit named first in its plan. Run the workflow at that tag.
+        required: true
+        type: string
+      plan:
+        description: The release's plan, as JSON on one line, as version.yml passes it.
+        required: true
+        type: string
+
+# One run of this workflow or of abandon.yml at a time, every re-run attempt
+# included. GitHub keeps up to 100 others waiting, in the order they arrived,
+# and cancels a new run beyond that.
 concurrency:
-  group: release-${{ github.ref }}
+  group: intentional-release
   cancel-in-progress: false
+  queue: max
+
+permissions: {}
+
 jobs:
-  compatibility:
-    name: Prove package publisher compatibility
+  claim:
+    name: Claim the release
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     permissions:
-      contents: read
-    # This pin and the submit action pin name one repo.wyrd.foo commit.
-    env:
-      REPO_WYRD_FOO_PUBLISHER_COMMIT: c0e9f37768f4f8772ce9607638b678dc6be9beb7
-      RELEASE_VERSION: ${{ github.ref_name }}
-      # Both release units can tag one commit; GoReleaser must not pick the docs tag.
-      GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
-      PYTHONDONTWRITEBYTECODE: '1'
+      contents: write # creates and deletes the release's claim, a custom ref
+    outputs:
+      claimed: ${{ steps.claim.outputs.claimed }}
+      tags: ${{ steps.claim.outputs.tags }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2
-      - run: task release:publisher-pin
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: wyrd-company/repo.wyrd.foo
-          ref: ${{ env.REPO_WYRD_FOO_PUBLISHER_COMMIT }}
-          path: .repo-wyrd-foo-contract
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version-file: go.mod
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '26'
-      # ryl disable-line rule:line-length
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
-        with:
-          version: v2.20.6
-          install-only: true
-      - run: task release:inspectors
-      - run: task release:snapshot
-      - run: task release:compatibility
+          sparse-checkout: .github/actions/intentional-release
+      - id: claim
         env:
-          PUBLISHER_ROOT: .repo-wyrd-foo-contract
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          PLAN: ${{ inputs.plan }}
+        run: bash .github/actions/intentional-release/release/claim.sh "$RELEASE" "$PLAN"
+
   build:
-    name: Build and verify release
-    needs: compatibility
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    needs: claim
+    if: needs.claim.outputs.claimed == 'true'
     permissions:
-      contents: read
-    env:
-      RELEASE_VERSION: ${{ github.ref_name }}
-      # Both release units can tag one commit; GoReleaser must not pick the docs tag.
-      GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
-      PYTHONDONTWRITEBYTECODE: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version-file: go.mod
-      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '26'
-      # ryl disable-line rule:line-length
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
-        with:
-          version: v2.20.6
-          install-only: true
-      - run: task release:yaml-tool
-      - run: task release:check
-      - run: task release:inspectors
-      - run: task release:build
-      - run: task release:verify
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: package-release-manifest
-          overwrite: true
-          path: dist/release-manifest.json
-          if-no-files-found: error
-          retention-days: 90
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: release-bundle
-          overwrite: true
-          path: |
-            dist/*.tar.gz
-            dist/*.deb
-            dist/*.rpm
-            dist/checksums.txt
-            dist/release-manifest.json
-            dist/release-notes.md
-            dist/dcbuild.rb
-            dist/npm/tarballs/*.tgz
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 90
-  # A failed publisher reruns only this job, using the verified original bytes.
-  release:
-    name: Publish verified assets
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+      contents: write # stages the files on the draft GitHub Release
+      id-token: write # attests the staged files' build provenance in a public repository
+      attestations: write
+    uses: ./.github/workflows/build.yml
+    with:
+      release: ${{ inputs.release }}
+
+  smoke-github-release:
+    needs: [claim, build]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['github-release'].kind == 'github-release'
+    permissions:
+      contents: write # GitHub lists draft releases only to callers with push access.
+    uses: ./.github/workflows/smoke.yml
+    with:
+      release: ${{ inputs.release }}
+      step: "smoked:github-release"
+      staged: ${{ needs.build.outputs.staged }}
+
+  smoke-npm:
+    needs: [claim, build]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['npm'].kind == 'npm'
+    permissions:
+      contents: write # GitHub lists draft releases only to callers with push access.
+    uses: ./.github/workflows/smoke.yml
+    with:
+      release: ${{ inputs.release }}
+      step: "smoked:npm"
+      staged: ${{ needs.build.outputs.staged }}
+
+  smoke-homebrew:
+    needs: [claim, build]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['homebrew'].kind == 'homebrew'
+    permissions:
+      contents: write # GitHub lists draft releases only to callers with push access.
+    uses: ./.github/workflows/smoke.yml
+    with:
+      release: ${{ inputs.release }}
+      step: "smoked:homebrew"
+      staged: ${{ needs.build.outputs.staged }}
+
+  smoke-linux-packages:
+    needs: [claim, build]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['linux-packages'].kind == 'linux-packages'
+    permissions:
+      contents: write # GitHub lists draft releases only to callers with push access.
+    uses: ./.github/workflows/smoke.yml
+    with:
+      release: ${{ inputs.release }}
+      step: "smoked:linux-packages"
+      staged: ${{ needs.build.outputs.staged }}
+
+  publish-github-release:
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['github-release'].kind == 'github-release'
     permissions:
       contents: write
-      actions: read
-      id-token: write
-    env:
-      RELEASE_VERSION: ${{ github.ref_name }}
-      PYTHONDONTWRITEBYTECODE: '1'
+    uses: ./.github/workflows/publish-github-release.yml
+    with:
+      release: ${{ inputs.release }}
+      staged: ${{ needs.build.outputs.staged }}
+
+  publish-npm:
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['npm'].kind == 'npm'
+    permissions:
+      contents: write
+      id-token: write # the registry trusts the run's OIDC token through trusted publishing
+    uses: ./.github/workflows/publish-npm.yml
+    with:
+      release: ${{ inputs.release }}
+      target: "npm"
+      staged: ${{ needs.build.outputs.staged }}
+
+  publish-homebrew:
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages, publish-github-release]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['homebrew'].kind == 'homebrew'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-homebrew.yml
+    with:
+      release: ${{ inputs.release }}
+      staged: ${{ needs.build.outputs.staged }}
+    secrets:
+      FORMULAE_PUBLISH_KEY: ${{ secrets.FORMULAE_PUBLISH_KEY }}
+
+  publish-linux-packages:
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages, publish-github-release]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['linux-packages'].kind == 'linux-packages'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/publish-linux-packages.yml
+    with:
+      release: ${{ inputs.release }}
+      staged: ${{ needs.build.outputs.staged }}
+    secrets:
+      REPO_WYRD_FOO_PUBLISHER_APP_ID: ${{ secrets.REPO_WYRD_FOO_PUBLISHER_APP_ID }}
+      REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY: ${{ secrets.REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY }}
+
+  hook-product-page:
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages, publish-github-release, publish-npm, publish-homebrew, publish-linux-packages]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).hooks['product-page'].release_unit == 'dcb'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/publish-docs.yml
+    with:
+      "ref": ${{ fromJSON(needs.claim.outputs.tags)['dcb'] }}
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID }}
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}
+
+  hook-docs:
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages, publish-github-release, publish-npm, publish-homebrew, publish-linux-packages]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).hooks['docs'].release_unit == 'dcb-docs'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/publish-docs.yml
+    with:
+      "ref": ${{ fromJSON(needs.claim.outputs.tags)['dcb-docs'] }}
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID }}
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}
+
+  hook-go-module-tag:
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages, publish-github-release]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).hooks['go-module-tag'].release_unit == 'dcb'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tag-go-module.yml
+    with:
+      "ref": ${{ fromJSON(needs.claim.outputs.tags)['dcb'] }}
+
+  publish-notes:
+    name: Publish the GitHub Release
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages, publish-github-release, publish-npm, publish-homebrew, publish-linux-packages, hook-product-page, hook-docs, hook-go-module-tag]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      toJSON(fromJSON(inputs.plan).targets) != '{}' &&
+      !fromJSON(inputs.plan).targets['github-release']
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # publishes the GitHub Release and removes staged files by default
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+          sparse-checkout: .github/actions/intentional-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          PLAN: ${{ inputs.plan }}
+          STAGED: ${{ needs.build.outputs.staged }}
+        run: bash .github/actions/intentional-release/staged/publish-notes.sh "$RELEASE"
+
+  end:
+    name: End the release
+    needs: [claim, build, smoke-github-release, smoke-npm, smoke-homebrew, smoke-linux-packages, publish-github-release, publish-npm, publish-homebrew, publish-linux-packages, hook-product-page, hook-docs, hook-go-module-tag, publish-notes]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # deletes the in-flight mark and the release's claim
+      actions: write # starts version.yml for the next release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '26'
-          registry-url: https://registry.npmjs.org
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: release-bundle
-          path: dist
-      - run: task release:preflight
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          FORMULAE_PUBLISH_KEY: ${{ secrets.FORMULAE_PUBLISH_KEY }}
-          REPO_WYRD_FOO_PUBLISHER_APP_ID: ${{ secrets.REPO_WYRD_FOO_PUBLISHER_APP_ID }}
-          REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY: ${{ secrets.REPO_WYRD_FOO_PUBLISHER_PRIVATE_KEY }}
-          WYRD_TOOLS_DOCS_PUBLISHER_APP_ID: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID }}
-          # ryl disable-line rule:line-length
-          WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}
-      - run: task release:restore-receipts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: task release:github
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: task release:npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
-        with:
-          name: npm-publication-receipts
-          overwrite: true
-          path: dist/npm-publication-receipts.json
-          if-no-files-found: ignore
-          retention-days: 90
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: wyrd-company/homebrew-tools
-          ref: main
-          path: homebrew-tools
-          ssh-key: ${{ secrets.FORMULAE_PUBLISH_KEY }}
-          persist-credentials: true
-      - run: task release:homebrew
+          persist-credentials: false
+          sparse-checkout: .github/actions/intentional-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash .github/actions/intentional-release/release/end.sh "$RELEASE" "$DEFAULT_BRANCH"
