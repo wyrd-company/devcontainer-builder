@@ -1,17 +1,17 @@
 # relationships:
 #   references: [ release, taskfile ]
 name: Publish docs
-# The reusable workflow in wyrd.foo reads the GitHub Release, so a code tag
-# publishes after its Release run succeeds. workflow_run also fires for
-# releases created with GITHUB_TOKEN. A dcb-docs record publishes on its own
-# unless it was pushed with a code tag, and a manual run publishes any ref.
-# There is no publish on a plain push to main.
 on:
-  workflow_run:
-    workflows: [ Release ]
-    types: [ completed ]
-  push:
-    tags: [ 'dcb-docs@*' ]
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+    secrets:
+      WYRD_TOOLS_DOCS_PUBLISHER_APP_ID:
+        required: true
+      WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY:
+        required: true
   workflow_dispatch:
     inputs:
       ref:
@@ -25,80 +25,35 @@ on:
       feature-product:
         description: The product key to feature; empty when the repo has one product
         type: string
-        default: ''
+        default: ""
       feature-days:
         description: How long the feature lasts, in days
         type: string
-        default: '14'
+        default: "14"
       feature-reason:
         description: For example "New MCP server"; default "New release"
         type: string
-        default: ''
-permissions: {}
+        default: ""
+
+permissions:
+  contents: read
+
 concurrency:
-  group: publish-docs-${{ github.event.workflow_run.id || inputs.ref || github.ref }}
+  group: publish-docs-${{ inputs.ref || github.ref }}
   cancel-in-progress: false
+
 jobs:
-  target:
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      ref: ${{ steps.target.outputs.ref }}
-      publish: ${{ steps.target.outputs.publish }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # Every tag is needed to see which code tag sits on a docs record.
-          fetch-depth: 0
-          # The read token is needed by the exact release-tag fetch.
-          persist-credentials: true
-      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2
-      - id: release_run
-        if: github.event_name == 'workflow_run'
-        run: task release:run
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_RUN_ID: ${{ github.event.workflow_run.id }}
-      - if: github.event_name == 'workflow_run'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: package-release-manifest
-          path: handoff
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ steps.release_run.outputs.run_id }}
-      - id: handoff
-        if: github.event_name == 'workflow_run'
-        run: task release:handoff
-        env:
-          RELEASE_COMMIT: ${{ steps.release_run.outputs.head_sha }}
-      - id: target
-        run: task release:docs-target
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          REF_NAME: ${{ github.ref_name }}
-          INPUT_REF: ${{ inputs.ref }}
-          RELEASE_VERSION: ${{ steps.handoff.outputs.version }}
   publish:
-    needs: target
-    if: needs.target.outputs.publish == 'true'
     permissions:
       contents: read
     # ryl disable-line rule:line-length
     uses: wyrd-company/wyrd.foo/.github/workflows/publish-docs.yml@2033b3b48b07f92b31d96046fb140353080284d3 # unreleased docs unit support after 2.6.0
     with:
-      ref: ${{ needs.target.outputs.ref }}
+      ref: ${{ inputs.ref || github.ref_name }}
       feature: ${{ inputs.feature || false }}
       feature-product: ${{ inputs.feature-product || '' }}
       feature-days: ${{ inputs.feature-days || '14' }}
       feature-reason: ${{ inputs.feature-reason || '' }}
-    # Only the two publisher secrets, not the release credentials.
     secrets:
       WYRD_TOOLS_DOCS_PUBLISHER_APP_ID: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_APP_ID }}
       WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY: ${{ secrets.WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY }}

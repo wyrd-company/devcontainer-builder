@@ -1,0 +1,27 @@
+name: Build and pack dcbuild's npm packages
+description: Packs the platform-specific dcbuild npm packages and launcher package from the staged GitHub Release archives.
+inputs:
+  version:
+    description: The release unit version to pack.
+    required: true
+  output-directory:
+    description: The empty directory to write the packed .tgz tarballs into.
+    required: true
+  files-directory:
+    description: The folder holding the GitHub Release's collected files and SHA256SUMS.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Pack npm tarballs
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        OUTPUT_DIRECTORY: ${{ inputs.output-directory }}
+        FILES_DIRECTORY: ${{ inputs.files-directory }}
+      run: |
+        set -euo pipefail
+        python3 scripts/release/pack-npm.py \
+          --version "$VERSION" \
+          --files-directory "$FILES_DIRECTORY" \
+          --output-directory "$OUTPUT_DIRECTORY"

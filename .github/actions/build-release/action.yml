@@ -1,0 +1,127 @@
+name: Build dcbuild's release files
+description: Builds dcbuild with GoReleaser for one target, archives it, and packages .deb and .rpm on Linux targets.
+inputs:
+  target:
+    description: The build's name, such as linux_x86_64 or darwin_arm64, as <os>_<architecture>.
+    required: true
+  output-directory:
+    description: The folder to write the release archive and any Linux packages to.
+    required: true
+  rehearsal:
+    description: >-
+      true when the release chain's rehearsal builds the archive from a commit with no version tag, which reads the version from the commit's docs/user/docs.yml instead of the release tag.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Install yq
+      if: inputs.rehearsal == 'true'
+      uses: ./.github/actions/intentional-release/install
+      with:
+        yq: "true"
+    - name: Choose the target and read the version
+      id: choose
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        REHEARSAL: ${{ inputs.rehearsal }}
+      run: |
+        set -euo pipefail
+        case "$TARGET" in
+          linux_x86_64) goos=linux; goarch=amd64; suffix=x86_64; package_arch=amd64 ;;
+          linux_arm64) goos=linux; goarch=arm64; suffix=aarch64; package_arch=arm64 ;;
+          darwin_x86_64) goos=darwin; goarch=amd64; suffix=x86_64; package_arch="" ;;
+          darwin_arm64) goos=darwin; goarch=arm64; suffix=aarch64; package_arch="" ;;
+          *) echo "::error::No dcbuild release build for $TARGET."; exit 1 ;;
+        esac
+        case "$REHEARSAL" in
+          true)
+            version="$(yq -e '.products.dcbuild.version' docs/user/docs.yml)"
+            ;;
+          false)
+            test "$GITHUB_REF_TYPE" = tag
+            version="$GITHUB_REF_NAME"
+            ;;
+          *) echo "::error::rehearsal must be true or false, not '$REHEARSAL'."; exit 1 ;;
+        esac
+        if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+          echo "::error::'$version' is not a version of dcbuild."
+          exit 1
+        fi
+        {
+          printf 'goos=%s\ngoarch=%s\nsuffix=%s\npackage_arch=%s\nversion=%s\n' \
+            "$goos" "$goarch" "$suffix" "$package_arch" "$version"
+        } >>"$GITHUB_OUTPUT"
+    - name: Set up Go
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+      with:
+        go-version-file: go.mod
+        cache: true
+        cache-dependency-path: go.sum
+    - name: Install GoReleaser
+      uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
+      with:
+        distribution: goreleaser
+        version: v2.20.6
+        install-only: true
+    - name: Build the binary with GoReleaser
+      id: build
+      shell: bash
+      env:
+        GOOS: ${{ steps.choose.outputs.goos }}
+        GOARCH: ${{ steps.choose.outputs.goarch }}
+        RELEASE_VERSION: ${{ steps.choose.outputs.version }}
+        GORELEASER_CURRENT_TAG: ${{ steps.choose.outputs.version }}
+        RUNNER_WORK: ${{ runner.temp }}
+      run: |
+        set -euo pipefail
+        binary="$RUNNER_WORK/dcbuild-build/dcbuild"
+        mkdir -p "$(dirname "$binary")"
+        goreleaser build --single-target --snapshot --clean --output "$binary"
+        echo "binary=$binary" >>"$GITHUB_OUTPUT"
+    - name: Assemble the release archive and Linux packages
+      shell: bash
+      env:
+        VERSION: ${{ steps.choose.outputs.version }}
+        GOOS: ${{ steps.choose.outputs.goos }}
+        SUFFIX: ${{ steps.choose.outputs.suffix }}
+        PACKAGE_ARCH: ${{ steps.choose.outputs.package_arch }}
+        BINARY: ${{ steps.build.outputs.binary }}
+        OUTPUT: ${{ inputs.output-directory }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$OUTPUT"
+        output_abs="$(cd "$OUTPUT" && pwd -P)"
+        scratch="$(mktemp -d)"
+        trap 'rm -rf -- "$scratch"' EXIT
+        mkdir -p "$scratch/stage"
+        cp "$BINARY" "$scratch/stage/dcbuild"
+        chmod 0755 "$scratch/stage/dcbuild"
+        cp LICENSE README.md "$scratch/stage/"
+        chmod 0644 "$scratch/stage/LICENSE" "$scratch/stage/README.md"
+
+        commit_epoch="$(git log -1 --format=%ct)"
+        commit_date="$(git log -1 --format=%cI)"
+        stem="dcbuild_${VERSION}_${GOOS}_${SUFFIX}"
+
+        tar -C "$scratch/stage" \
+          --sort=name \
+          --mtime="@$commit_epoch" \
+          --owner=0 \
+          --group=0 \
+          --numeric-owner \
+          -cf - dcbuild LICENSE README.md | gzip -n >"$output_abs/$stem.tar.gz"
+
+        if [[ "$GOOS" == linux ]]; then
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.47.0
+          nfpm="$(go env GOPATH)/bin/nfpm"
+          config="$PWD/scripts/release/nfpm.yml"
+          (
+            cd "$scratch/stage"
+            for format in deb rpm; do
+              RELEASE_VERSION="$VERSION" PACKAGE_ARCH="$PACKAGE_ARCH" COMMIT_DATE="$commit_date" \
+                "$nfpm" package --config "$config" --packager "$format" --target "$output_abs/$stem.$format"
+            done
+          )
+        fi

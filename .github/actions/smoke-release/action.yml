@@ -1,0 +1,37 @@
+name: Smoke test dcbuild's staged release archive
+description: Runs the dcbuild binary the release chain extracted from its archive, on its native runner.
+inputs:
+  target:
+    description: The build's name, such as linux_x86_64 or darwin_arm64.
+    required: true
+  version:
+    description: The version the staged binary must report.
+    required: true
+  files-directory:
+    description: The folder holding the release's checked files.
+    required: true
+  archive-directory:
+    description: The folder the release chain extracted the build's archive into.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Exercise dcbuild
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        VERSION: ${{ inputs.version }}
+        ARCHIVE: ${{ inputs.archive-directory }}
+      run: |
+        set -euo pipefail
+        for file in dcbuild LICENSE README.md; do
+          test -f "$ARCHIVE/$file" || { echo "::error::The archive for $TARGET has no $file."; exit 1; }
+        done
+        executable="$ARCHIVE/dcbuild"
+        chmod +x "$executable" 2>/dev/null || true
+        reported="$("$executable" version | jq -er '.version')"
+        if [[ "$reported" != "$VERSION" ]]; then
+          echo "::error::Expected dcbuild version '$VERSION', got '$reported'."
+          exit 1
+        fi
+        "$executable" --help >/dev/null
